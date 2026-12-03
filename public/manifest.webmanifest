@@ -1,0 +1,9 @@
+{
+  "name": "Vocacional CMES",
+  "short_name": "Vocacional",
+  "start_url": "./#/",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#7e5a2a",
+  "icons": [{ "src": "logo-cmes.png", "sizes": "1024x1024", "type": "image/png" }]
+}
