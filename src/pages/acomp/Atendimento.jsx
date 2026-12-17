@@ -39,6 +39,8 @@ export default function Atendimento() {
   const [audioPronto, setAudioPronto] = useState(false); // a integração com a Groq está ligada?
   const [transcricao, setTranscricao] = useState('');
   const [doAudio, setDoAudio] = useState([]); // blocos preenchidos pelo áudio-resumo
+  const [audios, setAudios] = useState(0); // quantos áudios-resumo já entraram nesta ficha
+  const [completou, setCompletou] = useState(null); // quantos blocos o último áudio extra preencheu
 
   useEffect(() => {
     supabase.from('vocacionados').select('id,nome,foto_path').eq('id', vocId).single().then(({ data }) => setV(data));
@@ -75,7 +77,7 @@ export default function Atendimento() {
   }
   const rotuloVoltar = etapa === 'leitura' && idx > 0 ? 'Bloco anterior'
     : !caminho.length ? (temHistorico ? 'Voltar' : 'Voltar para a ficha')
-      : { presenca: 'Voltar para a presença', escolha: 'Voltar para a escolha', leitura: 'Voltar para a leitura', audio: 'Voltar para a escolha' }[caminho[caminho.length - 1]] || 'Voltar';
+      : { presenca: 'Voltar para a presença', escolha: 'Voltar para a escolha', leitura: 'Voltar para a leitura', audio: 'Voltar para a escolha', revisao: 'Voltar para a revisão' }[caminho[caminho.length - 1]] || 'Voltar';
 
   const setBloco = (i, patch) => setBlocos((bs) => bs.map((b, j) => (j === i ? { ...b, ...patch } : b)));
   const ditado = useDitado((t) => setBlocos((bs) => bs.map((b, j) => (j === idx ? { ...b, texto: (b.texto ? b.texto.trim() + ' ' : '') + t, conversado: true } : b))));
@@ -100,15 +102,21 @@ export default function Atendimento() {
   // O texto do áudio-resumo entra nos blocos (somando ao que já estava escrito) e vai direto para a revisão.
   function aplicarAudio({ transcricao: t, blocos: bl }) {
     const novos = [];
-    setBlocos((bs) => bs.map((b, i) => {
+    let antesVazios = 0;
+    const atualizados = blocos.map((b, i) => {
       const txt = (bl || []).find((x) => x.bloco === b.bloco)?.texto?.trim();
       if (!txt) return b;
       novos.push(i);
+      if (!temTexto(b)) antesVazios++;
       return { ...b, texto: b.texto?.trim() ? b.texto.trim() + '\n' + txt : txt, conversado: true };
-    }));
-    setDoAudio(novos);
-    setTranscricao(t || '');
-    setCaminho((c) => [...c.filter((x) => x !== 'audio')]); // voltar da revisão leva à escolha, não a gravar de novo
+    });
+    setBlocos(atualizados);
+    // um 2º (3º…) áudio soma ao que já veio: marcas "Do áudio" e transcrições se acumulam
+    setDoAudio((d) => [...new Set([...d, ...novos])]);
+    setAudios((n) => n + 1);
+    setTranscricao((ant) => (ant && t ? `${ant}\n\n— Áudio seguinte —\n${t}` : ant || t || ''));
+    setCompletou(audios > 0 ? antesVazios : null);
+    setCaminho((c) => c.filter((x) => x !== 'audio' && x !== 'revisao')); // voltar da revisão leva à escolha, não a gravar de novo
     setEtapa('revisao'); window.scrollTo(0, 0);
   }
 
@@ -215,7 +223,7 @@ export default function Atendimento() {
         </div>
       )}
 
-      {etapa === 'audio' && <AudioResumo onPronto={aplicarAudio} onCancelar={voltar} />}
+      {etapa === 'audio' && <AudioResumo onPronto={aplicarAudio} onCancelar={voltar} faltam={audios > 0 ? blocos.filter((b) => !temTexto(b)).map((b) => b.bloco) : null} />}
 
       {etapa === 'leitura' && (
         <div className="stack">
@@ -253,7 +261,15 @@ export default function Atendimento() {
             <div className="ar-revisar stack" style={{ gap: 8 }}>
               <b>Preenchido a partir do seu áudio-resumo</b>
               <span className="small">Leia cada bloco marcado “Do áudio” e corrija o que precisar. Nada fica salvo até você tocar em <b>Finalizar ficha</b>.</span>
-              <details><summary className="small">Ver a transcrição completa</summary><p className="small ar-transcricao">{transcricao}</p></details>
+              {completou !== null && <span className="small"><b>O áudio extra {completou ? `completou ${completou} ${completou === 1 ? 'bloco' : 'blocos'}` : 'não trouxe nada novo para os blocos'}.</b> O texto novo entra no fim de cada bloco.</span>}
+              <details><summary className="small">Ver a transcrição completa</summary><p className="small ar-transcricao" style={{ whiteSpace: 'pre-line' }}>{transcricao}</p></details>
+            </div>
+          )}
+          {audioPronto && blocos.some((b) => !temTexto(b)) && (
+            <div className="card stack" style={{ gap: 10 }}>
+              <b>Faltou falar de algum bloco?</b>
+              <span className="small muted">Ainda em branco: {blocos.filter((b) => !temTexto(b)).map((b) => b.bloco).join(', ')}. Grave mais um áudio só com o que faltou: o texto novo é somado ao que já está aqui, nada é apagado.</span>
+              <button className="btn block" onClick={() => { setVerificar(false); ir('audio'); }}>🎙 Gravar mais um áudio para completar</button>
             </div>
           )}
           {blocos.map((b, i) => {

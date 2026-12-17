@@ -10,8 +10,9 @@ const MAX_SEG = 15 * 60;
 const mm = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const tipoGravacao = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || '';
 
-export default function AudioResumo({ onPronto, onCancelar }) {
-  const [ok, setOk] = useState(false);
+export default function AudioResumo({ onPronto, onCancelar, faltam = null }) {
+  const extra = Array.isArray(faltam); // áudio para completar uma ficha que já tem texto
+  const [ok, setOk] = useState(extra);
   const [fase, setFase] = useState('inicio'); // inicio | gravando | gravado | enviando
   const [audio, setAudio] = useState(null); // { blob, nome, url }
   const [seg, setSeg] = useState(0);
@@ -96,10 +97,12 @@ export default function AudioResumo({ onPronto, onCancelar }) {
   return (
     <div className="ar stack">
       <div className="ar-capa">
-        <span className="ar-sobre">Depois do atendimento</span>
-        <h2>Seu áudio-resumo</h2>
-        <p>Fale com calma o que ficou de cada bloco, como faria na folha. O texto chega escrito nos 9 blocos e você revisa tudo antes de salvar.</p>
-        <ol className="ar-blocos" aria-label="Os 9 blocos">{BLOCOS.map((b, i) => <li key={b.nome}><span>{i + 1}</span>{b.nome}</li>)}</ol>
+        <span className="ar-sobre">{extra ? 'Completar a ficha' : 'Depois do atendimento'}</span>
+        <h2>{extra ? 'Mais um áudio' : 'Seu áudio-resumo'}</h2>
+        <p>{extra
+          ? (faltam.length ? 'Fale só do que faltou. O texto novo é somado ao que já está na ficha, nada é apagado. Os blocos em destaque ainda estão em branco.' : 'Todos os blocos já têm texto. O que você falar agora é somado ao fim de cada bloco.')
+          : 'Fale com calma o que ficou de cada bloco, como faria na folha. O texto chega escrito nos 9 blocos e você revisa tudo antes de salvar.'}</p>
+        <ol className="ar-blocos" aria-label="Os 9 blocos">{BLOCOS.map((b, i) => <li key={b.nome} className={extra && !faltam.includes(b.nome) ? 'ar-feito' : undefined}><span>{extra && !faltam.includes(b.nome) ? '✓' : i + 1}</span>{b.nome}</li>)}</ol>
       </div>
 
       <label className="check card ar-regra">
@@ -109,7 +112,7 @@ export default function AudioResumo({ onPronto, onCancelar }) {
 
       {fase === 'inicio' && (
         <div className="stack" style={{ gap: 10 }}>
-          <button className="btn primary block ar-gravar" onClick={gravar} disabled={!ok}><span className="ar-ponto" aria-hidden="true" />Gravar meu áudio-resumo</button>
+          <button className="btn primary block ar-gravar" onClick={gravar} disabled={!ok}><span className="ar-ponto" aria-hidden="true" />Gravar meu áudio-resumo{extra ? ' (o que faltou)' : ''}</button>
           <label className={'btn block' + (ok ? '' : ' ar-off')} aria-disabled={!ok}>
             <input type="file" accept="audio/*" onChange={escolher} disabled={!ok} style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} />
             Enviar um áudio já gravado
@@ -142,7 +145,7 @@ export default function AudioResumo({ onPronto, onCancelar }) {
       )}
 
       <p className="small muted">O áudio não fica guardado no sistema: só o texto que você aprovar.</p>
-      {fase !== 'enviando' && <button className="linkbtn" onClick={onCancelar}>Voltar e escolher outro jeito</button>}
+      {fase !== 'enviando' && <button className="linkbtn" onClick={onCancelar}>{extra ? 'Voltar para a revisão' : 'Voltar e escolher outro jeito'}</button>}
     </div>
   );
 }
