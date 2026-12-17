@@ -15,7 +15,7 @@
 .abertura__rotulo b { font-weight: 400; color: var(--accent); font-size: 0.8em; margin-right: 0.4em; }
 .abertura__titulo { font: 400 clamp(52px, 7.4vw, 118px) / 0.98 var(--serif); letter-spacing: -0.022em; color: var(--white); text-wrap: balance; }
 .abertura__titulo em { color: var(--accent); letter-spacing: -0.01em; }
-.abertura__apoio { max-width: 560px; font: 500 calc(20 * var(--su)) / 1.5 var(--sans); letter-spacing: -0.012em; color: var(--text); }
+.abertura__apoio { max-width: 620px; font: 500 calc(20 * var(--su)) / 1.5 var(--sans); letter-spacing: -0.012em; color: var(--text); }
 .pill.abertura__botao { height: 52px; padding: 0 30px; font-size: 17px; margin-top: 6px; }
 
 /* o caminho para o quadro, centrado no pé da tela */
