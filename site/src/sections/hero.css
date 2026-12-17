@@ -11,6 +11,7 @@
 .hero__title.is-open .ln--2 { overflow: visible; }
 .ln--2 .ln__in { position: relative; }
 .so-celular { display: none; }
+.nowrap { white-space: nowrap; }
 
 /* seleção de editor */
 .sel { position: relative; display: inline-block; --p: 0; }

@@ -22,12 +22,12 @@ export const STRIP_H = passo * 5 + SEG_H; // 4331
 
 // Ponto do mundo que fica no centro da tela quando o centro da seção passa pelo centro da tela.
 export const FOCO = {
-  como: 1250,       // encosta: o caminho estreito e os dois largos, da laje ao degrau
-  portfolios: 1840, // campo de oliveiras
-  vagas: 2560,      // vale: o sítio (casa, capela e horta) e a ponte
-  depoimentos: 3180,// a fonte e o lago
-  preco: 3470,      // margem de baixo do lago
-  final: 3800,      // a porteira, onde a subida começa
+  como: 1250,       // o sinal: encosta, o caminho estreito e os dois largos, da laje ao degrau
+  quem: 1580,       // quem somos: o pé da encosta, a senda estreita sozinha
+  portfolios: 1900, // as etapas: campo de oliveiras
+  vagas: 2560,      // o encontro: vale, o sítio (casa, capela e horta) e a ponte
+  depoimentos: 3220,// as perguntas: a fonte e o lago
+  final: 3800,      // o primeiro passo: a porteira, onde a subida começa
 };
 
 // Elementos em primeiro plano (desfocados, mais perto da câmera): andam mais rápido que o chão.

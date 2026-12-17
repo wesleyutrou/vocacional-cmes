@@ -1,0 +1,32 @@
+/* Perguntas de quem está pensando: respostas curtas, uma aberta por vez se o jovem quiser */
+.faq { padding: 16vh 0; }
+.faq__grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
+.faq__head { position: sticky; top: 24vh; display: grid; gap: 22px; justify-items: start; }
+.faq__list .panel { padding: 6px 22px; }
+.faq__item + .faq__item { border-top: 1px solid var(--line); }
+.faq__item summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) 22px; align-items: center; gap: 16px;
+  padding: 18px 0; cursor: pointer; list-style: none;
+  font-weight: 500; font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--ink);
+}
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 6px; }
+.faq__item summary i { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--blue); transition: background-color 0.4s var(--ease-out); }
+.faq__item summary i::before, .faq__item summary i::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.5px; margin: -0.75px 0 0 -4.5px;
+  background: var(--blue); transition: transform 0.4s var(--ease-out), background-color 0.4s var(--ease-out);
+}
+.faq__item summary i::after { transform: rotate(90deg); }
+.faq__item[open] summary i { background: var(--blue); }
+.faq__item[open] summary i::before, .faq__item[open] summary i::after { background: #fff; }
+.faq__item[open] summary i::after { transform: rotate(0deg); }
+.faq__item p { padding: 0 38px 20px 0; line-height: 1.6; color: var(--ink-2); animation: faq-in 0.5s var(--ease-out) both; }
+@keyframes faq-in { from { opacity: 0; translate: 0 -6px; } }
+@media (max-width: 760px) {
+  .faq { padding: 12vh 0; }
+  .faq__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .faq__head { position: relative; top: 0; }
+  .faq__list .panel { padding: 4px 18px; }
+  .faq__item p { padding-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .faq__item p { animation: none; } }

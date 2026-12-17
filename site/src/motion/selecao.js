@@ -21,12 +21,9 @@ export function selecao({ reduced = false } = {}) {
     const fs = parseFloat(getComputedStyle(sel).fontSize);
     return { t, b, fs };
   };
-  // onde o cursor descansa: no desktop o texto continua à direita da seleção, então ele desce para a alça de
-  // baixo e a etiqueta fica no céu, sob a linha; no celular "ser visto" fica sozinho e ele descansa ao lado
-  const mobile = matchMedia('(max-width: 760px)');
-  const rest = ({ t, fs }) => (mobile.matches
-    ? { x: t.x + t.w + fs * 0.12, y: t.y + t.h * 0.5 }
-    : { x: t.x + t.w + fs * 0.02, y: t.y + t.h + fs * 0.1 });
+  // onde o cursor descansa: o "?" vem logo depois da seleção (no desktop e no celular), então ele desce para a
+  // alça de baixo e a etiqueta fica no céu, sob a linha, sem cobrir texto
+  const rest = ({ t, fs }) => ({ x: t.x + t.w + fs * 0.02, y: t.y + t.h + fs * 0.1 });
   const setP = (p) => sel.style.setProperty('--p', p.toFixed(4));
   const measureSize = () => {
     const r = box.getBoundingClientRect();

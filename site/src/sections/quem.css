@@ -1,0 +1,10 @@
+/* Quem somos: o carisma em duas frases, num painel só */
+.quem { padding: 14vh 0; }
+.quem__in { display: grid; gap: 22px; justify-items: start; max-width: 760px; }
+.quem__panel { width: 100%; margin-top: 18px; }
+.quem__panel .panel { display: grid; gap: 14px; padding: 28px 30px 26px; }
+.quem__panel p { font-size: 1.125rem; line-height: 1.6; color: var(--ink); }
+.quem__panel p + p { color: var(--ink-2); }
+.quem__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.quem__tags li { padding: 6px 12px; border-radius: 999px; font-size: var(--t-small); font-weight: 500; color: var(--blue-ink); background: var(--blue-fill); }
+@media (max-width: 760px) { .quem { padding: 10vh 0; } .quem__panel .panel { padding: 22px 20px; } }

@@ -28,5 +28,5 @@ export function reveals({ reduced = false } = {}) {
     });
   });
   // grade: atraso em cascata por coluna
-  document.querySelectorAll('.pf-grid .pf, .depo__grid .quote, .plans .plan').forEach((el, i, all) => { el.dataset.delay = (i % 3) * 0.09; });
+  document.querySelectorAll('.pf-grid .pf').forEach((el, i, all) => { el.dataset.delay = (i % 3) * 0.09; });
 }

@@ -1,11 +1,15 @@
 # Guia do projeto — site da Pastoral Vocacional CMES (feito sobre o kit Trilha)
 
 ## Adaptações para o Vocacional CMES (valem por cima do guia do kit abaixo)
-- O site fica em `site/` e é publicado em `…/vocacional-cmes/site/` pelo workflow `publicar.yml`; o sistema (inscrição, login) fica na raiz do repositório. Todos os botões de inscrição levam a `../#/inscricao`.
+- O site fica em `site/` e é publicado em `…/vocacional-cmes/site/` pelo workflow `publicar.yml`; o sistema (inscrição, login) fica na raiz do repositório.
+- **Um botão de inscrição só** (`../#/inscricao`), no fim da descida, na seção "O primeiro passo". Nenhum outro botão, link da nav ou do rodapé leva à inscrição; a nav só ancora nas seções. Tom de convite e discernimento, nunca de venda (nada de "3 min pelo celular", "1 frei acompanha você").
+- Jornada, de cima para baixo (com o `data-scene` de cada uma): hero com a pergunta "Você já pensou sobre a sua vocação?" (`hero`) → O sinal, reconhecer-se (`como`, com os marcos que acendem) → Quem somos, o carisma (`quem`) → As etapas da subida (`portfolios`) → O encontro no vale, a única seção sobre o encontro (`vagas`) → Perguntas de quem está pensando (`depoimentos`) → O primeiro passo (`final`) → rodapé. Os focos de cada uma ficam em `FOCO`, em `cena.js`.
+- Sem seção de depoimentos enquanto não houver depoimento autorizado (a seção, o CSS e o `multiplayer.js` saíram; voltam do kit se um dia houver).
+- Perguntas: idade 17–32 e ensino médio concluído (critérios do sistema e da análise de 17/12/2026); custo responde só que existe contribuição para hospedagem e alimentação, sem valor, combinada com o frei pelo WhatsApp.
 - Cor de interface: marrom CMES `#7e5a2a` (a variável continua se chamando `--blue` em `tokens.css`, como no kit). A trilha vai em creme com contorno marrom (`world.css`), porque marrom sumia sobre a terra.
 - Marca: escudo CMES (`public/escudo.png`) + "Vocacional CMES". Sem tela de carregamento (o bloco `[data-ld]` não existe; `carregamento.js` termina na hora).
-- Seções renomeadas: portfólios → "A comunidade" (`comunidade.css`, fotos reais da comunidade), vagas → "Encontros" (`encontros.css`), preço → "Como participar" (`preco.css`). Os `data-scene` continuam os do kit.
-- O site não fala de dinheiro (nem inscrição grátis, nem contribuição do encontro): não é venda de curso. A seção "Como participar" mostra os dois passos, sem valores.
+- Seções do kit reaproveitadas: "Como funciona" → O sinal (`como.css`), portfólios → As etapas (`comunidade.css` + `etapas.css`), vagas → O encontro (`encontros.css`). Novas: Quem somos (`quem.css`) e Perguntas (`faq.css`).
+- O site não mostra valores: não é venda de curso. A única menção a custo é a resposta da pergunta "Tem algum custo?", sem número.
 - Nada inventado: o que a pastoral não informou está como `[preencher]` no `index.html`. Fatos usados vêm do sistema e do documento da pastoral: inscrição em ~3 min, encontro no sítio em Parelheiros, vídeo de como chegar, acompanhamento por um frei.
 - As etapas da subida usam o Interactive Selector (ProfitizeBuild) passado para HTML: marcação em `index.html` (`[data-isel]`), estilo em `src/sections/etapas.css`, comportamento em `src/motion/etapas.js`. A faixa abre no aspirantado (etapa 2) porque vocacionado e frei ainda não têm figura; com a figura, passe o `aria-checked="true"`/`tabindex="0"` e o `hidden` do texto para a etapa 1.
 - SEO: título, descrição, `canonical`, Open Graph (`public/og.jpg`, 1200 × 630, o topo do site) e JSON-LD (organização, site e o encontro de 13–14/02/2027) no `<head>`. O endereço usado é `https://wesleyutrou.github.io/vocacional-cmes/site/`: troque nos três lugares se o site ganhar domínio próprio, e atualize o Event a cada novo encontro.

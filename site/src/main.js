@@ -5,11 +5,11 @@ import './sections/world.css';
 import './sections/nav.css';
 import './sections/hero.css';
 import './sections/como.css';
+import './sections/quem.css';
 import './sections/comunidade.css';
 import './sections/etapas.css';
 import './sections/encontros.css';
-import './sections/depoimentos.css';
-import './sections/preco.css';
+import './sections/faq.css';
 import './sections/final.css';
 import './sections/rodape.css';
 
@@ -19,7 +19,6 @@ import { createWorld } from './motion/world.js';
 import { carregamento } from './motion/carregamento.js';
 import { intro } from './motion/intro.js';
 import { selecao } from './motion/selecao.js';
-import { multiplayer } from './motion/multiplayer.js';
 import { reveals } from './motion/reveals.js';
 import { nav } from './motion/nav.js';
 import { etapas } from './motion/etapas.js';
@@ -49,7 +48,6 @@ async function boot() {
 
   reveals({ reduced });
   etapas();
-  multiplayer({ reduced });
   const sel = selecao({ reduced });
   const lenis = reduced ? null : smoothScroll();
   if (lenis) { lenis.stop(); ld.done.then(() => lenis.start()); }
