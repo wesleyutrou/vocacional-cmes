@@ -22,6 +22,9 @@ const clips = (await readdir(folder)).filter((f) => /^c\d+\.mp4$/.test(f)).map((
   .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
 if (!clips.length) throw new Error(`no clip c1.mp4, c2.mp4... in ${folder}`);
 const target = resolve('public/film');
+// pan.json (optional, next to the clips): the upright crop slides sideways during a clip, so the subject stays on the phone's
+// strip. { "c1": [0, -200] } = the crop starts centered and ends 200 px (of the 1920 clip) to the left, eased.
+const pans = existsSync(join(folder, 'pan.json')) ? JSON.parse(await readFile(join(folder, 'pan.json'), 'utf8')) : {};
 
 // ffmpeg comes ready inside the @ffmpeg-installer package (nothing to install on the system); if npm didn't run its
 // install chmod, the permission to execute is granted here
@@ -48,7 +51,13 @@ for (const cap of clips) {
     const sets = [
       { name: 'landscape', right: join(target, cap), w: 1440, h: 812, q: 78,
         make: (img) => img.resize(1440, 812, { fit: 'fill', kernel: 'lanczos3' }) },
-      { name: 'upright', right: join(target, 'portrait', cap), w: 608, h: 1080, q: 70, make: (img) => img.extract(crop) },
+      { name: 'upright', right: join(target, 'portrait', cap), w: 608, h: 1080, q: 70, make: (img, f) => {
+        const [a, b] = pans[cap] ?? [0, 0];
+        const t = pngs.length > 1 ? pngs.indexOf(f) / (pngs.length - 1) : 0;
+        const e = t * t * (3 - 2 * t);
+        const left = Math.max(0, Math.min(width - 608, Math.round(crop.left + (a + (b - a) * e) * (width / 1920))));
+        return img.extract({ ...crop, left });
+      } },
     ];
     for (const c of sets) {
       await rm(c.right, { recursive: true, force: true });
@@ -57,7 +66,7 @@ for (const cap of clips) {
       const queue = [...pngs];
       await Promise.all(Array.from({ length: Math.max(2, availableParallelism() - 1) }, async () => {
         for (let f; (f = queue.shift()); ) {
-          const info = await c.make(sharp(join(tmp, f))).webp({ quality: c.q, effort: 6 }).toFile(join(c.right, f.replace('.png', '.webp')));
+          const info = await c.make(sharp(join(tmp, f)), f).webp({ quality: c.q, effort: 6 }).toFile(join(c.right, f.replace('.png', '.webp')));
           bytes += info.size;
         }
       }));

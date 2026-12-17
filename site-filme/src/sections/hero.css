@@ -24,9 +24,9 @@
 .hero { position: absolute; inset: 0; pointer-events: none; }
 .hero a { pointer-events: auto; }
 
-/* collection caption above the frame, at its left corner (the frame starts at 612 px in the photo, top at 222) */
+/* collection caption above the frame, at its left corner (the frame starts at 508 px in the photo, top at 252) */
 .caption {
-  position: absolute; left: calc(652 * var(--pu)); top: calc(244 * var(--pu));
+  position: absolute; left: calc(510 * var(--pu)); top: calc(240 * var(--pu));
   translate: 0 -100%;
   font: 400 calc(13.5 * var(--pu)) / 1 var(--mono); letter-spacing: 0.02em; text-transform: uppercase;
   color: var(--weak); white-space: nowrap;
@@ -60,7 +60,7 @@
   :root { --pu: max(100vw / 608, 100lvh / 1080); }
   .stage { width: calc(608 * var(--pu)); height: calc(1080 * var(--pu)); }
   /* the caption centered above the frame (in the crop, the frame runs close to the screen's edges) */
-  .caption { left: 50%; top: calc(286 * var(--pu)); translate: -50% -100%; font-size: 12px; letter-spacing: 0.06em; }
+  .caption { left: 50%; top: calc(276 * var(--pu)); translate: -50% -100%; font-size: 12px; letter-spacing: 0.06em; }
 }
 /* narrow mobile (320 px): the frame rises and the caption would touch the paragraph above; it goes */
 @media (max-aspect-ratio: 4/5) and (max-width: 359px) {
