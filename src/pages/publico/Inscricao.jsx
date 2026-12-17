@@ -18,7 +18,7 @@ const RASCUNHO = 'cmes-ficha1b';
 const REDES = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'X (Twitter)', 'Outra'];
 const VAZIO = { nome: '', nasc_txt: '', cidade: '', uf: '', email: '', sem_email: false, redes: [], perfis: {}, sem_redes: false,
   vocacao_regressa: '', regressa_qual: '', regressa_quando: '', ensino_medio: '', em_conclusao: '', em_motivo: '',
-  ciente: false, whatsapp: '', como_conheceu: '', consentimento: false, autoriza_imagem: false };
+  ciente: false, whatsapp: '', como_conheceu: '', conheceu_outro: '', consentimento: false, autoriza_imagem: false };
 
 // 15/03/2004 enquanto digita; vira 2004-03-15 quando a data existe de verdade
 function mascaraData(v) {
@@ -213,6 +213,9 @@ export default function Inscricao() {
       checa: () => (digitos(f.whatsapp).length < 10 ? 'Escreva o número com DDD, só os números.' : '') },
     { bloco: 'Para conversar', pergunta: 'Como você conheceu os Carmelitas Mensageiros?', opcional: true,
       opcoes: COMO_CONHECEU.map((c) => [c, c]), chave: 'como_conheceu', checa: () => '', pular: true },
+    f.como_conheceu === 'Outro' && { bloco: 'Para conversar', pergunta: 'Onde você conheceu? Conte pra gente.', opcional: true,
+      campo: <input ref={campo} className="fx-i" value={f.conheceu_outro || ''} onChange={set('conheceu_outro')} enterKeyHint="next" placeholder="Ex.: num retiro da minha paróquia" aria-label="Onde conheceu os Carmelitas Mensageiros" />,
+      checa: () => '', pular: true, aoPular: () => put('conheceu_outro', '') },
     { bloco: 'Para conversar', pergunta: nome1 ? `Falta só isto, ${nome1}.` : 'Falta só isto.',
       campo: (
         <label className="fx-check">
@@ -241,7 +244,7 @@ export default function Inscricao() {
           whatsapp: f.whatsapp.trim(), email: f.email.trim() || null, redes_sociais: redes || (f.sem_redes ? 'Não usa redes sociais' : null),
           ensino_medio: f.ensino_medio, vocacao_regressa: regressa,
           regressa_detalhe: regressa ? `Qual: ${f.regressa_qual.trim()} · Quando: ${f.regressa_quando.trim()}` : null,
-          como_conheceu: f.como_conheceu || null, ciente_sao_paulo: !!f.ciente, consentimento: true, foto_path,
+          como_conheceu: f.como_conheceu === 'Outro' && (f.conheceu_outro || '').trim() ? `Outro: ${f.conheceu_outro.trim()}` : f.como_conheceu || null, ciente_sao_paulo: !!f.ciente, consentimento: true, foto_path,
           ensino_medio_detalhe: f.ensino_medio === 'cursando' ? `Conclui em: ${f.em_conclusao.trim()}` : f.ensino_medio === 'incompleto' ? `Parou. Motivo: ${f.em_motivo.trim()}` : null,
         };
         let { error } = await supabase.from('inscricoes').insert(linha);
