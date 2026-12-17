@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ConfettiSubmitButton } from '../../components/ui/confetti-submit-button.jsx';
 import { supabase, enviarArquivo, idade } from '../../lib/supabase.js';
 import { COMO_CONHECEU } from '../../lib/config.js';
+import { reduzir, paraArquivo } from '../../lib/arquivo.js';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const primeiro = (n) => (n || '').trim().split(/\s+/)[0] || '';
@@ -25,30 +26,6 @@ function mascaraWhats(v) {
   const corte = r.length === 9 ? 5 : 4;
   return `(${ddd}) ${r.slice(0, corte)}-${r.slice(corte)}`;
 }
-
-// a foto escolhida vira um JPEG de até 1000 px: sobe leve no 4G e cabe no rascunho da aba
-function reduzir(file) {
-  return new Promise((ok, falha) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', 0.85));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('imagem')); };
-    img.src = url;
-  });
-}
-const paraArquivo = (dataUrl) => {
-  const [cab, b64] = dataUrl.split(',');
-  const bin = atob(b64), u = new Uint8Array(bin.length);
-  for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
-  return new File([u], 'rosto.jpg', { type: cab.match(/:(.*?);/)?.[1] || 'image/jpeg' });
-};
 
 function lerRascunho() {
   try { const r = JSON.parse(sessionStorage.getItem(RASCUNHO) || 'null'); if (r && r.f) return r; } catch { /* rascunho ilegível: começa limpo */ }
@@ -88,7 +65,7 @@ export default function Inscricao() {
     e.target.value = '';
     if (!fl) return;
     if (!/^image\//.test(fl.type)) return setErro('Esse arquivo não parece uma foto. Escolha uma imagem do seu rosto.');
-    try { setFoto(await reduzir(fl)); setErro(''); }
+    try { setFoto(await reduzir(fl, 1000)); setErro(''); }
     catch { setErro('Não conseguimos abrir essa foto. Tente outra, de preferência JPG ou PNG.'); }
   }
 
