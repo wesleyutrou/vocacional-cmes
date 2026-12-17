@@ -5,6 +5,7 @@
 @import './base.css';
 @import '../sections/nav.css';
 @import '../sections/hero.css';
+@import '../sections/abertura.css';
 @import '../sections/scene.css';
 @import '../sections/etapas.css';
 @import '../sections/menu.css';

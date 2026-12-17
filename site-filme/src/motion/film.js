@@ -88,7 +88,8 @@ export function createFilm({ lenis }) {
 
   // destination of each internal link, in page px: a film scene right after its text comes in (or at its landing);
   // a regular section, its top. Measured on the spot (the page changes height with the screen).
-  const targets = { top: () => 0 };
+  // inicio: a abertura, acima do filme (o topo da página); top: o quadro, onde o filme começa
+  const targets = { inicio: () => 0, top: () => rails[0].top };
   for (const s of scenes) {
     const id = s.el.id || s.el.closest('[id]')?.id;
     if (id && !(id in targets)) targets[id] = () => s.t.top + s.landing * screenHeight;
@@ -345,7 +346,7 @@ export function createFilm({ lenis }) {
   addEventListener('resize', measure);
   // opened by a link with an anchor (…/#visits), the page already starts on the scene
   const initial = location.hash.slice(1);
-  if (initial && initial !== 'top' && targets[initial]) {
+  if (initial && initial !== 'inicio' && targets[initial]) {
     // after load: the browser first makes its own jump to the anchor's element, which sits inside the pinned stage and
     // doesn't say where the scene is in the film. Lenis re-measures the limit (the tracks gained height after it measured).
     const jump = () => {
