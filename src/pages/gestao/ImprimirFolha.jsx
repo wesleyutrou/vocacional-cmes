@@ -20,10 +20,10 @@ export const css = `
 /* Impressão: cada folha ocupa só a sua página, com folga para a margem que a impressora ou o navegador puser
    (Safari e alguns drivers ignoram margem zero; uma folha de 297mm exatos vazava e saía página em branco). */
 @media print{@page{size:A4;margin:8mm 10mm}html,body{margin:0;padding:0}
-.folha{box-shadow:none;margin:0;width:auto;min-height:0;height:auto;padding:0 1mm;break-inside:avoid;break-after:page;page-break-after:always}
+.folha{display:block;box-shadow:none;margin:0;width:auto;min-height:0;height:auto;padding:0 1mm;break-inside:avoid;page-break-inside:avoid;break-after:auto;page-break-after:auto}
+.folha + .folha{break-before:page;page-break-before:always}
 .folha{font-size:9.5pt}.folha .kv div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.folha .ln{height:4.8mm}.folha .bl{margin-bottom:.8mm}.folha .bl p{font-size:8pt}.folha .top{margin-bottom:3mm}.folha .foot{margin-top:3mm}
-.folha:last-of-type{break-after:auto;page-break-after:auto}}
+.folha .ln{height:4.5mm}.folha .bl{margin-bottom:.8mm}.folha .bl p{font-size:8pt}.folha .top{margin-bottom:3mm}.folha .foot{margin-top:3mm}}
 @media screen and (max-width:820px){.folha{transform-origin:top left;width:210mm;zoom:.45}}
 `;
 
