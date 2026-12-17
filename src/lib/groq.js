@@ -24,15 +24,20 @@ export async function removerChave() {
 }
 
 async function chamar(body) {
-  const { data, error } = await supabase.functions.invoke('groq', { body });
+  let data, error;
+  try { ({ data, error } = await supabase.functions.invoke('groq', { body })); }
+  catch { throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.'); }
   if (!error) return data;
   const r = error.context;
   if (r && typeof r.json === 'function') {
-    if (r.status === 404) throw new Error('A função do servidor (Edge Function “groq”) ainda não está instalada no Supabase.');
+    if (r.status === 404) throw new Error('A função do servidor (Edge Function “groq”) ainda não está instalada no Supabase. Avise a secretaria: Integrações → Testar mostra o que falta.');
     const j = await r.json().catch(() => null);
-    throw new Error(j?.erro || 'Algo falhou no servidor. Tente de novo.');
+    if (r.status === 401) throw new Error('Sua sessão expirou. Saia e entre de novo no sistema; o áudio continua aqui.');
+    if (r.status === 546 || r.status === 504) throw new Error(`O servidor estourou o tempo ou a memória (código ${r.status}). Tente de novo; se repetir, grave um resumo mais curto.`);
+    throw new Error(j?.erro ? `${j.erro} (código ${r.status})` : `Algo falhou no servidor (código ${r.status}). Tente de novo.`);
   }
-  throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.');
+  // a função não respondeu: costuma ser função não publicada (bloqueio de CORS) ou internet
+  throw new Error('Não foi possível falar com a função do servidor (Edge Function “groq”). Confira a internet; se a internet estiver boa, a função pode não estar publicada no Supabase: Integrações → Testar mostra.');
 }
 
 export const testarGroq = () => chamar({ acao: 'testar' });

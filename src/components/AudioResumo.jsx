@@ -18,8 +18,17 @@ export default function AudioResumo({ onPronto, onCancelar }) {
   const [erro, setErro] = useState('');
   const rec = useRef(null);
   const relogio = useRef(null);
+  const trava = useRef(null);
+  const enviarAoParar = useRef(false);
+  const [espera, setEspera] = useState(0);
 
-  useEffect(() => () => { clearInterval(relogio.current); rec.current?.stream?.getTracks().forEach((t) => t.stop()); }, []);
+  useEffect(() => () => { enviarAoParar.current = false; clearInterval(relogio.current); soltarTela(); rec.current?.state === 'recording' && rec.current.stop(); rec.current?.stream?.getTracks().forEach((t) => t.stop()); }, []);
+  useEffect(() => {
+    if (fase !== 'enviando') return undefined;
+    setEspera(0);
+    const t = setInterval(() => setEspera((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [fase]);
   useEffect(() => () => { if (audio?.url) URL.revokeObjectURL(audio.url); }, [audio]);
 
   async function gravar() {
@@ -35,19 +44,33 @@ export default function AudioResumo({ onPronto, onCancelar }) {
     r.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
       clearInterval(relogio.current);
+      soltarTela();
       const mime = r.mimeType || tipo || 'audio/webm';
       const blob = new Blob(partes, { type: mime });
       const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm';
-      setAudio({ blob, nome: `resumo.${ext}`, url: URL.createObjectURL(blob) });
-      setFase('gravado');
+      const novo = { blob, nome: `resumo.${ext}`, url: URL.createObjectURL(blob) };
+      setAudio(novo);
+      if (blob.size < 2000) {
+        setFase('gravado');
+        return setErro('A gravação veio vazia. Isso acontece quando a tela do celular apaga ou outro app usa o microfone. Grave de novo com a tela acesa, ou use o gravador do celular e “Enviar um áudio”.');
+      }
+      if (enviarAoParar.current) enviar(novo); else setFase('gravado');
     };
+    // se o sistema cortar o microfone (tela apagada, ligação), encerra e aproveita o que foi gravado
+    stream.getAudioTracks().forEach((t) => { t.onended = () => r.state === 'recording' && r.stop(); });
     rec.current = r;
-    r.start(1000);
+    enviarAoParar.current = true;
+    r.start(); // sem fatias: o arquivo sai inteiro e legível também no iPhone
+    manterTela();
     setSeg(0); setFase('gravando');
     relogio.current = setInterval(() => setSeg((s) => { if (s + 1 >= MAX_SEG) r.state === 'recording' && r.stop(); return s + 1; }), 1000);
   }
 
   function parar() { if (rec.current?.state === 'recording') rec.current.stop(); }
+
+  // pede para a tela não apagar enquanto grava (onde o navegador permite)
+  async function manterTela() { try { trava.current = await navigator.wakeLock?.request('screen'); } catch { /* sem suporte */ } }
+  function soltarTela() { try { trava.current?.release(); } catch { /* já solta */ } trava.current = null; }
 
   function escolher(e) {
     const f = e.target.files?.[0];
@@ -59,10 +82,13 @@ export default function AudioResumo({ onPronto, onCancelar }) {
     setFase('gravado');
   }
 
-  async function enviar() {
+  async function enviar(a = audio) {
+    if (!a) return;
     setFase('enviando'); setErro('');
     try {
-      const r = await resumirAudio(audio.blob, audio.nome);
+      const limite = new Promise((_, nao) => setTimeout(() => nao(new Error('O servidor demorou demais para responder (mais de 2 minutos). Seu áudio continua aqui: tente de novo ou baixe o áudio para não perder.')), 120000));
+      const r = await Promise.race([resumirAudio(a.blob, a.nome), limite]);
+      if (!r || (!r.transcricao && !(r.blocos || []).some((b) => b.texto))) throw new Error('O servidor respondeu, mas sem texto. Tente de novo; se repetir, avise a secretaria (Integrações → Testar).');
       onPronto(r);
     } catch (e) { setErro(e.message); setFase('gravado'); }
   }
@@ -98,21 +124,23 @@ export default function AudioResumo({ onPronto, onCancelar }) {
             <b style={{ fontSize: 28, fontVariantNumeric: 'tabular-nums' }}>{mm(seg)}</b>
           </div>
           <p className="small muted" style={{ textAlign: 'center' }}>Gravando. Pode falar bloco por bloco.</p>
-          <button className="btn danger block" onClick={parar}>Parar a gravação</button>
-        </div>
-      )}
-
-      {(fase === 'gravado' || fase === 'enviando') && audio && (
-        <div className="card stack">
-          <b>Ouça antes de mandar, se quiser</b>
-          <audio controls src={audio.url} style={{ width: '100%' }} />
-          <button className="btn primary block" onClick={enviar} disabled={fase === 'enviando'}>{fase === 'enviando' ? 'Transcrevendo e organizando…' : 'Transcrever e preencher a ficha'}</button>
-          {fase === 'enviando' && <p className="small muted">Leva alguns segundos. Não feche esta tela.</p>}
-          {fase === 'gravado' && <button className="linkbtn" onClick={() => { setAudio(null); setFase('inicio'); }}>Descartar e gravar de novo</button>}
+          <button className="btn danger block" onClick={parar}>Parar e transcrever</button>
+          <p className="small muted" style={{ textAlign: 'center' }}>Deixe a tela acesa enquanto fala.</p>
         </div>
       )}
 
       {erro && <div className="note warn" role="alert">{erro}</div>}
+      {(fase === 'gravado' || fase === 'enviando') && audio && (
+        <div className="card stack">
+          <b>{fase === 'enviando' ? 'Seu áudio' : 'Ouça antes de mandar, se quiser'}</b>
+          <audio controls src={audio.url} style={{ width: '100%' }} />
+          <button className="btn primary block" onClick={() => enviar()} disabled={fase === 'enviando'}>{fase === 'enviando' ? `Transcrevendo e organizando… ${mm(espera)}` : erro ? 'Tentar de novo' : 'Transcrever e preencher a ficha'}</button>
+          {fase === 'enviando' && <p className="small muted">Costuma levar menos de 30 segundos. Não feche esta tela nem bloqueie o celular.</p>}
+          {fase === 'gravado' && erro && <a className="btn block" href={audio.url} download={audio.nome}>Baixar o áudio (para não perder)</a>}
+          {fase === 'gravado' && <button className="linkbtn" onClick={() => { setAudio(null); setFase('inicio'); }}>Descartar e gravar de novo</button>}
+        </div>
+      )}
+
       <p className="small muted">O áudio não fica guardado no sistema: só o texto que você aprovar.</p>
       {fase !== 'enviando' && <button className="linkbtn" onClick={onCancelar}>Voltar e escolher outro jeito</button>}
     </div>
