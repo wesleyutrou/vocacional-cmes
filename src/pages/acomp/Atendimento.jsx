@@ -4,6 +4,8 @@ import { supabase, enviarArquivo } from '../../lib/supabase.js';
 import { BLOCOS, MOTIVOS_AUSENCIA, TIPOS_ATENDIMENTO } from '../../lib/config.js';
 import { useDitado } from '../../lib/ditado.js';
 import Avatar from '../../components/Avatar.jsx';
+import AudioResumo from '../../components/AudioResumo.jsx';
+import { groqPronta } from '../../lib/groq.js';
 
 const vazio = () => BLOCOS.map((b) => ({ bloco: b.nome, texto: '', conversado: null }));
 const temTexto = (b) => (b.texto || '').trim().length > 0;
@@ -32,6 +34,9 @@ export default function Atendimento() {
   const [erro, setErro] = useState('');
   const [dica, setDica] = useState(false);
   const taRef = useRef(null);
+  const [audioPronto, setAudioPronto] = useState(false); // a integração com a Groq está ligada?
+  const [transcricao, setTranscricao] = useState('');
+  const [doAudio, setDoAudio] = useState([]); // blocos preenchidos pelo áudio-resumo
 
   useEffect(() => {
     supabase.from('vocacionados').select('id,nome,foto_path').eq('id', vocId).single().then(({ data }) => setV(data));
@@ -43,6 +48,8 @@ export default function Atendimento() {
         .then(({ data }) => { if (data) { setPresente(data.presente); setMotivo(data.motivo || ''); } });
     }
   }, [vocId, encontroId]);
+
+  useEffect(() => { groqPronta().then(setAudioPronto); }, []);
 
   useEffect(() => { try { localStorage.setItem(chave, JSON.stringify(blocos)); } catch { /* sem armazenamento */ } }, [blocos, chave]);
 
@@ -64,6 +71,20 @@ export default function Atendimento() {
     try { setFotoPath(await enviarArquivo('folhas', file, `${vocId}/`)); setEtapa('leitura'); setIdx(0); }
     catch { setErro('Não foi possível enviar a foto. Tente de novo ou leia bloco a bloco.'); }
     finally { setSalvando(false); }
+  }
+
+  // O texto do áudio-resumo entra nos blocos (somando ao que já estava escrito) e vai direto para a revisão.
+  function aplicarAudio({ transcricao: t, blocos: bl }) {
+    const novos = [];
+    setBlocos((bs) => bs.map((b, i) => {
+      const txt = (bl || []).find((x) => x.bloco === b.bloco)?.texto?.trim();
+      if (!txt) return b;
+      novos.push(i);
+      return { ...b, texto: b.texto?.trim() ? b.texto.trim() + '\n' + txt : txt, conversado: true };
+    }));
+    setDoAudio(novos);
+    setTranscricao(t || '');
+    setEtapa('revisao');
   }
 
   function tocarMicrofone() {
@@ -146,10 +167,18 @@ export default function Atendimento() {
             <span className="num" style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--info-mid)' }}>🎙</span>
             <span><b>Ler a folha bloco a bloco</b><br /><span className="small muted">Você fala e o texto aparece escrito</span></span>
           </button>
+          {audioPronto && (
+            <button className="item" onClick={() => setEtapa('audio')}>
+              <span className="num" style={{ width: 44, height: 44, borderRadius: 12, background: '#2b1d10' }}><span className="ar-ponto" aria-hidden="true" /></span>
+              <span><b>Gravar o meu áudio-resumo</b><br /><span className="small muted">Você fala o resumo, o texto chega nos 9 blocos e você revisa</span></span>
+            </button>
+          )}
           {salvando && <p className="muted">Enviando a foto…</p>}
           {erro && <div className="note warn">{erro}</div>}
         </div>
       )}
+
+      {etapa === 'audio' && <AudioResumo onPronto={aplicarAudio} onCancelar={() => setEtapa('escolha')} />}
 
       {etapa === 'leitura' && (
         <div className="stack">
@@ -183,12 +212,20 @@ export default function Atendimento() {
             <span style={{ fontFamily: 'Lora,serif', fontSize: 30, fontWeight: 600, color: 'var(--ok)' }}>{blocos.filter(temTexto).length}<span className="muted" style={{ fontSize: 16 }}>/9</span></span>
             <span className="muted small" style={{ flex: 1 }}>blocos preenchidos. Confira e corrija antes de finalizar.</span>
           </div>
+          {transcricao && (
+            <div className="ar-revisar stack" style={{ gap: 8 }}>
+              <b>Preenchido a partir do seu áudio-resumo</b>
+              <span className="small">Leia cada bloco marcado “Do áudio” e corrija o que precisar. Nada fica salvo até você tocar em <b>Finalizar ficha</b>.</span>
+              <details><summary className="small">Ver a transcrição completa</summary><p className="small ar-transcricao">{transcricao}</p></details>
+            </div>
+          )}
           {blocos.map((b, i) => {
             const alerta = !temTexto(b) && b.conversado === false;
             return (
               <div key={i} className={'blk' + (temTexto(b) ? '' : alerta ? ' alerta' : ' vazio')}>
                 <div className="row" style={{ gap: 10 }}>
                   <span className="num">{i + 1}</span><b style={{ flex: 1 }}>{b.bloco}</b>
+                  {doAudio.includes(i) && temTexto(b) && <span className="pill ar-pill">Do áudio</span>}
                   <span className={'pill ' + (temTexto(b) ? 'ok' : alerta ? 'warn' : 'gray')}>{temTexto(b) ? 'Preenchido' : alerta ? 'Não conversado' : 'Em branco'}</span>
                 </div>
                 <textarea className="i" rows={2} value={b.texto} aria-label={b.bloco}

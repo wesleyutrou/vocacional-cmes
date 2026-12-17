@@ -74,3 +74,12 @@ Depois da aprovação e do primeiro encontro, o vocacionado recebe vídeos curto
 - **Lembrete gentil:** depois de N dias sem assistir (a gestão define N), o acompanhador vê um aviso e decide se manda o lembrete pronto ou espera.
 - **A gestão** (Frei Douglas e Frei Alex) edita a lista em **Trilha**: título, link do vídeo (YouTube não listado ou .mp4), frase de contexto, pergunta de reflexão, ordem, "na trilha" e "exemplo". Quantidade e ordem ficam no banco, não no código. O `trilha.sql` traz como exemplo os 15 vídeos da playlist “Série | Vocacional” do canal Freis Carmelitas Mensageiros, na ordem da playlist, marcados como exemplo até a equipe definir a trilha real.
 - **Quem vê o quê:** cada acompanhador só a trilha dos seus vocacionados; a gestão, todas.
+
+## Integrações · Groq (áudio-resumo do frei)
+- **Para que serve:** depois do atendimento, com o jovem já fora da sala, o frei grava (ou envia) um **áudio-resumo dele**. A Groq transcreve com o Whisper e organiza nos 9 blocos da ficha. O frei lê, corrige e só então finaliza. Nunca se grava a conversa com o jovem, e o sistema não guarda o áudio, só o texto aprovado. A IA não opina sobre vocação: só passa a limpo o que o frei falou.
+- **Onde fica a chave:** ela é colada uma vez na tela **Integrações** (só superior e secretário) e vai direto para o **Vault do Supabase** (cofre criptografado do banco). Ninguém lê a chave de volta pela API. Só a Edge Function `groq`, que roda no servidor do Supabase, usa a chave.
+- **Para ligar (uma vez):**
+  1. No **SQL Editor**, rode `supabase/integracoes.sql`.
+  2. Instale a função: `supabase functions deploy groq` (pasta `supabase/functions/groq`). Ou, no painel, use **Edge Functions › Deploy a new function** com o nome `groq` e cole o `index.ts`.
+  3. No app, entre como Frei Douglas ou Frei Alex, abra **Integrações**, cole a chave criada em console.groq.com (**API Keys**) e toque em **Testar conexão**.
+- Com a integração **Conectado**, aparece para os freis, na ficha do atendimento, a opção **Gravar o meu áudio-resumo**. Sem ela, essa opção não aparece.
