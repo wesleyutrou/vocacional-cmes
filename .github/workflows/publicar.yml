@@ -26,6 +26,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             site/package-lock.json
+            site-filme/package-lock.json
       - run: npm ci
       - run: npm run build
         env:
@@ -34,6 +35,9 @@ jobs:
       # site de apresentação (pasta site/), publicado em …/site/
       - run: npm ci && npm run build -- --outDir ../dist/site --emptyOutDir
         working-directory: site
+      # site de teste do filme (pasta site-filme/), publicado em …/filme/; os quadros saem dos vídeos em site-filme/filme/
+      - run: npm ci && npm run frames -- filme && npm run build -- --outDir ../dist/filme --emptyOutDir
+        working-directory: site-filme
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
