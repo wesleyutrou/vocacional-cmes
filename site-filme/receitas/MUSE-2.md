@@ -81,3 +81,26 @@ c7: start k6, end k7. The camera slowly pulls back from the summit: the scene be
 ---
 
 **Entrega:** nomes `k7.png`, `c2.mp4` … `c7.mp4`. Se vier com corte, cara de foto ou outra pessoa, peça para refazer antes de seguir.
+
+---
+
+## Novo método para as transições (c3 a c6): ida + volta
+
+O Muse não respeita bem a imagem de fim: ele corta logo depois do primeiro quadro e pula para o fim. Então cada transição vira **dois vídeos, cada um só com a imagem de início**:
+
+- **ida**: começa no último quadro do vídeo anterior; a câmera chega na "cortina" (tronco, sombra da porta, chama, névoa) e **termina com a tela toda coberta**.
+- **volta**: começa no quadro da etapa seguinte (k3, k4…); a câmera se afasta e vai até a mesma cortina, terminando com a tela toda coberta. Ninguém anda, só folhas/chama/tecido se mexem.
+
+No site, a volta toca de trás para a frente: a tela sai da cortina e revela a etapa. A emenda entre as duas é cortina com cortina, com uma fusão curta, então não aparece.
+
+### c3-ida · anexar só o último quadro do c2
+```
+Make a 5-second video from the attached image (START FRAME only). Keep exactly the painted look of the image in every frame: a 19th-century oil painting come alive, visible brush strokes, canvas texture, warm golden light. Not photorealistic, not 3D. No cuts, no text, no logos.
+The young man keeps walking up the dirt path, seen from behind, exactly as in the image. After about two seconds, the thick twisted trunk of an old olive tree enters slowly from the right edge of the frame, close to the camera. The camera follows him and drifts right, behind the trunk, until the dark bark fills the ENTIRE frame. The video ends on the dark bark covering the whole frame.
+```
+
+### c3-volta · anexar só o k3-aspirantado
+```
+Make a 5-second video from the attached image (START FRAME only). Keep exactly the painted look of the image in every frame: a 19th-century oil painting come alive, visible brush strokes, canvas texture, warm golden light. Not photorealistic, not 3D. No cuts, no text, no logos.
+Everyone stays almost still: only the leaves and the grass move gently in the breeze. The camera slowly moves left and backwards, and the thick twisted trunk of an old olive tree enters from the left edge, close to the camera, until the dark bark fills the ENTIRE frame. The video ends on the dark bark covering the whole frame.
+```
