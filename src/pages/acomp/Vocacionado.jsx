@@ -6,6 +6,7 @@ import { encontroAtual } from '../../lib/encontros.js';
 import { BLOCOS, CHEGADAS, MOTIVOS_SAIDA, TIPOS_ATENDIMENTO, dt, linkWhatsApp, mensagemAprovacao, valorContribuicao } from '../../lib/config.js';
 import Voltar from '../../components/Voltar.jsx';
 import EditarFicha from '../../components/EditarFicha.jsx';
+import ResumoVocacionado from '../../components/ResumoVocacionado.jsx';
 import BotaoPix from '../../components/BotaoPix.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import TrilhaAba from '../../components/TrilhaAba.jsx';
@@ -178,6 +179,7 @@ export default function Vocacionado() {
 
       {tab === 'historico' && (
         <div className="stack">
+          <ResumoVocacionado v={v} dados={dados} />
           <div className="card stack">
             <h3>Presenças</h3>
             {dados.presencas.length === 0 && <span className="muted">Nenhuma presença registrada.</span>}

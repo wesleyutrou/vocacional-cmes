@@ -30,7 +30,7 @@ export default function Layout({ children }) {
   const links = admin
     ? [['/', 'Início', 'casa'], ['/encontros', 'Encontros', 'cal'], ['/numeros', 'Números', 'grafico'], ['/equipe', 'Equipe', 'equipe']]
     : gestor
-      ? [['/', 'Início', 'casa'], ['/triagem', 'Triagem', 'triagem'], ['/fichas', 'Fichas', 'fichas'], ['/vocacionados', 'Vocacionados', 'pessoas'], ['/presenca', 'Presença', 'check'], ['/trilha', 'Trilha', 'trilha'], ['/encontros', 'Encontros', 'cal'], ['/numeros', 'Números', 'grafico'], ['/integracoes', 'Integrações', 'plug']]
+      ? [['/', 'Início', 'casa'], ['/triagem', 'Triagem', 'triagem'], ['/fichas', 'Fichas', 'fichas'], ['/vocacionados', 'Vocacionados', 'pessoas'], ['/presenca', 'Presença', 'check'], ['/acompanhadores', 'Acompanhadores', 'equipe'], ['/trilha', 'Trilha', 'trilha'], ['/encontros', 'Encontros', 'cal'], ['/numeros', 'Números', 'grafico'], ['/integracoes', 'Integrações', 'plug']]
       : [['/', 'Encontros', 'casa'], ['/vocacionados', 'Vocacionados', 'pessoas']];
   const principais = links.length > 5 ? links.slice(0, 4) : links;
   const resto = links.length > 5 ? links.slice(4) : [];

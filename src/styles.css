@@ -435,11 +435,11 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 @media (min-width:900px){
   .topbar{padding-bottom:0}
   .menu-topo{display:block;margin-top:10px}
-  .menu-topo .in{max-width:980px;margin:0 auto;display:flex;gap:2px}
-  .menu-topo a{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 14px 12px;color:#cdb68f;font:600 14px/1 Inter,sans-serif;text-decoration:none;border-radius:10px 10px 0 0}
+  .menu-topo .in{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+  .menu-topo a{position:relative;display:inline-flex;align-items:center;gap:6px;padding:10px 11px 12px;white-space:nowrap;color:#cdb68f;font:600 14px/1 Inter,sans-serif;text-decoration:none;border-radius:10px 10px 0 0}
   .menu-topo a:hover{color:#f4ead9;background:rgba(244,234,217,.06)}
   .menu-topo a.active{color:#2b1d10;background:var(--bg)}
-  .menu-topo svg{width:17px;height:17px}
+  .menu-topo svg{width:16px;height:16px;flex-shrink:0}
   .menu-topo .nav-badge{position:static;margin-left:2px}
   .nav{display:none}
   .wrap{padding-bottom:40px}
@@ -480,3 +480,22 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .fx-fim__rodape .fx-pix{width:100%;text-align:left}
 .fx-fim__lembrete{margin:0;font-size:15px;line-height:1.5;color:var(--fx-dim)}
 .fx-palco:has(.fx-fim){max-width:980px}
+
+/* Coordenação: gráfico de barras horizontais e faixa de presença */
+.barras{display:flex;flex-direction:column;gap:8px}
+.barras__linha{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:10px;align-items:center;padding:2px 0;border-radius:6px}
+.barras__linha:hover{background:var(--gold-soft)}
+.barras__nome{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barras__trilho{position:relative;height:14px;background:#f4ede2;border-radius:4px}
+.barras__trilho i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:0 4px 4px 0}
+.barras__trilho i.nunca{background:repeating-linear-gradient(135deg,#d9cfc0 0 4px,#efe7da 4px 8px);border-radius:4px}
+.barras__trilho em{position:absolute;top:-3px;bottom:-3px;border-left:1.5px dashed var(--fire);}
+.barras__valor{font-size:12.5px;color:var(--muted);min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.ac-card{text-decoration:none}
+.pres-faixa{display:flex;flex-wrap:wrap;gap:6px}
+.pres-faixa span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;font-size:11.5px;color:var(--muted)}
+.pres-faixa b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;border:1.5px solid var(--line);background:#fff;color:var(--muted)}
+.pres-faixa .presente b{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pres-faixa .faltou b{background:var(--fire-soft);border-color:var(--fire-mid);color:var(--fire)}
+.progresso{height:10px;background:#f4ede2;border-radius:4px;overflow:hidden}
+.progresso i{display:block;height:100%;background:var(--gold);border-radius:0 4px 4px 0}
