@@ -49,9 +49,9 @@ for (const cap of clips) {
     const crop = { left: Math.round((width - 608) / 2), top: Math.round((height - 1080) / 2), width: 608, height: 1080 };
 
     const sets = [
-      { name: 'landscape', right: join(target, cap), w: 1440, h: 812, q: 78,
-        make: (img) => img.resize(1440, 812, { fit: 'fill', kernel: 'lanczos3' }) },
-      { name: 'upright', right: join(target, 'portrait', cap), w: 608, h: 1080, q: 70, make: (img, f) => {
+      { name: 'landscape', right: join(target, cap), w: 1280, h: 720, q: 70,
+        make: (img) => img.resize(1280, 720, { fit: 'fill', kernel: 'lanczos3' }) },
+      { name: 'upright', right: join(target, 'portrait', cap), w: 608, h: 1080, q: 64, make: (img, f) => {
         // the offsets are keys spread evenly over the clip ([a, b] or more), eased between each pair
         const keys = pans[cap] ?? [0, 0];
         const t = pngs.length > 1 ? pngs.indexOf(f) / (pngs.length - 1) : 0;

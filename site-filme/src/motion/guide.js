@@ -8,8 +8,8 @@
 // A touch with no drag (a tap) and a two-finger one (pinch) go straight through, with no preventDefault: canceling touchend
 // would kill every button's click, and the pinch belongs to the browser.
 
-const ADVANCE = 0.3; // screens of slack between the target and the page (Lenis damps at 6/s: ~1.8 screens/s at most)
-const INERTIA = 2.4; // screens, at most, the page moves on its own after the finger lets go
+const ADVANCE = 0.8; // screens of slack between the target and the page (Lenis damps at 6/s: ~4.8 screens/s at most)
+const INERTIA = 4; // screens, at most, the page moves on its own after the finger lets go
 const GAIN = 2; // touch momentum yields twice Lenis's (|v|^1.7)
 
 export function createGuide({ lenis }) {

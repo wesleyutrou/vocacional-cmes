@@ -20,19 +20,19 @@ import { clamp, REDUCED } from './ease.js';
 // Each clip has 121 frames: with ~2.5 screens per clip and the guide's ~1.8 screens/s ceiling, the film runs close to its
 // 24 fps on a normal scroll. More screens per clip spread out the frame changes and the film seems to stutter.
 const CHAPTERS = [
-  { track: 0, base: 'c1', screens: 3.2 }, // a capela: a câmera passa entre os jovens e entra no quadro
-  { track: 0, base: 'c2', screens: 3.2, seam: true }, // o primeiro passo: ele olha a capela e começa a subir a trilha
-  { track: 0, base: 'c3', screens: 5.6, seam: true }, // a oliveira: ele passa atrás do tronco e sai na horta do aspirantado (ida + volta ao contrário)
-  { track: 1, base: 'c1', screens: 3.2, reverse: true }, // o c1 tocado de trás para a frente: do quadro de volta à capela, para o convite
+  { track: 0, base: 'c1', screens: 2.4 }, // a capela: a câmera passa entre os jovens e entra no quadro
+  { track: 0, base: 'c2', screens: 2.4, seam: true }, // o primeiro passo: ele olha a capela e começa a subir a trilha
+  { track: 0, base: 'c3', screens: 4.2, seam: true }, // a oliveira: ele passa atrás do tronco e sai na horta do aspirantado (ida + volta ao contrário)
+  { track: 1, base: 'c1', screens: 2.4, reverse: true }, // o c1 tocado de trás para a frente: do quadro de volta à capela, para o convite
 ];
 // screens still on the last frame of each rail before what comes next (the final gallery, before the footer). The engine
 // takes more than one rail, with page sections between them; Uvra uses just one, so the film runs without interruption.
 // trilho 1: a horta do aspirantado parada no fim do c3; trilho 2: o convite final
-const STOP = [1.6, 1.4];
+const STOP = [1.2, 1.2];
 const BLEND = 0.15; // screens of blending at a seam
 const JUMP = 1.5; // a link farther than this (in screens) cuts through the veil
 const HERO_EXIT = 0.03; // screens: the hero texts leave with the first gesture
-const VEL = 2.5; // touch: screens per second the film moves behind the scroll (up to twice, when it falls behind)
+const VEL = 5; // touch: screens per second the film moves behind the scroll (up to twice, when it falls behind)
 const CUT = 6; // touch: screens of delay from which the film cuts through the veil to the scroll
 
 // the upright screen uses the cropped frames; the switch happens when the device turns
