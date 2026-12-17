@@ -24,6 +24,10 @@ const CHAPTERS = [
   { track: 0, base: 'c2', screens: 2.4, seam: true }, // o primeiro passo: ele olha a capela e começa a subir a trilha
   { track: 0, base: 'c3', screens: 4.2, seam: true }, // a oliveira: ele passa atrás do tronco e sai na horta do aspirantado
   { track: 0, base: 'c4', screens: 4.2, seam: true }, // a porta: ele entra no escuro da casa e a vela revela o quarto do postulantado
+  // c5 e c6 nasceram das pinturas k5 e k6 (receitas/transicao.py): cortina de luz, dissolve longo e Ken Burns. Quando os
+  // vídeos de verdade chegarem, basta trocar filme/c5.mp4 e filme/c6.mp4 e rodar npm run frames: nada muda aqui.
+  { track: 0, base: 'c5', screens: 3, seam: true }, // a vela do postulantado vira luz e se abre no claustro do noviciado
+  { track: 0, base: 'c6', screens: 3, seam: true }, // o noviço caminha para a luz; a névoa se abre no alto do monte, já frei
   { track: 1, base: 'c1', screens: 2.4, reverse: true }, // o c1 tocado de trás para a frente: do quadro de volta à capela, para o convite
 ];
 // screens still on the last frame of each rail before what comes next (the final gallery, before the footer). The engine
