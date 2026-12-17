@@ -450,3 +450,10 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .voltar:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ta-sinais{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
 .ta-sinais .ok{color:var(--ok);font-weight:600}
+
+/* Editar ficha */
+.editar-bt{align-self:flex-start;white-space:nowrap}
+.editar-ficha h3{margin-top:6px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
+.editar-ficha__acoes{justify-content:flex-end;gap:10px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:#fff;padding-top:8px}
+@media (min-width:900px){.editar-ficha__acoes{bottom:0;padding-bottom:8px}}
+@media (max-width:560px){.voc-topo{flex-wrap:wrap}.voc-topo > .stack{flex:1 1 calc(100% - 90px)!important;min-width:0}.voc-topo .editar-bt{order:3;margin-left:86px}}

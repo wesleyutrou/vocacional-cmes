@@ -5,6 +5,7 @@ import { useAuth } from '../../lib/auth.jsx';
 import { encontroAtual } from '../../lib/encontros.js';
 import { BLOCOS, CHEGADAS, MOTIVOS_SAIDA, TIPOS_ATENDIMENTO, dt, linkWhatsApp, mensagemAprovacao } from '../../lib/config.js';
 import Voltar from '../../components/Voltar.jsx';
+import EditarFicha from '../../components/EditarFicha.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import TrilhaAba from '../../components/TrilhaAba.jsx';
 
@@ -35,6 +36,8 @@ export default function Vocacionado() {
   const [expForm, setExpForm] = useState(false);
   const [saida, setSaida] = useState(null);
   const [msg, setMsg] = useState('');
+  const [editando, setEditando] = useState(false);
+  const [salvo, setSalvo] = useState(false);
 
   async function carregar() {
     const { data } = await supabase.from('vocacionados').select('*').eq('id', id).single();
@@ -84,7 +87,7 @@ export default function Vocacionado() {
   return (
     <div className="stack">
       <Voltar para="/vocacionados" rotulo="Voltar para a lista" />
-      <div className="row" style={{ gap: 14 }}>
+      <div className="row voc-topo" style={{ gap: 14 }}>
         <Avatar nome={v.nome} foto={v.foto_path} lg />
         <div className="stack" style={{ gap: 2, flex: 1 }}>
           <h1 style={{ fontSize: 24 }}>{v.nome}</h1>
@@ -97,7 +100,10 @@ export default function Vocacionado() {
             <span className="small muted">Acompanhador: {equipe.find((e) => e.id === v.acompanhador_id)?.nome || '—'}</span>
           </span>
         </div>
+        {!editando && <button className="btn sm editar-bt" onClick={() => { setEditando(true); setSalvo(false); }}>✎ Editar ficha</button>}
       </div>
+      {salvo && !editando && <div className="note ok" role="status">Ficha atualizada.{pf.editado ? ` Edição registrada em nome de ${pf.editado.por || 'equipe'}.` : ''}</div>}
+      {editando && <EditarFicha v={v} rotulos={ROTULOS} perfil={perfil} aoCancelar={() => setEditando(false)} aoSalvar={async () => { await carregar(); setEditando(false); setSalvo(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
 
       {ativo && (
         <div className="card stack">
@@ -206,7 +212,7 @@ export default function Vocacionado() {
       {tab === 'ficha' && (
         <div className="card stack">
           {!v.pre_ficha_em ? <span className="muted">O jovem ainda não enviou a pré-ficha.</span> : <>
-            <span className="small muted">Enviada em {dt(v.pre_ficha_em.slice(0, 10))}</span>
+            <span className="small muted">Enviada em {dt(v.pre_ficha_em.slice(0, 10))}{pf.editado ? ` · editada por ${pf.editado.por || 'equipe'} em ${dt(pf.editado.em.slice(0, 10))}` : ''}</span>
             <div className="note info">Presença: {v.presenca_confirmada ? 'confirmada' : 'não virá'}{v.chegada ? ` · chegada: ${v.chegada}` : ''}{v.saida_retiro ? ` · saída: ${v.saida_retiro}` : ''}{chegada ? ` · ${chegada.nome}` : ''}</div>
             {pf.fora_periodo && <div className="note warn"><b>Chega ou sai fora do período do encontro.</b> Combine com ele os horários (o ideal é chegar até a noite da véspera e ficar até o fim).</div>}
             <div className="scroll"><table className="tbl"><tbody>
