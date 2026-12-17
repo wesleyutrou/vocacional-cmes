@@ -1,0 +1,208 @@
+/* the texts of the film's scenes: a short phrase in serif and a supporting line at the same height, at the bottom of the screen.
+   They come in and leave by milestone (src/motion/film.js); they start hidden */
+.scene {
+  position: absolute; left: calc(24 * var(--u)); right: calc(27 * var(--u)); bottom: calc(30 * var(--u));
+  display: flex; align-items: baseline; justify-content: space-between; gap: calc(40 * var(--su));
+  visibility: hidden; pointer-events: none;
+}
+.scene__phrase {
+  font: 400 calc(64 * var(--su)) / 1.02 var(--serif); letter-spacing: -0.02em; color: var(--white);
+  white-space: nowrap;
+}
+.scene__phrase em { color: var(--accent); letter-spacing: -0.01em; }
+.scene__support {
+  max-width: calc(340 * var(--su));
+  display: grid; justify-items: start; gap: calc(16 * var(--su));
+  font: 500 calc(17 * var(--su)) / 1.4 var(--sans); letter-spacing: -0.01em; color: rgba(240, 238, 237, 0.84);
+}
+.scene a { pointer-events: auto; }
+
+/* ---- scenes that live in the frame's empty space: in the middle of the screen, part of the image, not a caption at the bottom.
+   Each one only stays during the window in which the empty space exists in the clip (measured frame by frame): the sky over the vineyard and the dark
+   beside the stream of juice and the glass */
+.scene--left, .scene--right, .scene--sky {
+  /* justify-content goes back to normal: the .scene space-between (made for the desktop line) would shrink the grid column
+     to the widest item, against the left, and the centered text would leave the middle of the screen */
+  bottom: auto; display: grid; justify-content: normal; justify-items: start; align-content: center; gap: calc(18 * var(--su));
+}
+.scene--left .scene__phrase, .scene--right .scene__phrase,
+.scene--sky .scene__phrase { font-size: calc(72 * var(--su)); white-space: normal; text-wrap: balance; }
+.scene--left { left: calc(72 * var(--u)); right: auto; top: 50%; translate: 0 -50%; width: calc(480 * var(--su)); }
+.scene--right { right: calc(72 * var(--u)); left: auto; top: 50%; translate: 0 -50%; width: calc(450 * var(--su)); }
+.scene--sky {
+  left: 50%; right: auto; top: calc(112 * var(--u)); translate: -50% 0; width: calc(840 * var(--su));
+  justify-items: center; text-align: center;
+}
+.scene--sky .scene__support { justify-items: center; max-width: calc(470 * var(--su)); }
+/* in the light sky, the white reads over the top veil (data-veil="top") and a wide, light shadow on the letters */
+.scene--sky .scene__phrase, .scene--sky .scene__support { text-shadow: 0 1px 24px rgb(12 7 5 / 0.4); }
+
+/* no alto, à esquerda: o céu limpo do quadro (o cume e a capela ficam no meio) */
+.scene--alto {
+  left: calc(72 * var(--u)); right: auto; top: calc(150 * var(--u)); bottom: auto; width: calc(520 * var(--su));
+  display: grid; justify-content: normal; justify-items: start; gap: calc(18 * var(--su));
+}
+.scene--alto .scene__phrase { font-size: calc(64 * var(--su)); white-space: normal; text-wrap: balance; }
+.scene--alto .scene__phrase, .scene--alto .scene__support { text-shadow: 0 1px 24px rgb(12 7 5 / 0.45); }
+
+/* the bottles' table has no stable empty space (the bottles take the middle and rise to the top): the phrase is the painting's
+   caption, centered below the still life, over the bottom veil (data-veil="bottom") */
+.scene--caption {
+  left: 50%; right: auto; bottom: calc(34 * var(--u)); translate: -50% 0; width: calc(900 * var(--su));
+  display: grid; justify-content: normal; justify-items: center; text-align: center; gap: calc(14 * var(--su));
+}
+.scene--caption .scene__support { justify-items: center; max-width: none; gap: calc(14 * var(--su)); }
+
+/* club: closes the way the hero opened, with the paragraph on the left and the giant title at the bottom, over the same gallery */
+.scene--club { inset: 0; display: block; }
+/* the paragraph grows upward from the button, which sits below it */
+.club__text {
+  position: absolute; left: calc(22 * var(--u)); bottom: calc(272 * var(--u));
+  width: calc(400 * var(--u));
+  font: 600 calc(21 * var(--u)) / 1.42 var(--sans); letter-spacing: -0.018em; color: rgba(240, 238, 237, 0.94);
+}
+.pill.club__button {
+  position: absolute; left: calc(22 * var(--u)); bottom: calc(180 * var(--u));
+  height: calc(34 * var(--u)); padding: 0 calc(18 * var(--u)); font-size: calc(15 * var(--u));
+}
+.club__title {
+  position: absolute; left: calc(33 * var(--u)); bottom: calc(12 * var(--u));
+  font: 400 calc(126 * var(--u)) / 1 var(--serif); letter-spacing: -0.022em; white-space: nowrap; color: var(--white);
+}
+.club__title em { color: var(--accent); letter-spacing: -0.01em; }
+
+/* footer: rises over the gallery when the film ends */
+.footer {
+  position: relative; z-index: 1; background: var(--bg);
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: calc(28 * var(--su)) calc(40 * var(--su));
+  padding: calc(72 * var(--su)) calc(24 * var(--su)) calc(28 * var(--su));
+  border-top: 1px solid var(--line);
+  font-size: calc(15 * var(--su)); color: var(--support);
+}
+.footer__brand { transition: opacity var(--fast) var(--curve); display: inline-flex; align-items: center; gap: calc(10 * var(--su)); color: var(--white); font: 600 calc(28 * var(--su)) / 1 var(--sans); letter-spacing: -0.02em; }
+.footer__brand .brand__icon { width: calc(28 * var(--su)); height: calc(28 * var(--su)); }
+.footer__phrase { grid-column: 1; font: 400 calc(30 * var(--su)) / 1.15 var(--serif); color: var(--text); max-width: 18em; }
+.footer__links { grid-column: 2; grid-row: 1 / span 2; display: grid; justify-items: end; gap: calc(10 * var(--su)); font-weight: 500; color: var(--text); }
+.footer__links a { transition: color var(--fast) var(--curve); }
+@media (hover: hover) {
+  html:not(.is-scrolling) .footer__links a:hover { color: var(--accent); }
+  html:not(.is-scrolling) .footer__brand:hover { opacity: 0.8; }
+}
+.footer__links a:active { opacity: 0.7; }
+.footer__notice, .footer__rights { font-size: calc(13 * var(--su)); color: var(--weak); }
+.footer__rights { text-align: right; }
+
+/* smooth veil over the film, outside the hero: darkens the top (the nav over the light sky) and the bottom (the texts) */
+.shadow {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(to bottom, rgb(12 7 5 / 0.55), rgb(12 7 5 / 0) 24%, rgb(12 7 5 / 0) 56%, rgb(12 7 5 / 0.66));
+  transition: opacity 0.8s var(--curve);
+}
+.shadow.is-on { opacity: 1; }
+/* scene veils: darker at the top (the vineyard's sky) or at the bottom (the tablecloth) only while the scene that asks for it is on
+   screen (the director marks the screen with data-veil); they come in and leave slowly, like the light changing */
+.shadow::before, .shadow::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s var(--curve); will-change: opacity; }
+.shadow::before { background: linear-gradient(to bottom, rgb(12 7 5 / 0.6), rgb(12 7 5 / 0.42) 28%, rgb(12 7 5 / 0) 54%); }
+.shadow::after { background: linear-gradient(to top, rgb(12 7 5 / 0.82), rgb(12 7 5 / 0.52) 24%, rgb(12 7 5 / 0) 50%); }
+.screen[data-veil="top"] .shadow::before, .screen[data-veil="bottom"] .shadow::after { opacity: 1; }
+
+/* jump veil: a link far away passes through it instead of running the film */
+.veil { position: fixed; inset: 0; z-index: 40; background: var(--bg); opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* custom scrollbar: a thread that shows while scrolling (the native one is hidden in base.css) */
+.sbar { position: fixed; top: 6px; right: 3px; bottom: 6px; width: 10px; z-index: 60; pointer-events: none; mix-blend-mode: difference; }
+.sbar__thumb {
+  position: absolute; right: 0; width: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.7);
+  opacity: 0; transition: opacity 0.5s, width 0.25s var(--curve); pointer-events: auto; cursor: grab;
+}
+.sbar.is-on .sbar__thumb { opacity: 1; }
+.sbar.is-none { display: none; }
+/* with the page stopped by a dialog (menu, shop), the thread hides: it would mark the page behind */
+.lenis-stopped .sbar { display: none; }
+.sbar.is-drag .sbar__thumb { cursor: grabbing; }
+@media (hover: hover) { .sbar__thumb:hover, .sbar.is-drag .sbar__thumb { width: 6px; opacity: 1; } }
+
+/* ---- mobile: phrase on top (up to two lines, balanced), the supporting line below and the button last, all at the
+   bottom of the screen and across its width. The closing repeats the mobile hero: the paragraph on the dark wall above, the title at the bottom
+   over the heads and the club button last */
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  .pill { height: 44px; padding: 0 20px; font-size: 15px; }
+  .scene {
+    left: calc(16px + env(safe-area-inset-left)); right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    display: grid; justify-items: start; gap: 12px;
+  }
+  .scene__phrase { font-size: calc(42 * var(--su)); line-height: 1.02; white-space: normal; text-wrap: balance; }
+  .scene__support { max-width: 340px; gap: 18px; font-size: calc(16 * var(--su)); line-height: 1.45; }
+
+  .scene--club { inset: 0; display: block; }
+  .club__text {
+    left: calc(16px + env(safe-area-inset-left)); right: calc(16px + env(safe-area-inset-right)); width: auto;
+    top: calc(72px + env(safe-area-inset-top)); bottom: auto;
+    font-size: calc(17 * var(--su)); line-height: 1.4; letter-spacing: -0.012em;
+  }
+  .pill.club__button {
+    left: calc(16px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom));
+    height: 44px; padding: 0 20px; font-size: 15px;
+  }
+  .club__title {
+    left: calc(16px + env(safe-area-inset-left)); bottom: calc(86px + env(safe-area-inset-bottom));
+    font-size: calc(46 * var(--u)); line-height: 0.98; letter-spacing: -0.024em;
+  }
+  .club__title .line { display: block; }
+
+  /* the bottom veil darker: phrase, supporting line and button stacked take up more of the screen than on desktop */
+  .shadow { background: linear-gradient(to bottom, rgb(12 7 5 / 0.6), rgb(12 7 5 / 0) 20%, rgb(12 7 5 / 0) 46%, rgb(12 7 5 / 0.82)); }
+
+  .footer {
+    grid-template-columns: 1fr; gap: 22px;
+    padding: 56px calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    font-size: 15px;
+  }
+  .footer__brand { font-size: 26px; min-height: 44px; }
+  .footer__brand .brand__icon { width: 26px; height: 26px; }
+  .footer__phrase { font-size: 28px; }
+  /* each link with a 44 px touch target: the side padding becomes click area, and the line moves in to align with the margin */
+  .footer__links { grid-column: 1; grid-row: auto; display: flex; flex-wrap: wrap; gap: 0 10px; margin-left: -6px; }
+  .footer__links a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 6px; }
+  .footer__notice, .footer__rights { font-size: 13px; }
+  .footer__rights { text-align: left; margin-top: -14px; }
+}
+
+/* mobile landscape: the phrase and the supporting line side by side, as on desktop; the closing in the left column */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 520px) {
+  .scene { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .scene__phrase { font-size: 34px; max-width: 55%; }
+  .scene__support { max-width: 300px; font-size: 15px; gap: 12px; }
+  .club__text { top: auto; right: auto; bottom: calc(122px + env(safe-area-inset-bottom)); width: 200px; font-size: 15px; }
+  .pill.club__button { bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .club__title { font-size: 38px; bottom: 12px; }
+}
+
+/* ---- mobile: the upright crop doesn't have the dark sides (the press and the glass fill the width): left and right
+   go back to the bottom; the sky and the dark band at the top stay at the top, centered. Last in the file: it also applies
+   to mobile landscape */
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  .scene--left, .scene--right {
+    top: auto; translate: none; width: auto; display: grid; justify-items: start; gap: 12px;
+    left: calc(16px + env(safe-area-inset-left)); right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+  .scene--sky {
+    top: calc(84px + env(safe-area-inset-top)); bottom: auto; translate: none; width: auto; display: grid; gap: 12px;
+    justify-items: center;
+    left: calc(16px + env(safe-area-inset-left)); right: calc(16px + env(safe-area-inset-right));
+  }
+  .scene--left .scene__phrase, .scene--right .scene__phrase,
+  .scene--sky .scene__phrase, .scene--alto .scene__phrase { font-size: calc(40 * var(--su)); }
+  .scene--alto {
+    top: calc(84px + env(safe-area-inset-top)); bottom: auto; width: auto; gap: 12px;
+    left: calc(16px + env(safe-area-inset-left)); right: calc(16px + env(safe-area-inset-right));
+  }
+  .scene--caption {
+    left: calc(16px + env(safe-area-inset-left)); right: calc(16px + env(safe-area-inset-right)); translate: none;
+    width: auto; bottom: calc(26px + env(safe-area-inset-bottom)); justify-items: center; text-align: center;
+  }
+  .scene--caption .scene__support { max-width: 340px; justify-items: center; }
+  .scene--sky .scene__support { max-width: 330px; }
+}

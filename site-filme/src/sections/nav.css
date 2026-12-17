@@ -1,0 +1,101 @@
+/* nav fixed over the film: index of the rooms on the left, brand in the center, actions on the right */
+.nav {
+  position: fixed; inset: 0 0 auto; z-index: 50; pointer-events: none;
+  height: calc(150 * var(--u));
+}
+.nav > * { pointer-events: auto; }
+
+/* index: room name and the Roman numeral aligned right, with a thin rule between the lines */
+.index {
+  position: absolute; left: calc(24 * var(--u)); top: calc(21 * var(--u));
+  width: calc(176 * var(--u));
+  display: grid;
+}
+.index__item {
+  display: flex; align-items: baseline; justify-content: space-between;
+  height: calc(23.6 * var(--u));
+  font: 600 calc(15.5 * var(--u)) / 1 var(--sans); letter-spacing: -0.014em;
+  color: rgba(240, 239, 238, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: color var(--fast) var(--curve);
+}
+.index__item:last-child { border-bottom: 0; }
+.index__item i {
+  font: 400 calc(13 * var(--u)) / 1 var(--serif); font-style: normal; letter-spacing: 0.02em;
+  color: var(--weak);
+}
+.index__item.is-current { color: var(--white); }
+.index__item.is-current i { color: var(--white); }
+@media (hover: hover) {
+  html:not(.is-scrolling) .index__item:hover { color: var(--white); }
+}
+
+/* brand: cacho from seis bagos e o name */
+.brand {
+  position: absolute; left: 50%; top: calc(22 * var(--u)); translate: -50% 0;
+  display: flex; align-items: center; gap: calc(8 * var(--u));
+  color: var(--white);
+}
+.brand__icon { width: auto; height: calc(26 * var(--u)); }
+.brand__stem { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.brand__name { font: 600 calc(21 * var(--u)) / 1 var(--sans); letter-spacing: -0.02em; }
+
+/* actions: shop, visit (outline) and club (filled in lilac-rosé) */
+.actions {
+  position: absolute; right: calc(27 * var(--u)); top: calc(21 * var(--u));
+  display: flex; align-items: center; gap: calc(10 * var(--u));
+}
+.actions__shop {
+  display: flex; align-items: center; gap: calc(6 * var(--u)); margin-right: calc(10 * var(--u));
+  font: 500 calc(13 * var(--u)) / 1 var(--sans); color: var(--support);
+  transition: color var(--fast) var(--curve);
+}
+.actions__shop svg { width: calc(14 * var(--u)); height: calc(14 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; }
+.pill {
+  display: inline-flex; align-items: center; height: calc(25 * var(--u)); padding: 0 calc(12 * var(--u));
+  border-radius: 999px; font: 500 calc(12.5 * var(--u)) / 1 var(--sans); letter-spacing: -0.005em; white-space: nowrap;
+  transition: background-color var(--fast) var(--curve), color var(--fast) var(--curve), border-color var(--fast) var(--curve), scale var(--fast) var(--curve);
+}
+.pill--line { border: 1px solid rgba(240, 239, 238, 0.42); color: var(--white); }
+.pill--full { background: var(--accent); color: var(--accent-ink); }
+/* hover rests while the page scrolls with the cursor still (motion/scrolling.js) */
+@media (hover: hover) {
+  html:not(.is-scrolling) .actions__shop:hover { color: var(--white); }
+  html:not(.is-scrolling) .pill--line:hover { border-color: var(--white); background: rgba(240, 239, 238, 0.08); }
+  html:not(.is-scrolling) .pill--full:hover { background: #f0dcb0; }
+}
+.pill:active { scale: 0.97; }
+
+/* menu button: mobile only */
+.nav__menu { display: none; }
+
+/* ---- mobile: the brand on the left and, on the right, the shop and the menu (the index and the pills go inside the menu).
+   Sizes in px: the bar is interface, not scene, and each target has 44 px of touch */
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  .nav { height: calc(64px + env(safe-area-inset-top)); }
+  .index, .actions .pill { display: none; }
+  .brand {
+    left: calc(10px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); translate: none;
+    height: 44px; padding: 0 6px; gap: 8px;
+  }
+  .brand__icon { width: auto; height: 26px; }
+  .brand__name { font-size: 21px; }
+  .actions { right: calc(6px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); gap: 0; }
+  .actions__shop { height: 44px; padding: 0 10px; margin: 0; gap: 7px; font-size: 15px; color: var(--text); }
+  .actions__shop svg { width: 16px; height: 16px; stroke-width: 1.4; }
+  .nav__menu {
+    display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px;
+    font: 600 15px / 1 var(--sans); letter-spacing: -0.01em; color: var(--white);
+  }
+  /* two threads that become an × when it opens */
+  .nav__menu-icon { position: relative; width: 18px; height: 10px; }
+  .nav__menu-icon i {
+    position: absolute; left: 0; right: 0; height: 1.5px; border-radius: 1px; background: currentColor;
+    transition: translate var(--mid) var(--curve), rotate var(--mid) var(--curve);
+  }
+  .nav__menu-icon i:first-child { top: 0; }
+  .nav__menu-icon i:last-child { bottom: 0; }
+  .nav__menu[aria-expanded="true"] .nav__menu-icon i:first-child { translate: 0 4.25px; rotate: 45deg; }
+  .nav__menu[aria-expanded="true"] .nav__menu-icon i:last-child { translate: 0 -4.25px; rotate: -45deg; }
+  .nav__menu:active, .actions__shop:active { opacity: 0.7; }
+}

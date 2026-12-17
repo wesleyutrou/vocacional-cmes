@@ -1,0 +1,42 @@
+/* mobile menu: opens under the nav bar (which keeps the brand, the shop and "Close"), over the faded
+   film. The index of the rooms is large, in serif, with the Roman numeral on the right, like the desktop nav's */
+.menu { display: none; }
+
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  .menu {
+    display: block; position: fixed; inset: 0; z-index: 45; overflow-y: auto; overscroll-behavior: contain;
+    background: rgb(12 7 5 / 0.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+  .menu[hidden] { display: none; }
+  .menu__body {
+    min-height: 100%; display: flex; flex-direction: column;
+    padding: calc(84px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  }
+  .menu__list { border-top: 1px solid var(--line); }
+  .menu__item {
+    display: flex; align-items: baseline; justify-content: space-between; min-height: 56px; padding: 12px 2px 0;
+    border-bottom: 1px solid var(--line);
+    font: 400 calc(34 * var(--su)) / 1.05 var(--serif); letter-spacing: -0.01em; color: rgba(240, 239, 238, 0.6);
+    transition: color var(--fast) var(--curve);
+  }
+  .menu__item i { font: 400 16px / 1 var(--serif); font-style: normal; letter-spacing: 0.02em; color: var(--weak); }
+  .menu__item.is-current { color: var(--white); }
+  .menu__item.is-current i { color: var(--accent); }
+  .menu__item:active { color: var(--white); }
+
+  .menu__actions { display: flex; gap: 10px; margin-top: auto; padding-top: 32px; }
+  .menu__actions .pill { flex: 1; justify-content: center; height: 48px; font-size: 15px; font-weight: 600; }
+  .menu__contact {
+    align-self: center; display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px;
+    font-size: 14px; color: var(--support);
+  }
+}
+
+/* mobile landscape: the index in two columns, to fit the height */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 520px) {
+  .menu__body { padding-top: calc(64px + env(safe-area-inset-top)); }
+  .menu__list { columns: 2; column-gap: 32px; border-top: 0; }
+  .menu__list li { break-inside: avoid; }
+  .menu__item { min-height: 48px; font-size: 28px; }
+  .menu__actions { padding-top: 16px; }
+}

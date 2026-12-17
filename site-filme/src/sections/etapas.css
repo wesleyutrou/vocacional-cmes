@@ -1,0 +1,54 @@
+/* As etapas: uma seção da página entre os dois trilhos do filme. O mesmo jovem em cada fase, recortado no fundo escuro
+   (as figuras já vêm com o fundo da marca e um brilho atrás), sem card, como as garrafas da loja do Uvra. */
+.etapas {
+  position: relative; z-index: 1; background: var(--bg);
+  padding: calc(120 * var(--su)) calc(24 * var(--su)) calc(96 * var(--su));
+}
+.etapas__topo { display: grid; justify-items: center; text-align: center; gap: calc(16 * var(--su)); margin-bottom: calc(56 * var(--su)); }
+.etapas__rotulo {
+  font: 400 calc(13 * var(--su)) / 1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--weak);
+}
+.etapas__rotulo b { font-weight: 400; color: var(--accent); font-size: 0.8em; margin-right: 0.4em; }
+.etapas__titulo { font: 400 calc(76 * var(--su)) / 1 var(--serif); letter-spacing: -0.02em; color: var(--white); }
+.etapas__titulo em { color: var(--accent); letter-spacing: -0.01em; }
+.etapas__apoio { max-width: 34em; font: 500 calc(17 * var(--su)) / 1.45 var(--sans); color: var(--support); }
+
+.etapas__lista {
+  list-style: none; margin: 0 auto; padding: 0; max-width: calc(1400 * var(--su));
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(20 * var(--su));
+}
+.fase { display: grid; align-content: start; gap: calc(6 * var(--su)); }
+.fase__img {
+  width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: calc(14 * var(--su));
+  margin-bottom: calc(14 * var(--su));
+  transition: translate var(--mid) var(--curve), filter var(--mid) var(--curve);
+}
+.fase__num { font: 400 calc(12 * var(--su)) / 1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.fase__nome { font: 400 calc(36 * var(--su)) / 1.05 var(--serif); letter-spacing: -0.01em; color: var(--white); }
+.fase__onde { font: 400 calc(12 * var(--su)) / 1.3 var(--mono); letter-spacing: 0.02em; color: var(--weak); }
+.fase__txt { margin-top: calc(6 * var(--su)); font: 500 calc(15 * var(--su)) / 1.45 var(--sans); color: var(--support); }
+@media (hover: hover) {
+  html:not(.is-scrolling) .fase:hover .fase__img { translate: 0 calc(-6 * var(--su)); filter: brightness(1.08); }
+}
+.etapas__nota { margin-top: calc(36 * var(--su)); text-align: center; font: 400 calc(12 * var(--su)) / 1 var(--mono); color: var(--weak); }
+
+/* ---- celular: um trilho que corre de lado, uma fase por vez com a ponta da próxima na borda */
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  .etapas { padding: 88px 0 64px; }
+  .etapas__topo { padding: 0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left)); margin-bottom: 32px; gap: 12px; }
+  .etapas__rotulo { font-size: 12px; }
+  .etapas__titulo { font-size: 46px; line-height: 1; }
+  .etapas__apoio { font-size: 16px; }
+  .etapas__lista {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; gap: 14px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 0 16px; scroll-padding: 0 16px;
+  }
+  .etapas__lista::-webkit-scrollbar { display: none; }
+  .fase { scroll-snap-align: start; gap: 6px; }
+  .fase__img { border-radius: 12px; margin-bottom: 12px; }
+  .fase__num, .fase__onde { font-size: 12px; }
+  .fase__nome { font-size: 34px; }
+  .fase__txt { font-size: 15px; }
+  .etapas__nota { font-size: 12px; margin-top: 28px; }
+}

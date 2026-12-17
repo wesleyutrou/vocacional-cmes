@@ -1,0 +1,10 @@
+/* The site's single stylesheet, linked in the <head> of index.html, which holds the first paint until it arrives. Imported by
+   JS, in Vite's dev it only came in after the modules: on reload, the page showed raw for an instant. */
+@import './fonts.css';
+@import './tokens.css';
+@import './base.css';
+@import '../sections/nav.css';
+@import '../sections/hero.css';
+@import '../sections/scene.css';
+@import '../sections/etapas.css';
+@import '../sections/menu.css';

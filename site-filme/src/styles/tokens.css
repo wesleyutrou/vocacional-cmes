@@ -1,0 +1,44 @@
+:root {
+  /* color: the gallery is near-black brown; the painting and the film bring the color; the lilac-rosé is the brand's */
+  --bg: #0c0705;
+  --wall: #150e0a;
+  --white: #f0efee;
+  --text: rgba(240, 236, 236, 0.88);
+  --support: rgba(240, 239, 238, 0.62);
+  --weak: rgba(240, 239, 238, 0.34);
+  --line: rgba(255, 255, 255, 0.09);
+  --accent: #e6c98f;
+  --accent-ink: #1c1208;
+  --wine: rgba(143, 60, 57, 0.62);
+  --wine-border: rgba(222, 120, 112, 0.5);
+  --wine-light: #f4d2cd;
+
+  /* type: Instrument Serif (titles, with italic), Inter Tight (text and interface), Geist Mono (captions) */
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+
+  /* scene scale (hero, film, footer): 1 design px on a 1456 × 840 screen */
+  --u: min(100vw / 1456, 100svh / 840);
+  /* hero stage: the gallery photo (1672 × 941) covers the screen; 1 photo px is worth --pu */
+  --pu: max(100vw / 1672, 100svh / 941);
+  /* site scale (regular sections): 1 real px from 1280 up, it only shrinks below (docs/scale.md) */
+  --su: min(1px, 100vw / 1280);
+
+  --s-body: calc(18 * var(--su));
+  --s-small: calc(14 * var(--su));
+
+  /* interaction motion */
+  --curve: cubic-bezier(0.23, 1, 0.32, 1);
+  --fast: 180ms;
+  --mid: 320ms;
+}
+
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  :root {
+    --u: min(100vw / 390, 100svh / 844);
+    --su: min(1px, 100vw / 390);
+    --s-body: calc(16 * var(--su));
+    --s-small: calc(13 * var(--su));
+  }
+}

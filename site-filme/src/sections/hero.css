@@ -1,0 +1,90 @@
+/* the film: the track gives the scroll height (--screens, from the director) and the screen stays pinned while the camera moves. The screen
+   has mobile's large height (100lvh): when Safari's bar disappears, the film keeps covering to the bottom, and nothing
+   changes size mid-scroll (on desktop, lvh = svh = vh) */
+.track { position: relative; height: calc((1 + var(--screens, 0)) * 100lvh); background: var(--bg); }
+.screen { position: sticky; top: 0; height: 100lvh; overflow: clip; }
+/* the texts, at the small height (100svh): with Safari's bar open, their bottom stays above it */
+.texts { position: absolute; inset: 0 0 auto; height: 100svh; pointer-events: none; }
+
+/* stage: the gallery photo covers the screen; the film's canvas sits over it, in the same box (frame 0 of the film
+   is the photo itself), and the caption moves tied to the painting (the photo's unit, --pu) */
+.stage {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(1672 * var(--pu)); height: calc(941 * var(--pu));
+  translate: -50% -50%;
+}
+.stage picture { position: absolute; inset: 0; }
+.stage__photo { width: 100%; height: 100%; object-fit: cover; }
+.stage__film { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.stage__film.is-ready { visibility: visible; }
+/* still at the top, on the 1st frame, what shows is the hero photo at full resolution (the same frame, sharper) */
+.stage__film.is-ready.is-top { visibility: hidden; }
+
+/* hero: the texts over the stage */
+.hero { position: absolute; inset: 0; pointer-events: none; }
+.hero a { pointer-events: auto; }
+
+/* collection caption above the frame, at its left corner (the frame starts at 612 px in the photo, top at 222) */
+.caption {
+  position: absolute; left: calc(652 * var(--pu)); top: calc(244 * var(--pu));
+  translate: 0 -100%;
+  font: 400 calc(13.5 * var(--pu)) / 1 var(--mono); letter-spacing: 0.02em; text-transform: uppercase;
+  color: var(--weak); white-space: nowrap;
+}
+.caption b { font-weight: 400; color: var(--support); font-size: 0.8em; margin-right: 0.4em; }
+/* the final painting's: left corner of the banquet's frame (434 px in the final photo, top at 245) */
+.caption--end { visibility: hidden; }
+
+/* paragraph on the left, on two lines, with the end in italic serif */
+.hero__text {
+  position: absolute; left: calc(22 * var(--u)); bottom: calc(272 * var(--u));
+  width: calc(400 * var(--u));
+  font: 600 calc(21 * var(--u)) / 1.42 var(--sans); letter-spacing: -0.018em;
+  color: rgba(240, 238, 237, 0.94);
+}
+.hero__text em { font-size: 1.12em; letter-spacing: 0; line-height: 1; }
+.together { white-space: nowrap; }
+
+/* giant title against the footer, passing over the heads */
+.hero__title {
+  position: absolute; left: calc(33 * var(--u)); bottom: calc(12 * var(--u));
+  /* "Every wine has a landscape" measures 8.955 em (the Portuguese "Todo vinho tem uma paisagem" was 10.14 em at 137.7): the size makes the title go from 33 to 1429 px, almost edge to edge */
+  font: 400 calc(121 * var(--u)) / 1 var(--serif); letter-spacing: -0.022em; white-space: nowrap;
+  color: var(--white);
+}
+.hero__title em { color: var(--accent); letter-spacing: -0.01em; }
+
+/* ---- mobile portrait: the film cropped in the middle at 9:16 (608 × 1080, public/film/portrait). The stage unit becomes
+   1 px of the crop, and the painting's frame is centered in it (from 47 to 561, top at 255) */
+@media (max-aspect-ratio: 4/5) {
+  :root { --pu: max(100vw / 608, 100lvh / 1080); }
+  .stage { width: calc(608 * var(--pu)); height: calc(1080 * var(--pu)); }
+  /* the caption centered above the frame (in the crop, the frame runs close to the screen's edges) */
+  .caption { left: 50%; top: calc(286 * var(--pu)); translate: -50% -100%; font-size: 12px; letter-spacing: 0.06em; }
+}
+/* narrow mobile (320 px): the frame rises and the caption would touch the paragraph above; it goes */
+@media (max-aspect-ratio: 4/5) and (max-width: 359px) {
+  .caption { display: none; }
+}
+
+/* ---- mobile: the paragraph on the dark wall above the painting, and the title on two lines at the bottom, over the heads */
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  .hero__text {
+    left: calc(16px + env(safe-area-inset-left)); right: calc(16px + env(safe-area-inset-right)); width: auto;
+    top: calc(72px + env(safe-area-inset-top)); bottom: auto;
+    font-size: calc(17 * var(--su)); line-height: 1.4; letter-spacing: -0.012em;
+  }
+  .hero__title {
+    left: calc(16px + env(safe-area-inset-left)); bottom: calc(14 * var(--u));
+    font-size: calc(46 * var(--u)); line-height: 0.98; letter-spacing: -0.024em;
+  }
+  .hero__title .line { display: block; }
+}
+
+/* ---- mobile landscape (short screen): the texts go back to the dark column to the left of the painting, as on desktop, and the
+   caption goes (it would touch the nav) */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 520px) {
+  .caption { display: none; }
+  .hero__text { top: auto; right: auto; bottom: calc(96px + env(safe-area-inset-bottom)); width: 250px; font-size: 15px; }
+  .hero__title { font-size: 38px; bottom: 12px; }
+}

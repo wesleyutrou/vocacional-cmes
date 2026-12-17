@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vocacional CMES · Você já pensou sobre a sua vocação?</title>
+  <meta name="description" content="Você já pensou sobre a sua vocação? O caminho da formação dos Carmelitas Mensageiros do Espírito Santo: vocacionado, aspirantado, postulantado, noviciado e frei.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0c0705">
+  <link rel="icon" href="/escudo.png" type="image/png">
+  <!-- a foto do topo: deitada no computador, recortada em pé no celular (o mesmo quadro 0 do filme de cada um) -->
+  <link rel="preload" as="image" href="/img/gallery.webp" fetchpriority="high" media="(min-aspect-ratio: 401/500)">
+  <link rel="preload" as="image" href="/img/gallery-portrait.webp" fetchpriority="high" media="(max-aspect-ratio: 4/5)">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <a class="skip" href="#content">Pular para o conteúdo</a>
+
+  <header class="nav">
+    <nav class="index" aria-label="Seções">
+      <a class="index__item is-current" href="#top"><span>A pergunta</span><i>I</i></a>
+      <a class="index__item" href="#chamado"><span>O chamado</span><i>II</i></a>
+      <a class="index__item" href="#etapas"><span>As etapas</span><i>III</i></a>
+      <a class="index__item" href="#primeiro-passo"><span>O primeiro passo</span><i>IV</i></a>
+    </nav>
+
+    <a class="brand" href="#top" aria-label="Vocacional CMES, voltar ao topo">
+      <img class="brand__icon" src="/escudo.png" width="166" height="220" alt="">
+      <span class="brand__name">Vocacional CMES</span>
+    </a>
+
+    <div class="actions">
+      <a class="pill pill--line" href="#primeiro-passo">O primeiro passo</a>
+      <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu">
+        <span class="nav__menu-label">Menu</span>
+        <span class="nav__menu-icon" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- menu do celular: o mesmo índice, grande; abre sob a barra -->
+  <nav class="menu" id="menu" aria-label="Seções" hidden data-lenis-prevent>
+    <div class="menu__body">
+      <ol class="menu__list">
+        <li><a class="menu__item is-current" href="#top"><span>A pergunta</span><i>I</i></a></li>
+        <li><a class="menu__item" href="#chamado"><span>O chamado</span><i>II</i></a></li>
+        <li><a class="menu__item" href="#etapas"><span>As etapas</span><i>III</i></a></li>
+        <li><a class="menu__item" href="#primeiro-passo"><span>O primeiro passo</span><i>IV</i></a></li>
+      </ol>
+      <a class="menu__contact" href="https://www.instagram.com/carmelitasmensageiros.vocacao/" target="_blank" rel="noopener">@carmelitasmensageiros.vocacao</a>
+    </div>
+  </nav>
+
+  <main id="content" tabindex="-1">
+    <!-- trilho 1: a capela, a entrada no quadro e o jovem ao pé do monte -->
+    <div class="track" data-track="0">
+      <div class="screen">
+        <div class="stage">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/img/gallery-portrait.webp" width="608" height="1080">
+            <img class="stage__photo" src="/img/gallery.webp" width="1440" height="812" fetchpriority="high"
+              alt="Capela escura com um quadro iluminado: um jovem ao pé do monte olha a pequena capela no cume. Ilustração.">
+          </picture>
+          <canvas class="stage__film" aria-hidden="true"></canvas>
+          <p class="caption caption--hero" aria-hidden="true"><b>●</b> A subida do monte</p>
+        </div>
+        <div class="shadow" aria-hidden="true"></div>
+
+        <div class="texts">
+        <section class="hero" id="top" aria-label="Vocacional CMES">
+          <p class="hero__text">Discernimento vocacional com os Carmelitas Mensageiros do <em class="together">Espírito Santo</em>.</p>
+          <h1 class="hero__title"><span class="line">Você já pensou sobre</span> <span class="line">a sua <em>vocação</em>?</span></h1>
+        </section>
+
+        <!-- data-cap: o capítulo (vídeo); data-from / data-to: a janela, em fração dele (acima de 1, o quadro final parado) -->
+        <section class="scene scene--alto" id="chamado" data-cap="1" data-from="0.93" data-to="1.42" data-landing="1.02" data-veil="top" aria-labelledby="chamado-titulo">
+          <h2 class="scene__phrase" id="chamado-titulo">Quem chama é <em>Deus</em>.</h2>
+          <p class="scene__support">A vocação não começa com um plano seu. Começa com um chamado, e com alguém que para para escutar.</p>
+        </section>
+
+        <section class="scene" id="caminho" data-cap="1" data-from="1.48" data-to="end" data-veil="bottom" aria-labelledby="caminho-titulo">
+          <h2 class="scene__phrase" id="caminho-titulo">E chama <em>passo a passo</em>.</h2>
+          <p class="scene__support">Até o cume, a formação tem cinco etapas, cada uma com a sua casa e o seu tempo.</p>
+        </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- as etapas: o mesmo jovem em cada fase da formação -->
+    <section class="etapas" id="etapas" aria-labelledby="etapas-titulo">
+      <header class="etapas__topo">
+        <p class="etapas__rotulo"><b>●</b> O caminho da formação</p>
+        <h2 class="etapas__titulo" id="etapas-titulo">Um caminho, <em>cinco etapas</em>.</h2>
+        <p class="etapas__apoio">O mesmo jovem, passo a passo. Só o vocacionado fica com o cabelo inteiro; do aspirantado em diante, o cabelo é curto.</p>
+      </header>
+      <ol class="etapas__lista">
+        <li class="fase">
+          <img class="fase__img" src="/img/etapas/vocacionado.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de camiseta, de costas, olha a trilha que sobe o monte. Ilustração.">
+          <p class="fase__num">Etapa 1</p>
+          <h3 class="fase__nome">Vocacionado</h3>
+          <p class="fase__onde">o começo · sem compromisso</p>
+          <p class="fase__txt">Conversar com um frei, conhecer a comunidade e dar tempo para escutar Deus com calma.</p>
+        </li>
+        <li class="fase">
+          <img class="fase__img" src="/img/etapas/aspirante.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de camisa polo bege e cruz de madeira, de braços cruzados. Ilustração.">
+          <p class="fase__num">Etapa 2</p>
+          <h3 class="fase__nome">Aspirantado</h3>
+          <p class="fase__onde">1 ano · Parelheiros, São Paulo</p>
+          <p class="fase__txt">Primeiro contato com a rotina da casa e a vida fraterna, aprendendo a desapegar do mundo.</p>
+        </li>
+        <li class="fase">
+          <img class="fase__img" src="/img/etapas/postulante.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de túnica marrom com capuz. Ilustração.">
+          <p class="fase__num">Etapa 3</p>
+          <h3 class="fase__nome">Postulantado</h3>
+          <p class="fase__onde">1 ano · Barretos/SP</p>
+          <p class="fase__txt">Ano de experiência da missão: compreender o carisma e aprender a ser missionário mensageiro.</p>
+        </li>
+        <li class="fase">
+          <img class="fase__img" src="/img/etapas/novico.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de hábito bege com escapulário e capuz marrons. Ilustração.">
+          <p class="fase__num">Etapa 4</p>
+          <h3 class="fase__nome">Noviciado</h3>
+          <p class="fase__onde">1 ano · ano canônico</p>
+          <p class="fase__txt">Configurar-se inteiramente ao carisma, com foco na fraternidade, para o sim de se tornar frei.</p>
+        </li>
+        <li class="fase">
+          <img class="fase__img" src="/img/etapas/frei.webp" width="640" height="960" loading="lazy" decoding="async" alt="O frei de hábito marrom e capa creme com capuz. Ilustração.">
+          <p class="fase__num">Etapa 5</p>
+          <h3 class="fase__nome">Frei</h3>
+          <p class="fase__onde">o cume · Brasil, França, Itália</p>
+          <p class="fase__txt">Votos de castidade, pobreza e obediência, renovados a cada ano até os definitivos.</p>
+        </li>
+      </ol>
+      <p class="etapas__nota">Imagens ilustrativas.</p>
+    </section>
+
+    <!-- trilho 2: o mesmo filme ao contrário, do quadro de volta à capela, com o convite -->
+    <div class="track" data-track="1">
+      <div class="screen">
+        <div class="stage">
+          <canvas class="stage__film" aria-hidden="true"></canvas>
+          <p class="caption caption--end" data-cap="2" data-from="0.9" data-to="end" aria-hidden="true"><span><b>●</b> A subida do monte</span></p>
+        </div>
+        <div class="shadow" aria-hidden="true"></div>
+
+        <div class="texts">
+        <section class="scene scene--alto" id="sao-joao" data-cap="2" data-from="0.02" data-to="0.5" data-veil="top" aria-labelledby="sao-joao-titulo">
+          <h2 class="scene__phrase" id="sao-joao-titulo">Para chegar ao que não sabes, hás de ir por <em>onde não sabes</em>.</h2>
+          <p class="scene__support">São João da Cruz</p>
+        </section>
+
+        <section class="scene scene--club" id="primeiro-passo" data-cap="2" data-from="0.9" data-to="end" data-landing="1" aria-labelledby="passo-titulo">
+          <p class="club__text">A inscrição é a primeira conversa. Um frei lê com calma e responde pessoalmente pelo WhatsApp. Sem compromisso.</p>
+          <a class="pill pill--full club__button" href="../#/inscricao">Fazer a inscrição</a>
+          <h2 class="club__title" id="passo-titulo"><span class="line">Toda subida começa</span> <span class="line">com <em>um sim</em>.</span></h2>
+        </section>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <a class="footer__brand" href="#top" aria-label="Vocacional CMES, voltar ao topo">
+        <img class="brand__icon" src="/escudo.png" width="166" height="220" alt="">
+        <span>Vocacional CMES</span>
+      </a>
+      <p class="footer__phrase">Carmelitas Mensageiros do Espírito Santo. Contemplar para evangelizar.</p>
+      <nav class="footer__links" aria-label="Rodapé">
+        <a href="#etapas">As etapas</a>
+        <a href="https://www.instagram.com/carmelitasmensageiros.vocacao/" target="_blank" rel="noopener">Instagram vocacional</a>
+        <a href="https://www.instagram.com/carmelitasmensageiros/" target="_blank" rel="noopener">Instagram institucional</a>
+      </nav>
+      <p class="footer__notice">Pinturas e figuras ilustrativas, geradas por IA. Versão de teste.</p>
+      <p class="footer__rights">© 2026 Carmelitas Mensageiros do Espírito Santo</p>
+    </footer>
+  </main>
+
+  <div class="veil" aria-hidden="true"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
