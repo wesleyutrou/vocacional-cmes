@@ -21,12 +21,13 @@ import { clamp, REDUCED } from './ease.js';
 // 24 fps on a normal scroll. More screens per clip spread out the frame changes and the film seems to stutter.
 const CHAPTERS = [
   { track: 0, base: 'c1', screens: 3.2 }, // a capela: a câmera passa entre os jovens e entra no quadro
-  { track: 1, base: 'c2', screens: 3.2 }, // o mesmo vídeo ao contrário: do quadro de volta à capela, para o convite
+  { track: 0, base: 'c2', screens: 3.2, seam: true }, // o primeiro passo: ele olha a capela e começa a subir a trilha
+  { track: 1, base: 'c9', screens: 3.2 }, // o c1 ao contrário: do quadro de volta à capela, para o convite
 ];
 // screens still on the last frame of each rail before what comes next (the final gallery, before the footer). The engine
 // takes more than one rail, with page sections between them; Uvra uses just one, so the film runs without interruption.
-// trilho 1: o quadro parado enquanto passam "Quem chama é Deus" e "E chama passo a passo"; trilho 2: o convite final
-const STOP = [3.2, 1.4];
+// trilho 1: a trilha parada no fim do c2, com "E chama passo a passo"; trilho 2: o convite final
+const STOP = [1.6, 1.4];
 const BLEND = 0.15; // screens of blending at a seam
 const JUMP = 1.5; // a link farther than this (in screens) cuts through the veil
 const HERO_EXIT = 0.03; // screens: the hero texts leave with the first gesture
