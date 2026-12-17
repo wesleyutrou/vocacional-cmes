@@ -305,7 +305,7 @@ export default function PreFicha() {
   if (ok) return (
     <Moldura>
       <div className="fx-fim">
-        <img className="fx-fim__logo" src="./logo-desenhado.svg" alt="Logo do Instituto Carmelitas Mensageiros do Espírito Santo" width="200" height="440" />
+        <img className="fx-fim__logo" src="./logo-instituto.png" alt="Logo do Instituto Carmelitas Mensageiros do Espírito Santo" width="223" height="996" />
         {vem && <p className="fx-selo">✓ Presença confirmada</p>}
         <h1 className="fx-fim__titulo">{vem ? 'Esperamos você' : 'Obrigado'}{nome ? `, ${nome}` : ''}.</h1>
         <p className="fx-fim__texto">{vem ? (e ? `Até ${diaCurto(e.inicio)}, no sítio dos freis, em São Paulo.` : 'Até o encontro, no sítio dos freis, em São Paulo.') : 'Recebemos sua resposta. A equipe vocacional vai falar com você.'}<br /><span className="fx-fim__oracao">Estamos rezando por você!</span></p>
