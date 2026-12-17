@@ -7,6 +7,8 @@
 - Seções renomeadas: portfólios → "A comunidade" (`comunidade.css`, fotos reais da comunidade), vagas → "Encontros" (`encontros.css`), preço → "Como participar" (`preco.css`). Os `data-scene` continuam os do kit.
 - O site não fala de dinheiro (nem inscrição grátis, nem contribuição do encontro): não é venda de curso. A seção "Como participar" mostra os dois passos, sem valores.
 - Nada inventado: o que a pastoral não informou está como `[preencher]` no `index.html`. Fatos usados vêm do sistema e do documento da pastoral: inscrição em ~3 min, encontro no sítio em Parelheiros, vídeo de como chegar, acompanhamento por um frei.
+- As etapas da subida usam o Interactive Selector (ProfitizeBuild) passado para HTML: marcação em `index.html` (`[data-isel]`), estilo em `src/sections/etapas.css`, comportamento em `src/motion/etapas.js`. A faixa abre no aspirantado (etapa 2) porque vocacionado e frei ainda não têm figura; com a figura, passe o `aria-checked="true"`/`tabindex="0"` e o `hidden` do texto para a etapa 1.
+- SEO: título, descrição, `canonical`, Open Graph (`public/og.jpg`, 1200 × 630, o topo do site) e JSON-LD (organização, site e o encontro de 13–14/02/2027) no `<head>`. O endereço usado é `https://wesleyutrou.github.io/vocacional-cmes/site/`: troque nos três lugares se o site ganhar domínio próprio, e atualize o Event a cada novo encontro.
 - Cenário novo inspirado na Subida do Monte Carmelo: roteiro e prompts em `receitas/LEIA.md`; os scripts do kit estão em `receitas/fonte/`.
 
 # Guia do kit — Trilha

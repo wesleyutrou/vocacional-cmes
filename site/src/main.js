@@ -6,6 +6,7 @@ import './sections/nav.css';
 import './sections/hero.css';
 import './sections/como.css';
 import './sections/comunidade.css';
+import './sections/etapas.css';
 import './sections/encontros.css';
 import './sections/depoimentos.css';
 import './sections/preco.css';
@@ -21,6 +22,7 @@ import { selecao } from './motion/selecao.js';
 import { multiplayer } from './motion/multiplayer.js';
 import { reveals } from './motion/reveals.js';
 import { nav } from './motion/nav.js';
+import { etapas } from './motion/etapas.js';
 import { smoothScroll } from './motion/smooth.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -46,6 +48,7 @@ async function boot() {
   await assets;
 
   reveals({ reduced });
+  etapas();
   multiplayer({ reduced });
   const sel = selecao({ reduced });
   const lenis = reduced ? null : smoothScroll();

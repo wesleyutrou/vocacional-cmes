@@ -1,0 +1,139 @@
+/* As etapas da subida: Interactive Selector (biblioteca ProfitizeBuild, licença de uso no projeto), passado de React
+   para HTML + CSS + src/motion/etapas.js. A escolhida abre e as outras viram fatias; o texto longo de cada etapa
+   fica no painel de baixo. Medidas e tempos são os do componente; cores e fonte são as do site. */
+.etapas { margin-bottom: 28px; }
+.isel {
+  position: relative; width: 100%; margin: 0;
+  box-sizing: border-box; display: block;
+  container-type: inline-size;
+  font-family: var(--font); text-align: left; color: #fff;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.isel *, .isel *::before, .isel *::after { box-sizing: border-box; }
+
+.isel__list {
+  position: relative; display: flex; align-items: stretch; gap: 6px;
+  width: 100%; height: 440px; margin: 0; padding: 0; overflow: hidden;
+  border-radius: 16px;
+}
+
+/* cada etapa: uma fatia (1 parte) ou aberta (7 partes), com moldura de 2 px */
+.isel__option {
+  position: relative; z-index: 1;
+  display: flex; flex: 1 1 0%; flex-direction: column; justify-content: flex-end;
+  min-width: 60px; min-height: 60px; margin: 0; padding: 0; overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 12px;
+  background: #e9e4d6;
+  box-shadow: 0 10px 30px rgba(40, 26, 8, 0.28);
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+  -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+  backface-visibility: hidden; will-change: flex-grow;
+  transition-property: flex-grow, border-color, box-shadow;
+  transition-duration: 0.7s; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  /* a entrada: da esquerda, uma depois da outra, quando a faixa aparece */
+  animation: isel-enter 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: calc(var(--isel-i, 0) * 180ms);
+  animation-play-state: paused;
+}
+.isel[data-shown] .isel__option { animation-play-state: running; }
+@keyframes isel-enter { from { opacity: 0; translate: -60px 0; } to { opacity: 1; translate: 0 0; } }
+.isel__option[aria-checked="true"] {
+  z-index: 10; flex-grow: 7; border-color: #fff;
+  box-shadow: 0 20px 60px rgba(40, 26, 8, 0.45);
+  cursor: default;
+}
+.isel__option:focus { outline: none; }
+.isel__option:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -8px; }
+
+/* a foto cobre a fatia; fechada, fica 20% mais perto */
+.isel__img {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; margin: 0;
+  object-fit: cover; object-position: center;
+  scale: 1.2; user-select: none; pointer-events: none;
+  transition: scale 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.isel__option[aria-checked="true"] .isel__img { scale: 1; }
+/* etapa ainda sem figura: o escudo sobre o listrado, como nos outros [preencher] do site */
+.isel__ph {
+  display: grid; place-items: center; align-content: center; gap: 10px; padding: 0 16px 90px;
+  background: repeating-linear-gradient(135deg, #efebe0 0 14px, #e8e3d6 14px 28px);
+  color: var(--ink-3); font-size: var(--t-small); text-align: center;
+}
+.isel__ph img { width: 54px; height: auto; opacity: 0; filter: grayscale(0.3); transition: opacity 0.5s; }
+.isel__option[aria-checked="true"] .isel__ph img { opacity: 0.55; }
+.isel__ph i { font-style: normal; opacity: 0; transition: opacity 0.5s; white-space: nowrap; }
+.isel__option[aria-checked="true"] .isel__ph i { opacity: 1; }
+
+/* a sombra que sobe do pé da aberta, atrás do texto */
+.isel__shade {
+  position: absolute; left: 0; right: 0; bottom: -40px; display: block; height: 240px; margin: 0;
+  pointer-events: none;
+  box-shadow: inset 0 -120px 0 -120px #20160a, inset 0 -120px 0 -80px #20160a;
+  transition-property: bottom, box-shadow; transition-duration: 0.7s; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.isel__option[aria-checked="true"] .isel__shade {
+  bottom: 0;
+  box-shadow: inset 0 -120px 120px -120px #20160a, inset 0 -120px 120px -80px #20160a;
+}
+
+/* o número da etapa e, ao lado, o nome e a duração */
+.isel__label {
+  position: absolute; left: 0; right: 0; bottom: 20px; z-index: 2;
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px;
+  width: 100%; height: 48px; margin: 0; padding: 0 6px 0 6px;
+  pointer-events: none; transition: bottom 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.isel__option[aria-checked="true"] .isel__label { padding-left: 18px; }
+.isel__icon {
+  display: flex; flex: 0 0 44px; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin: 0;
+  border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 999px;
+  background: rgba(92, 63, 23, 0.82);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  color: #fff; font-size: 1rem; font-weight: 500; line-height: 1;
+}
+.isel__info { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0; white-space: pre; color: #fff; }
+.isel__title, .isel__desc {
+  display: block; margin: 0; opacity: 0; translate: 25px 0;
+  transition-property: opacity, translate; transition-duration: 0.7s; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.isel__title { font-size: 1.25rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+.isel__desc { font-size: var(--t-small); font-weight: 400; line-height: 1.5; color: rgba(255, 246, 228, 0.85); }
+.isel__option[aria-checked="true"] .isel__title,
+.isel__option[aria-checked="true"] .isel__desc { opacity: 1; translate: 0 0; }
+
+@media (hover: hover) {
+  .isel__option[aria-checked="false"]:hover { border-color: rgba(255, 255, 255, 0.75); }
+}
+
+/* estreito (abaixo de 560 px de faixa): as etapas empilham e a escolhida abre para baixo */
+@container (max-width: 559.98px) {
+  .isel__list { flex-direction: column; height: 560px; }
+  .isel__option { min-width: 0; }
+  .isel__option[aria-checked="false"] .isel__label { bottom: 4px; }
+  .isel__ph { padding-bottom: 70px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isel__option { animation: none; }
+  .isel__option, .isel__option * { transition-duration: 0.01ms !important; }
+}
+
+/* embaixo: o texto da etapa escolhida e as casas */
+.etapas__baixo { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.etapas__txt { padding: 24px 26px; min-height: 100%; }
+.etapas__item { display: grid; gap: 4px; animation: etapa-in 0.6s var(--ease-out) both; }
+.etapas__item[hidden] { display: none; }
+.etapas__item b { font-weight: 500; font-size: 1.125rem; letter-spacing: -0.01em; }
+.etapas__item span { font-size: var(--t-small); color: var(--ink-3); }
+.etapas__item p { margin-top: 10px; line-height: 1.6; color: var(--ink-2); }
+@keyframes etapa-in { from { opacity: 0; translate: 0 8px; } }
+.etapas__casas { padding: 22px 22px 20px; }
+.etapas__casas ul { display: grid; gap: 12px; }
+.etapas__casas li { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.etapas__casas li:last-child { border-bottom: 0; padding-bottom: 0; }
+.etapas__casas b { font-weight: 500; font-size: 0.9375rem; }
+.etapas__casas span { font-size: var(--t-small); color: var(--ink-3); line-height: 1.45; }
+@media (max-width: 760px) { .etapas__baixo { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+@media (prefers-reduced-motion: reduce) { .etapas__item { animation: none; } }
