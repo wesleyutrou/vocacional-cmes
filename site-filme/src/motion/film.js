@@ -22,7 +22,7 @@ import { clamp, REDUCED } from './ease.js';
 const CHAPTERS = [
   { track: 0, base: 'c1', screens: 3.2 }, // a capela: a câmera passa entre os jovens e entra no quadro
   { track: 0, base: 'c2', screens: 3.2, seam: true }, // o primeiro passo: ele olha a capela e começa a subir a trilha
-  { track: 1, base: 'c9', screens: 3.2 }, // o c1 ao contrário: do quadro de volta à capela, para o convite
+  { track: 1, base: 'c1', screens: 3.2, reverse: true }, // o c1 tocado de trás para a frente: do quadro de volta à capela, para o convite
 ];
 // screens still on the last frame of each rail before what comes next (the final gallery, before the footer). The engine
 // takes more than one rail, with page sections between them; Uvra uses just one, so the film runs without interruption.
@@ -149,9 +149,10 @@ export function createFilm({ lenis }) {
   }
 
   function where(t, y) {
-    for (const c of t.caps) if (y < c.end) return [c, clamp((y - c.start) / c.screens)];
+    // reverse: the chapter plays another clip's frames backwards (no files of its own)
+    for (const c of t.caps) if (y < c.end) { const p = clamp((y - c.start) / c.screens); return [c, c.reverse ? 1 - p : p]; }
     const last = t.caps[t.caps.length - 1];
-    return [last, 1];
+    return [last, last.reverse ? 0 : 1];
   }
 
   // ---- milestones: hero, scene texts and index switch state on a timer, only when they cross the boundary
