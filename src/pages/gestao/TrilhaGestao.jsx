@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
-import { lerVideo, data, capa } from '../../lib/trilha.js';
+import { lerVideo, data, capa, avisoTrilha } from '../../lib/trilha.js';
 
 const NOVO = { titulo: '', video_url: '', contexto: '', pergunta: '', exemplo: false, ativo: true };
 
@@ -15,6 +15,7 @@ export default function TrilhaGestao() {
   const [aberto, setAberto] = useState(null); // id do vídeo em edição, ou 'novo'
   const [form, setForm] = useState(NOVO);
   const [msg, setMsg] = useState('');
+  const [falha, setFalha] = useState('');
 
   async function carregar() {
     const [a, b, c, d] = await Promise.all([
@@ -23,12 +24,14 @@ export default function TrilhaGestao() {
       supabase.from('vocacionados').select('id,nome,status,acompanhador_id').in('status', ['ativo', 'espera']).order('nome'),
       supabase.from('trilha_config').select('lembrete_dias').eq('id', 1).maybeSingle(),
     ]);
+    setFalha(avisoTrilha(a.error || b.error));
     setVideos(a.data || []); setLibs(b.data || []); setVocs(c.data || []);
     if (d.data) setDias(String(d.data.lembrete_dias));
   }
   useEffect(() => { carregar(); }, []);
 
   if (videos === null) return <p className="muted">Carregando…</p>;
+  if (falha) return <div className="stack"><h1>Trilha</h1><div className="note warn stack" style={{ gap: 8 }}><b>A trilha não carregou.</b><span>{falha}</span><button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={carregar}>Tentar de novo</button></div></div>;
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   function editar(x) { setAberto(x ? x.id : 'novo'); setForm(x ? { ...NOVO, ...x } : NOVO); setMsg(''); }

@@ -55,6 +55,7 @@ function Rotas() {
       <Route path="/inscricao" element={<Inscricao />} />
       <Route path="/pre-ficha/:token" element={<PreFicha />} />
       <Route path="/trilha/:token" element={<Trilha />} />
+      <Route path="/trilha/:token/:video" element={<Trilha />} />
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<Protegido><Inicio /></Protegido>} />
       <Route path="/vocacionados" element={<Protegido so="equipe"><Vocacionados /></Protegido>} />

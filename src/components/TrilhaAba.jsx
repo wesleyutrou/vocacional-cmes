@@ -1,9 +1,13 @@
-// Aba "Trilha" na ficha do vocacionado: a lista completa, o estado de cada vídeo, liberar o próximo (ou um específico),
-// a mensagem de WhatsApp pronta (nunca enviada sozinha), o que ele assistiu e o que ficou para ele.
+// Aba "Trilha" na ficha do vocacionado: a lista completa e o estado de cada vídeo. Um toque em "Enviar pelo WhatsApp"
+// libera o vídeo e abre o WhatsApp do jovem com a mensagem e o link daquele vídeo (o frei só aperta enviar).
+// Depois, a aba mostra se ele abriu o link, se marcou "Assisti" e o que ficou para ele.
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { linkWhatsApp, primeiroNome } from '../lib/config.js';
-import { linkTrilha, mensagemLiberacao, mensagemLembrete, diasDesde, data, capa } from '../lib/trilha.js';
+import { linkTrilha, mensagemLiberacao, mensagemLembrete, diasDesde, data, capa, avisoTrilha } from '../lib/trilha.js';
+
+const temWhats = (n) => String(n || '').replace(/\D/g, '').length >= 10;
+const quando = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
 
 async function copiar(texto) {
   try { await navigator.clipboard.writeText(texto); return true; } catch {
@@ -16,7 +20,9 @@ export default function TrilhaAba({ v, equipe = [] }) {
   const [videos, setVideos] = useState(null);
   const [libs, setLibs] = useState([]);
   const [dias, setDias] = useState(7);
-  const [confirma, setConfirma] = useState(null); // { tipo: 'liberar' | 'desfazer', video, lib }
+  const [confirma, setConfirma] = useState(null); // { tipo: 'desfazer', video, lib }
+  const [falha, setFalha] = useState('');
+  const [enviando, setEnviando] = useState(null);
   const [mensagem, setMensagem] = useState(null); // { titulo, texto, rotulo }
   const [copiado, setCopiado] = useState('');
   const [erro, setErro] = useState('');
@@ -28,6 +34,7 @@ export default function TrilhaAba({ v, equipe = [] }) {
       supabase.from('trilha_liberacoes').select('*').eq('vocacionado_id', v.id),
       supabase.from('trilha_config').select('lembrete_dias').eq('id', 1).maybeSingle(),
     ]);
+    setFalha(avisoTrilha(a.error || b.error));
     setVideos(a.data || []);
     setLibs(b.data || []);
     if (c.data?.lembrete_dias) setDias(c.data.lembrete_dias);
@@ -35,6 +42,7 @@ export default function TrilhaAba({ v, equipe = [] }) {
   useEffect(() => { carregar(); }, [v.id]); // eslint-disable-line
 
   if (videos === null) return <div className="card muted">Carregando a trilha…</div>;
+  if (falha) return <div className="note warn stack" style={{ gap: 8 }}><b>A trilha não carregou.</b><span>{falha}</span><button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={carregar}>Tentar de novo</button></div>;
 
   const libDe = (vid) => libs.find((l) => l.video_id === vid);
   // a lista: os vídeos ativos, mais os desativados que este jovem já recebeu
@@ -43,12 +51,28 @@ export default function TrilhaAba({ v, equipe = [] }) {
   const parados = libs.filter((l) => !l.assistido_em && diasDesde(l.liberado_em) >= dias);
   const nomeEquipe = (id) => equipe.find((e) => e.id === id)?.nome;
 
-  async function liberar(video) {
-    setErro('');
-    const { error } = await supabase.from('trilha_liberacoes').insert({ vocacionado_id: v.id, video_id: video.id });
-    setConfirma(null);
-    if (error) return setErro('Não foi possível liberar agora. Tente de novo.');
-    setMensagem({ titulo: video.titulo, rotulo: 'Vídeo liberado. Falta só avisar o jovem:', texto: mensagemLiberacao({ nome: v.nome, titulo: video.titulo, link }) });
+  const textoDe = (video) => mensagemLiberacao({ nome: v.nome, titulo: video.titulo, link: linkTrilha(v.token, video.id) });
+  // marca que a mensagem foi aberta no WhatsApp (sem a coluna nova, segue sem marcar)
+  const marcarEnvio = (lib) => supabase.from('trilha_liberacoes').update({ enviado_em: new Date().toISOString() }).eq('id', lib.id).then(() => carregar());
+
+  // um toque: libera o vídeo e abre o WhatsApp do jovem com a mensagem pronta e o link direto do vídeo
+  async function enviar(video) {
+    setErro(''); setMensagem(null); setEnviando(video.id);
+    // a janela abre já no toque (senão o navegador bloqueia) e recebe o endereço do WhatsApp depois de gravar
+    const janela = temWhats(v.whatsapp) ? window.open('', '_blank') : null;
+    const agora = new Date().toISOString();
+    let { error } = await supabase.from('trilha_liberacoes').insert({ vocacionado_id: v.id, video_id: video.id, enviado_em: agora });
+    if (error && /enviado_em/.test(error.message || '')) ({ error } = await supabase.from('trilha_liberacoes').insert({ vocacionado_id: v.id, video_id: video.id }));
+    setEnviando(null);
+    if (error) { janela?.close(); return setErro('Não foi possível liberar agora. Tente de novo.'); }
+    const texto = textoDe(video);
+    if (temWhats(v.whatsapp)) {
+      const url = linkWhatsApp(v.whatsapp, texto);
+      if (janela && !janela.closed) janela.location.href = url; else window.location.href = url;
+      setMensagem({ rotulo: `Vídeo liberado e WhatsApp aberto com a mensagem para ${nome1}. É só enviar.`, texto, aberto: true });
+    } else {
+      setMensagem({ rotulo: 'Vídeo liberado. Este vocacionado está sem WhatsApp cadastrado: copie a mensagem e envie por onde puder.', texto });
+    }
     setCopiado('');
     carregar();
   }
@@ -60,7 +84,7 @@ export default function TrilhaAba({ v, equipe = [] }) {
     setMensagem(null);
     carregar();
   }
-  const mostrar = (rotulo, texto) => { setMensagem({ rotulo, texto }); setCopiado(''); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const mostrar = (rotulo, texto, lib) => { setMensagem({ rotulo, texto, lib }); setCopiado(''); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   const assistidos = libs.filter((l) => l.assistido_em).length;
   const estado = (x) => { const l = libDe(x.id); return !l ? 'fechado' : l.assistido_em ? 'assistido' : 'liberado'; };
@@ -88,22 +112,18 @@ export default function TrilhaAba({ v, equipe = [] }) {
           <textarea className="i" readOnly rows={5} value={mensagem.texto} aria-label="Mensagem pronta para o WhatsApp" />
           <div className="row">
             <button className="btn sm" onClick={async () => setCopiado((await copiar(mensagem.texto)) ? 'msg' : '')}>{copiado === 'msg' ? 'Mensagem copiada ✓' : 'Copiar mensagem'}</button>
-            <a className="btn sm primary" href={linkWhatsApp(v.whatsapp, mensagem.texto)} target="_blank" rel="noreferrer">Abrir no WhatsApp</a>
+            {temWhats(v.whatsapp) && <a className={'btn sm' + (mensagem.aberto ? '' : ' primary')} href={linkWhatsApp(v.whatsapp, mensagem.texto)} target="_blank" rel="noreferrer" onClick={() => mensagem.lib && marcarEnvio(mensagem.lib)}>{mensagem.aberto ? 'Abrir o WhatsApp de novo' : 'Abrir no WhatsApp'}</a>}
             <button className="linkbtn" onClick={() => setMensagem(null)}>Fechar</button>
           </div>
-          <span className="small">Nada é enviado sozinho: você revisa e envia.</span>
+          <span className="small">Nada é enviado sozinho: o WhatsApp abre com a mensagem e você aperta enviar.</span>
         </div>
       )}
 
       {confirma && (
         <div className="note warn stack" style={{ gap: 10 }} role="alertdialog" aria-label="Confirmação">
-          {confirma.tipo === 'liberar'
-            ? <span>Liberar <b>{confirma.video.titulo}</b> para {nome1}? Ele passa a ver este vídeo pelo link pessoal.</span>
-            : <span>Desfazer a liberação de <b>{confirma.video.titulo}</b>? O vídeo volta a ficar fechado para ele.</span>}
+          <span>Desfazer a liberação de <b>{confirma.video.titulo}</b>? O vídeo volta a ficar fechado para ele.</span>
           <div className="row">
-            <button className={'btn ' + (confirma.tipo === 'liberar' ? 'primary' : 'danger')} onClick={() => (confirma.tipo === 'liberar' ? liberar(confirma.video) : desfazer(confirma.lib))}>
-              {confirma.tipo === 'liberar' ? 'Sim, liberar' : 'Sim, desfazer'}
-            </button>
+            <button className="btn danger" onClick={() => desfazer(confirma.lib)}>Sim, desfazer</button>
             <button className="btn" onClick={() => setConfirma(null)}>Cancelar</button>
           </div>
         </div>
@@ -116,7 +136,8 @@ export default function TrilhaAba({ v, equipe = [] }) {
           <div className="ta-proximo__txt">
             <span className="ta-rotulo ta-rotulo--escuro">Próximo passo</span>
             <b className="ta-proximo__titulo">{proximo.titulo}</b>
-            <button className="btn primary" onClick={() => { setConfirma({ tipo: 'liberar', video: proximo }); setMensagem(null); }}>Liberar próximo vídeo</button>
+            <button className="btn primary" disabled={enviando === proximo.id} onClick={() => enviar(proximo)}>{enviando === proximo.id ? 'Liberando…' : temWhats(v.whatsapp) ? 'Liberar e enviar pelo WhatsApp' : 'Liberar próximo vídeo'}</button>
+            <span className="small muted">{temWhats(v.whatsapp) ? `Abre o WhatsApp de ${nome1} (${v.whatsapp}) com a mensagem e o link direto do vídeo.` : 'Sem WhatsApp cadastrado: a mensagem aparece para copiar.'}</span>
           </div>
         </div>
       ) : <div className="note info">{lista.length ? 'Todos os vídeos da trilha já foram liberados.' : 'A trilha ainda não tem vídeos. A gestão cadastra em Trilha.'}</div>)}
@@ -126,7 +147,7 @@ export default function TrilhaAba({ v, equipe = [] }) {
         return (
           <div key={l.id} className="note info stack" style={{ gap: 8 }}>
             <span><b>{x?.titulo}</b> foi liberado há {diasDesde(l.liberado_em)} dias e ainda não foi assistido. Você decide se lembra ou espera.</span>
-            <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => mostrar('Lembrete pronto (só se você achar bom enviar):', mensagemLembrete({ nome: v.nome, titulo: x?.titulo, link }))}>Preparar um lembrete</button>
+            <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => mostrar('Lembrete pronto (só se você achar bom enviar):', mensagemLembrete({ nome: v.nome, titulo: x?.titulo, link: linkTrilha(v.token, l.video_id) }), l)}>Preparar um lembrete</button>
           </div>
         );
       })}
@@ -148,6 +169,12 @@ export default function TrilhaAba({ v, equipe = [] }) {
                   {e === 'assistido' && `Assistido em ${data(l.assistido_em)}`}
                 </span>
                 {l && <span className="ta-meta">{e === 'assistido' ? `Liberado em ${data(l.liberado_em)}` : 'Ainda não assistido'}{nomeEquipe(l.liberado_por) ? ` · liberado por ${nomeEquipe(l.liberado_por)}` : ''}</span>}
+                {l && (
+                  <span className="ta-sinais">
+                    <span className={l.enviado_em ? 'ok' : ''}>{l.enviado_em ? `✓ WhatsApp aberto ${quando(l.enviado_em)}` : '○ Mensagem não enviada pelo sistema'}</span>
+                    <span className={l.aberto_em ? 'ok' : ''}>{l.aberto_em ? `✓ Abriu o link ${quando(l.aberto_em)}${l.aberturas > 1 ? ` · ${l.aberturas} vezes` : ''}` : '○ Ainda não abriu o link'}</span>
+                  </span>
+                )}
                 {l?.resposta && (
                   <blockquote className="ta-resposta">
                     “{l.resposta}”
@@ -155,8 +182,9 @@ export default function TrilhaAba({ v, equipe = [] }) {
                   </blockquote>
                 )}
                 <div className="ta-acoes">
-                  {!l && x.ativo && proximo?.id !== x.id && <button className="linkbtn small" onClick={() => { setConfirma({ tipo: 'liberar', video: x }); setMensagem(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Liberar este fora da ordem</button>}
-                  {l && <button className="linkbtn small" onClick={() => mostrar('Mensagem pronta:', mensagemLiberacao({ nome: v.nome, titulo: x.titulo, link }))}>Mensagem de WhatsApp</button>}
+                  {!l && x.ativo && proximo?.id !== x.id && <button className="linkbtn small" disabled={enviando === x.id} onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); enviar(x); }}>Liberar e enviar este fora da ordem</button>}
+                  {l && temWhats(v.whatsapp) && <a className="linkbtn small" href={linkWhatsApp(v.whatsapp, textoDe(x))} target="_blank" rel="noreferrer" onClick={() => marcarEnvio(l)}>Enviar de novo pelo WhatsApp</a>}
+                  {l && <button className="linkbtn small" onClick={() => mostrar('Mensagem pronta:', textoDe(x), l)}>Ver a mensagem</button>}
                   {l && !l.assistido_em && <button className="linkbtn small" style={{ color: 'var(--fire)' }} onClick={() => { setConfirma({ tipo: 'desfazer', video: x, lib: l }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Desfazer</button>}
                 </div>
               </div>

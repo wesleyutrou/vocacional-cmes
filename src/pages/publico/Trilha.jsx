@@ -1,20 +1,32 @@
 // A trilha do vocacionado, pelo link pessoal (sem login): o vídeo liberado agora, os anteriores para rever e os
 // próximos só como caminho ainda fechado, sem título. "Assisti" e o "O que ficou para você?" vão para o acompanhador.
-import { useEffect, useState } from 'react';
+// O link de cada envio aponta para um vídeo (#/trilha/<token>/<vídeo>): a página abre nele e avisa o acompanhador que abriu.
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 import { lerVideo, data } from '../../lib/trilha.js';
 
 export default function Trilha() {
-  const { token } = useParams();
+  const { token, video } = useParams();
   const [info, setInfo] = useState(undefined);
   const [aberto, setAberto] = useState(null); // vídeo anterior aberto para rever
+  const avisou = useRef(false);
 
   async function carregar() {
     const { data: d, error } = await supabase.rpc('trilha_info', { p_token: token });
     setInfo(error ? 'erro' : d || null);
   }
   useEffect(() => { carregar(); }, [token]); // eslint-disable-line
+  // veio pelo link de um vídeo: abre nele, rola até ele e registra a abertura (uma vez por visita)
+  useEffect(() => {
+    if (!video || !info || info === 'erro' || avisou.current) return;
+    const alvo = info.liberados.find((x) => x.id === video);
+    if (!alvo) return;
+    avisou.current = true;
+    supabase.rpc('trilha_abriu', { p_token: token, p_video: video }).then(() => {}, () => {});
+    if (alvo !== info.liberados[0]) setAberto(video);
+    setTimeout(() => document.getElementById(`v-${video}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }, [info, video, token]);
 
   if (info === undefined) return <Moldura><p className="tr-leve">Abrindo a sua trilha…</p></Moldura>;
   if (info === 'erro') return <Moldura><p className="fx-texto">Não conseguimos abrir agora. Confira a internet e tente de novo.</p><button className="fx-seguir tr-sozinho" onClick={carregar}>Tentar de novo</button></Moldura>;
@@ -44,7 +56,7 @@ export default function Trilha() {
         )}
 
         {agora ? (
-          <li className="tr-ponto tr-ponto--agora">
+          <li className="tr-ponto tr-ponto--agora" id={`v-${agora.id}`}>
             <span className="tr-marco" aria-hidden="true" />
             <Atual v={agora} token={token} aoSalvar={carregar} />
           </li>
@@ -58,7 +70,7 @@ export default function Trilha() {
         )}
 
         {antes.map((v) => (
-          <li key={v.id} className="tr-ponto tr-ponto--antes">
+          <li key={v.id} className="tr-ponto tr-ponto--antes" id={`v-${v.id}`}>
             <span className="tr-marco" aria-hidden="true" />
             <button className="tr-rever" aria-expanded={aberto === v.id} onClick={() => setAberto(aberto === v.id ? null : v.id)}>
               <span className="tr-rever__titulo">{v.titulo}</span>

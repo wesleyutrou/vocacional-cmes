@@ -34,6 +34,11 @@ create table if not exists public.trilha_liberacoes (
   unique (vocacionado_id, video_id)
 );
 create index if not exists trilha_lib_voc_idx on public.trilha_liberacoes(vocacionado_id);
+-- quando o jovem abriu o link do vídeo pela primeira vez, e quantas vezes abriu (para o acompanhador saber se chegou)
+alter table public.trilha_liberacoes add column if not exists aberto_em timestamptz;
+alter table public.trilha_liberacoes add column if not exists aberturas int not null default 0;
+-- quando o acompanhador abriu o WhatsApp com a mensagem deste vídeo
+alter table public.trilha_liberacoes add column if not exists enviado_em timestamptz;
 
 -- Ajustes da trilha (uma linha só): depois de quantos dias sem assistir o acompanhador recebe um lembrete
 create table if not exists public.trilha_config (
@@ -129,5 +134,20 @@ begin
   return n = 1;
 end $$;
 
+-- O jovem abriu o link de um vídeo (o link de cada envio aponta para o vídeo): registra a primeira vez e conta as aberturas
+create or replace function public.trilha_abriu(p_token uuid, p_video uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  update public.trilha_liberacoes l set aberto_em = coalesce(l.aberto_em, now()), aberturas = l.aberturas + 1
+  from public.vocacionados v
+  where v.token = p_token and v.status in ('ativo','espera') and l.vocacionado_id = v.id and l.video_id = p_video;
+  get diagnostics n = row_count;
+  return n = 1;
+end $$;
+
 grant execute on function public.trilha_info(uuid) to anon, authenticated;
+grant execute on function public.trilha_abriu(uuid, uuid) to anon, authenticated;
 grant execute on function public.trilha_assisti(uuid, uuid, text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
