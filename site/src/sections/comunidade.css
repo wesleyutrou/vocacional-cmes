@@ -33,3 +33,4 @@
 .pf__casas li:last-child { border-bottom: 0; padding-bottom: 0; }
 .pf__casas b { font-weight: 500; font-size: 0.9375rem; }
 .pf__casas span { font-size: var(--t-small); color: var(--ink-3); line-height: 1.45; }
+@media (max-width: 760px) { .pf-grid { align-items: flex-start; } .pf .panel { height: auto; } }
