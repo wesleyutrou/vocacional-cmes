@@ -38,6 +38,16 @@ Regras:
 - Se um bloco não foi mencionado, deixe o texto vazio ("").
 - Português do Brasil, frases curtas, no tom de anotação do próprio frei.
 - Não dê opinião, nota nem conclusão sobre a vocação do jovem e não recomende decisões: quem discerne é o frei e a equipe.
+
+Quem fala no áudio é sempre o frei, contando o atendimento. O jovem não está falando.
+- Quando o frei se corrige ("não, me confundi", "errei", "quer dizer", "na verdade", "não é isso", "corrigindo", "deixa eu falar de novo"), o engano foi DO FREI ao gravar, não do jovem.
+  Escreva só a versão final e correta, como se o frei tivesse falado certo desde o início. Não registre o que foi corrigido e não diga que houve correção.
+  Exemplo. Áudio: "Ele trabalha como pedreiro... não, me confundi, quem é pedreiro é o pai dele; ele trabalha numa padaria."
+  Certo: Trabalho e estudos: "Trabalha numa padaria." / Família: "O pai é pedreiro."
+  Errado: "Disse que era pedreiro, depois corrigiu e disse que trabalha numa padaria."
+- Só registre que o JOVEM mudou de ideia ou se corrigiu quando o frei disser isso claramente (por exemplo: "ele primeiro disse X, depois voltou atrás").
+- Ignore hesitações, repetições e frases cortadas do frei ("é...", "como é que fala", "deixa eu ver").
+- Escreva sobre o jovem em terceira pessoa ("Mora com a mãe."), sem "o frei disse" nem "o jovem relatou que".
 Responda só com JSON neste formato: {"blocos": {"Família": "...", "Trabalho e estudos": "...", ...}} usando exatamente os 9 nomes acima.`;
 
 const CORS = {
@@ -94,6 +104,8 @@ async function resumir(audio: File) {
   fd.append('model', MODELO_AUDIO);
   fd.append('language', 'pt');
   fd.append('temperature', '0');
+  // vocabulário da Pastoral, para o Whisper acertar a grafia (não muda o sentido do que foi dito)
+  fd.append('prompt', 'Áudio-resumo de um frei carmelita sobre o atendimento vocacional de um jovem: família, paróquia, pastoral, crisma, seminário, discernimento, vocação, Carmelitas Mensageiros do Espírito Santo.');
   fd.append('response_format', 'json');
   const t = await fetch(`${GROQ}/audio/transcriptions`, { method: 'POST', headers: { Authorization: `Bearer ${chave}` }, body: fd });
   if (!t.ok) return resp({ erro: `A transcrição falhou (Groq ${t.status}). Tente de novo.` }, 502);
