@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { supabase, idade, urlArquivo } from '../../lib/supabase.js';
 import { encontroAtual } from '../../lib/encontros.js';
 import { BLOCOS, dt } from '../../lib/config.js';
+import { Link } from 'react-router-dom';
 import Voltar from '../../components/Voltar.jsx';
 
 export const css = `
@@ -16,7 +17,13 @@ export const css = `
 .folha .ln{margin-left:8mm;height:5.9mm;border-bottom:.6pt solid #b9a98f}
 .folha .n{display:inline-flex;width:5.5mm;height:5.5mm;border-radius:50%;background:#7e5a2a;color:#fff;font-size:8.5pt;align-items:center;justify-content:center;margin-right:2.5mm}
 .folha .foot{margin-top:auto;font-size:8pt;color:#6b5a45;border-top:.5pt solid #e2d6c3;padding-top:2mm}
-@media print{@page{size:A4;margin:0}.folha{box-shadow:none;margin:0;page-break-after:always;height:296mm;overflow:hidden}}
+/* Impressão: cada folha ocupa só a sua página, com folga para a margem que a impressora ou o navegador puser
+   (Safari e alguns drivers ignoram margem zero; uma folha de 297mm exatos vazava e saía página em branco). */
+@media print{@page{size:A4;margin:8mm 10mm}html,body{margin:0;padding:0}
+.folha{box-shadow:none;margin:0;width:auto;min-height:0;height:auto;padding:0 1mm;break-inside:avoid;break-after:page;page-break-after:always}
+.folha{font-size:9.5pt}.folha .kv div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.folha .ln{height:4.8mm}.folha .bl{margin-bottom:.8mm}.folha .bl p{font-size:8pt}.folha .top{margin-bottom:3mm}.folha .foot{margin-top:3mm}
+.folha:last-of-type{break-after:auto;page-break-after:auto}}
 @media screen and (max-width:820px){.folha{transform-origin:top left;width:210mm;zoom:.45}}
 `;
 
@@ -43,7 +50,10 @@ export default function ImprimirFolha() {
         <Voltar para={`/vocacionado/${id}`} />
         <h1>Folha de acompanhamento</h1>
         {!v.pre_ficha_em && <div className="note warn">O jovem ainda não enviou a pré-ficha: a frente sairá só com os dados da inscrição.</div>}
-        <button className="btn primary" onClick={() => window.print()}>Imprimir (frente e verso)</button>
+        <div className="row" style={{ gap: 8 }}>
+          <button className="btn primary" onClick={() => window.print()}>Imprimir (frente e verso)</button>
+          <Link className="btn" to={`/vocacionado/${id}?editar=1`}>✎ Editar a ficha</Link>
+        </div>
       </div>
       <Folhas v={v} ac={ac} foto={foto} enc={enc} />
     </div>

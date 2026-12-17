@@ -68,7 +68,7 @@ export default function FichasImprimir() {
     <div className="stack">
       <div>
         <h1>Fichas</h1>
-        <p className="muted small">Para imprimir as folhas de acompanhamento: as de todos que vão ao encontro, de uma vez, ou a de um jovem só.</p>
+        <p className="muted small">Para imprimir as folhas de acompanhamento: as de todos que vão ao encontro, de uma vez, ou a de um jovem só. Para corrigir algum dado antes de imprimir, use ✎ Editar.</p>
       </div>
 
       <div className="card stack" style={{ gap: 10 }}>
@@ -103,7 +103,7 @@ export default function FichasImprimir() {
       )}
 
       <div className="card stack" style={{ gap: 8 }}>
-        <b>3. Imprimir a ficha de um jovem</b>
+        <b>3. Editar ou imprimir a ficha de um jovem</b>
         <div className="row" style={{ gap: 8, alignItems: 'center' }}>
           <input className="i" style={{ flex: '1 1 220px' }} type="search" placeholder="Buscar por nome, cidade ou acompanhador" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar jovem" />
           {enc && <label className="check small"><input type="checkbox" checked={soVao} onChange={(e) => setSoVao(e.target.checked)} /> Só quem vai</label>}
@@ -117,7 +117,10 @@ export default function FichasImprimir() {
                 <span className="small muted"> · {nomes[v.acompanhador_id] || 'sem acompanhador'}{v.cidade ? ` · ${v.cidade}` : ''}</span>
                 {' '}{pres.has(v.id) ? <span className="pill ok">Presente</span> : ehAtual && v.presenca_confirmada ? <span className="pill info">Confirmou</span> : null}
               </span>
-              <Link className="btn sm" to={`/imprimir/${v.id}`} aria-label={`Imprimir a ficha de ${v.nome}`}>🖨 Imprimir</Link>
+              <span className="row" style={{ gap: 6 }}>
+                <Link className="btn sm" to={`/vocacionado/${v.id}?editar=1`} aria-label={`Editar a ficha de ${v.nome}`}>✎ Editar</Link>
+                <Link className="btn sm" to={`/imprimir/${v.id}`} aria-label={`Imprimir a ficha de ${v.nome}`}>🖨 Imprimir</Link>
+              </span>
             </div>
           ))}
         </div>

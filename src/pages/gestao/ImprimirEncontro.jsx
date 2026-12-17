@@ -2,7 +2,7 @@
 // quem confirmou presença na Ficha 2 (encontro atual) e quem foi marcado como presente na lista de presença.
 // Saem agrupadas por acompanhador, para cada frei pegar o seu bloco.
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { supabase, urlArquivo } from '../../lib/supabase.js';
 import { encontroDasConfirmacoes } from '../../lib/encontros.js';
 import { dt } from '../../lib/config.js';
@@ -72,6 +72,7 @@ export default function ImprimirEncontro() {
                   <label key={v.id} className="check">
                     <input type="checkbox" checked={!fora[v.id]} onChange={(e) => setFora((f) => ({ ...f, [v.id]: !e.target.checked }))} />
                     <span>{v.nome}{!v.pre_ficha_em && <span className="small muted"> · sem Ficha 2 (sai só com os dados da inscrição)</span>}</span>
+                    <Link className="small" style={{ marginLeft: 'auto' }} to={`/vocacionado/${v.id}?editar=1`} onClick={(e) => e.stopPropagation()}>✎ editar</Link>
                   </label>
                 ))}
               </div>

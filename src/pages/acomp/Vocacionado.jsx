@@ -38,7 +38,7 @@ export default function Vocacionado() {
   const [expForm, setExpForm] = useState(false);
   const [saida, setSaida] = useState(null);
   const [msg, setMsg] = useState('');
-  const [editando, setEditando] = useState(false);
+  const [editando, setEditando] = useState(busca.get('editar') === '1');
   const [salvo, setSalvo] = useState(false);
 
   async function carregar() {
