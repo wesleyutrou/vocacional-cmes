@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth.jsx';
 import { encontroAtual } from '../../lib/encontros.js';
 import { dt, linkWhatsApp, mensagemAcolhimento, mensagemAprovacao, pendenciasMensagem } from '../../lib/config.js';
 import Avatar from '../../components/Avatar.jsx';
+import { Link } from 'react-router-dom';
 
 const ENSINO = { completo: 'Concluído', cursando: 'Cursando', incompleto: 'Não concluído' };
 const dataBr = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
@@ -148,6 +149,7 @@ export default function Fichas({ modo = 'fichas' }) {
           ? 'As inscrições que chegaram pelo site, para aprovar ou não. Depois de decidir, a ficha passa para Fichas.'
           : 'As inscrições já decididas. Ao lado do nome, o selo mostra se a mensagem do WhatsApp já foi enviada.'}</p>
       </div>
+      {modo === 'fichas' && <ImprimirAtalho />}
       <div className="tabs" role="tablist">{abas.map(([k, r]) => <button key={k} role="tab" aria-selected={aba === k} className={aba === k ? 'on' : ''} onClick={() => setAba(k)}>{r}</button>)}</div>
 
       {pendencias.length > 0 && (
@@ -219,6 +221,31 @@ export default function Fichas({ modo = 'fichas' }) {
           )}
         </article>
       ))}
+    </div>
+  );
+}
+
+// Atalho para imprimir as folhas de todos que confirmaram presença num encontro
+function ImprimirAtalho() {
+  const [encs, setEncs] = useState([]);
+  const [sel, setSel] = useState('');
+  useEffect(() => {
+    supabase.from('encontros').select('id,titulo,data_inicio').eq('tipo', 'encontro').order('data_inicio', { ascending: false }).limit(12)
+      .then(({ data }) => setEncs(data || []));
+    encontroAtual().then((e) => e && setSel((s) => s || e.id));
+  }, []);
+  if (!encs.length) return null;
+  const escolhido = sel || encs[0].id;
+  return (
+    <div className="card stack" style={{ gap: 8 }}>
+      <b>🖨 Imprimir as fichas de um encontro</b>
+      <span className="small muted">Todas as folhas de acompanhamento de quem confirmou presença, de uma vez, por acompanhador.</span>
+      <div className="row" style={{ gap: 8 }}>
+        <select className="i" style={{ flex: '1 1 220px' }} value={escolhido} onChange={(e) => setSel(e.target.value)} aria-label="Encontro">
+          {encs.map((e) => <option key={e.id} value={e.id}>{e.titulo} · {dt(e.data_inicio)}</option>)}
+        </select>
+        <Link className="btn primary" to={`/imprimir-encontro/${escolhido}`}>Ver e imprimir</Link>
+      </div>
     </div>
   );
 }

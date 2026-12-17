@@ -83,6 +83,7 @@ export default function Presenca() {
         <h1>Lista de presença</h1>
         <p className="muted">{enc.numero}º {enc.titulo.replace(/^\d+º\s*/, '')} · {dt(enc.data_inicio)} a {dt(enc.data_fim)}</p>
       </div>
+      <Link className="btn sm" style={{ alignSelf: 'flex-start' }} to={`/imprimir-encontro/${enc.id}`}>🖨 Imprimir as fichas de quem vem</Link>
       <div className="note info">Marque quem chegou. Ele já aparece pronto para o atendimento do acompanhador dele. Se a secretaria não marcar, o acompanhador também pode marcar.</div>
       <div className="row" style={{ gap: 6 }}>
         <span className="pill ok">{nChegaram} chegaram</span>

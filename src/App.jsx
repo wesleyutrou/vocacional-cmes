@@ -20,6 +20,7 @@ import Cadastrar from './pages/gestao/Cadastrar.jsx';
 import TrilhaGestao from './pages/gestao/TrilhaGestao.jsx';
 import Integracoes from './pages/gestao/Integracoes.jsx';
 import Presenca from './pages/gestao/Presenca.jsx';
+import ImprimirEncontro from './pages/gestao/ImprimirEncontro.jsx';
 
 function Protegido({ children, so }) {
   const { sessao, perfil, carregando, gestor, admin } = useAuth();
@@ -68,6 +69,7 @@ function Rotas() {
       <Route path="/trilha" element={<Protegido so="gestor"><TrilhaGestao /></Protegido>} />
       <Route path="/integracoes" element={<Protegido so="gestor"><Integracoes /></Protegido>} />
       <Route path="/cadastrar" element={<Protegido so="gestor"><Cadastrar /></Protegido>} />
+      <Route path="/imprimir-encontro/:encontroId" element={<Protegido so="gestor"><ImprimirEncontro /></Protegido>} />
       <Route path="/imprimir/:id" element={<Protegido so="gestor"><ImprimirFolha /></Protegido>} />
       <Route path="/encontros" element={<Protegido so="gestor-admin"><Encontros /></Protegido>} />
       <Route path="/numeros" element={<Protegido so="gestor-admin"><Numeros /></Protegido>} />

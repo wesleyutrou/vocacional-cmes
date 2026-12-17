@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { dt } from '../../lib/config.js';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../lib/auth.jsx';
 
 export default function Encontros() {
+  const { gestor } = useAuth();
   const [lista, setLista] = useState([]);
   const [f, setF] = useState({ tipo: 'encontro', titulo: 'Encontro Vocacional' });
   const [erro, setErro] = useState('');
@@ -69,6 +72,7 @@ export default function Encontros() {
                 <br /><span className="small muted">{dt(e.data_inicio)}{e.data_fim !== e.data_inicio ? ` a ${dt(e.data_fim)}` : ''} · {e.valor_contribuicao ? `R$ ${Number(e.valor_contribuicao).toFixed(2).replace('.', ',')}` : 'contribuição não definida'}</span>
               </span>
               <span className="enc-linha__acoes">
+                {gestor && e.tipo === 'encontro' && <Link className="btn sm" to={`/imprimir-encontro/${e.id}`}>Imprimir fichas</Link>}
                 {!passou && <button className="btn sm" onClick={() => alternar(e)}>{aberto ? 'Fechar' : 'Abrir'}</button>}
                 <button className="btn sm danger" onClick={() => apagar(e.id)} aria-label={`Apagar ${e.titulo}`}>{confirmar === e.id ? 'Confirmar exclusão' : 'Apagar'}</button>
               </span>

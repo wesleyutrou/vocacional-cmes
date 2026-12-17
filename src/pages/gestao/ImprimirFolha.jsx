@@ -5,7 +5,7 @@ import { encontroAtual } from '../../lib/encontros.js';
 import { BLOCOS, dt } from '../../lib/config.js';
 import Voltar from '../../components/Voltar.jsx';
 
-const css = `
+export const css = `
 .folha{width:210mm;min-height:297mm;margin:0 auto 16px;background:#fff;padding:11mm 13mm;box-shadow:0 0 0 1px var(--line);font-size:10pt;color:#2b2118;display:flex;flex-direction:column}
 .folha h2{font-size:14pt}.folha .top{display:flex;gap:4mm;align-items:center;border-bottom:1.2pt solid #7e5a2a;padding-bottom:3mm;margin-bottom:4mm}
 .folha .sec{border:1pt solid #e2d6c3;border-radius:2.5mm;padding:2.5mm 3.5mm;margin-bottom:3mm}
@@ -36,16 +36,6 @@ export default function ImprimirFolha() {
   }, [id]);
 
   if (!v) return <p className="muted">Carregando…</p>;
-  const p = v.pre_ficha || {};
-  const kv = (rot, val, full) => <div className={full ? 'full' : ''}><span>{rot}: </span><b>{val || '—'}</b></div>;
-  const titulo = enc ? `${enc.numero}º ${enc.titulo.replace(/^\d+º\s*/, '')} · ${dt(enc.data_inicio)}` : '';
-  const topo = (t, s) => (
-    <div className="top">
-      <img src="./escudo.png" alt="" style={{ width: '9mm', height: '12mm', objectFit: 'contain' }} />
-      <div style={{ flex: 1 }}><h2>{t}</h2><div style={{ color: '#6b5a45', fontSize: '9pt' }}>{s}</div></div>
-    </div>
-  );
-
   return (
     <div>
       <style>{css}</style>
@@ -55,7 +45,24 @@ export default function ImprimirFolha() {
         {!v.pre_ficha_em && <div className="note warn">O jovem ainda não enviou a pré-ficha: a frente sairá só com os dados da inscrição.</div>}
         <button className="btn primary" onClick={() => window.print()}>Imprimir (frente e verso)</button>
       </div>
+      <Folhas v={v} ac={ac} foto={foto} enc={enc} />
+    </div>
+  );
+}
 
+// Frente (dados do jovem) e verso (perguntas da conversa) de uma folha. Usada também na impressão do encontro inteiro.
+export function Folhas({ v, ac, foto, enc }) {
+  const p = v.pre_ficha || {};
+  const kv = (rot, val, full) => <div className={full ? 'full' : ''}><span>{rot}: </span><b>{val || '—'}</b></div>;
+  const titulo = enc ? `${enc.numero ? `${enc.numero}º ` : ''}${enc.titulo.replace(/^\d+º\s*/, '')} · ${dt(enc.data_inicio)}` : '';
+  const topo = (t, s) => (
+    <div className="top">
+      <img src="./escudo.png" alt="" style={{ width: '9mm', height: '12mm', objectFit: 'contain' }} />
+      <div style={{ flex: 1 }}><h2>{t}</h2><div style={{ color: '#6b5a45', fontSize: '9pt' }}>{s}</div></div>
+    </div>
+  );
+  return (
+    <>
       <section className="folha">
         {topo('Folha de acompanhamento vocacional', `Frente · dados enviados pelo jovem · ${titulo}`)}
         <div style={{ display: 'grid', gridTemplateColumns: '30mm 1fr', gap: '5mm', marginBottom: '3mm' }}>
@@ -97,6 +104,6 @@ export default function ImprimirFolha() {
         ))}
         <div className="foot">Escreva por bloco, dentro das linhas. Se não conversou sobre um bloco, deixe em branco: o aplicativo vai perguntar antes de finalizar. Depois, fotografe esta página no aplicativo.</div>
       </section>
-    </div>
+    </>
   );
 }
