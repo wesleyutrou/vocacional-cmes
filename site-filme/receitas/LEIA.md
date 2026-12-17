@@ -9,6 +9,21 @@ São **8 imagens** (k0 a k7) e **7 vídeos de 5 segundos** (c1 a c7). Cada víde
 > Tudo é pintura gerada por IA: fica claro que é ilustração, não foto real (regra do documento da pastoral).
 > Os rostos ficam de costas, de perfil ou pequenos, para ninguém confundir com um frei ou um jovem de verdade.
 
+## O figurino de cada fase
+
+É **o mesmo jovem** do começo ao fim: ele sobe o monte e a roupa muda a cada fase. As figuras de referência estão em `figurino/`:
+
+| fase | roupa | cabelo | figura |
+|---|---|---|---|
+| Vocacionado | roupa comum do dia a dia (camiseta, calça jeans) | **inteiro** | (não precisa) |
+| Aspirantado | camisa polo bege, calça marrom-escura, cinto de couro, cruz de madeira num cordão de couro | curto, raspado nas laterais | `1-aspirante.png` |
+| Postulantado | túnica marrom simples com capuz, até abaixo do joelho, sobre calça marrom; sandálias; cruz de metal no cordão | curto | `2-postulante.png` |
+| Noviciado | hábito bege comprido de mangas largas, escapulário marrom na frente e capuz marrom; sandálias; crucifixo | curto | `3-novico.png` |
+| Frei | hábito marrom com a capa creme com capuz sobre os ombros; sandálias; crucifixo | curto | `4-frei.png` |
+
+Nas imagens k3 a k6, **anexe também a figura da fase**, além da imagem anterior. O prompt já diz qual é a "Image 2".
+O fundo escuro e o brilho das figuras não devem ir para a pintura: o prompt pede só a roupa e o rosto.
+
 ---
 
 ## Passo 1 — As imagens (ChatGPT)
@@ -32,7 +47,7 @@ Photograph, 16:9 landscape, 1920x1080. A dim, simple Catholic chapel at dusk, sh
 
 Center: a single vertical oil painting (portrait orientation, about 3:4) in a worn gilded frame with a dark inner liner, hanging on a bare warm-brown stone and plaster wall (#140d09 to #261b15). The framed painting is centered horizontally; the top of the frame sits at about 24% of the image height and its bottom at about 86%; the frame is about 22% of the image width. One warm light from above lights the painting and leaves a soft, uneven pool of light on the wall around it; everything else falls off into near-black (#0a0704). A small simple wooden cross may hang high on the wall, out of focus, but no other images.
 
-The painting: a luminous classical academic oil painting in the manner of 19th-century painters. A young man in simple plain clothes, seen from behind and slightly in profile, stands at the foot of a tall green mountain at dawn and looks up toward the summit, where a tiny stone chapel catches the first golden light. A narrow dirt path climbs the mountain. Above the sea at the horizon, one small bright cloud. Warm golden morning light, soft blue sky. Visible brushwork and fine craquelure. The painting is the brightest thing in the photo, a window of light in a dark room.
+The painting: a luminous classical academic oil painting in the manner of 19th-century painters. A young man in everyday clothes (a plain t-shirt and jeans) with full, natural curly dark hair, seen from behind and slightly in profile, stands at the foot of a tall green mountain at dawn and looks up toward the summit, where a tiny stone chapel catches the first golden light. A narrow dirt path climbs the mountain. Above the sea at the horizon, one small bright cloud. Warm golden morning light, soft blue sky. Visible brushwork and fine craquelure. The painting is the brightest thing in the photo, a window of light in a dark room.
 
 Foreground: the backs of heads and shoulders of young people in the pews, heavily out of focus (shallow depth of field, f/1.4), dark and soft, filling the bottom third of the image and overlapping the lower part of the frame; bigger, closer heads at the far left and far right edges. Generous empty dark wall to the left and to the right of the painting.
 
@@ -47,7 +62,7 @@ Image 1 is a photograph of a classical oil painting hanging in a dark chapel.
 
 Create the world inside that painting as one full-bleed 16:9 image, 1920x1080, as if the camera had flown through the gilded frame and is now inside the painted scene: no frame, no wall, no chapel interior, no people in pews.
 
-Keep the same painting: the same young man in plain clothes seen from behind, the same tall green mountain at dawn, the same tiny stone chapel catching the first light on the summit, the same narrow dirt path climbing up, the same small bright cloud over the sea, the same warm golden light and palette.
+Keep the same painting: the same young man in a plain t-shirt and jeans with full natural curly hair, seen from behind, the same tall green mountain at dawn, the same tiny stone chapel catching the first light on the summit, the same narrow dirt path climbing up, the same small bright cloud over the sea, the same warm golden light and palette.
 
 Compose for 16:9: the young man stands slightly left of center, seen from behind from the waist up, small against the mountain; the summit with the chapel high in the upper middle; leave the sky in the upper left third smooth and empty.
 
@@ -67,48 +82,48 @@ Compose for 16:9 and keep the main subject inside the middle third of the width:
 No text, no letters, no logos, no signature, no frame, no border.
 ```
 
-### k3 — Aspirantado: a casa no caminho (anexe a k2)
+### k3 — Aspirantado: a casa no caminho (anexe a k2 e `figurino/1-aspirante.png`)
 
 ```
-Image 1 is a still from inside a classical oil painting: a dirt path climbs a green mountainside toward a tiny chapel on the summit.
+Image 1 is a still from inside a classical oil painting: a dirt path climbs a green mountainside toward a tiny chapel on the summit. Image 2 is only a clothing and face reference: the same young man, now an aspirant. Use his face, his short hair and his clothes, but paint him in the style of image 1; ignore image 2's dark background and glow.
 
-Create the next shot of the same painted world as one full-bleed 16:9 image, 1920x1080. Further up the path, on a gentle slope, stands a simple rural house of the community: whitewashed walls, rough stone arches, a red clay tile roof, a vegetable garden and a few fruit trees in front. Three or four young men in plain work clothes with short-cropped hair, seen from behind or far away, small, tend the garden and carry a basket together. A bell hangs under one arch. Warm late-morning light; the mountain and the summit chapel are still visible behind, higher up.
+Create the next shot of the same painted world as one full-bleed 16:9 image, 1920x1080. Further up the path, on a gentle slope, stands a simple rural house of the community: whitewashed walls, rough stone arches, a red clay tile roof, a vegetable garden and a few fruit trees in front. The young man from image 2, in a three-quarter view, now with short-cropped hair, a beige polo shirt, dark brown trousers, a brown leather belt and a small wooden cross on a leather cord, carries a wicker basket in the garden with two or three other young men dressed the same way, smaller and further away. A bell hangs under one arch. Warm late-morning light; the mountain and the summit chapel are still visible behind, higher up.
 
 Style: the same 19th-century academic oil painting as the reference, come alive and filmed with a cinema camera: real lens depth of field, visible brush strokes and canvas texture, the subject crisp and the background soft, the same warm palette. It must read as a painting come alive, not as a photo and not as a 3D render.
 Compose for 16:9 and keep the main subject inside the middle third of the width: phones show only a vertical strip from the center. Leave the lower part of the image calm and uncluttered.
 No text, no letters, no logos, no signature, no frame, no border.
 ```
 
-### k4 — Postulantado: estudo e missão (anexe a k3)
+### k4 — Postulantado: estudo e missão (anexe a k3 e `figurino/2-postulante.png`)
 
 ```
-Image 1 is a still from inside a classical oil painting: a simple rural house with stone arches and a red tile roof on a mountain slope, young men working in the garden.
+Image 1 is a still from inside a classical oil painting: a simple rural house with stone arches and a red tile roof on a mountain slope, young men working in the garden. Image 2 is only a clothing and face reference: the same young man, now a postulant. Use his face, his short hair and his clothes, but paint him in the style of image 1; ignore image 2's dark background and glow.
 
-Create the next shot of the same painted world as one full-bleed 16:9 image, 1920x1080. The camera is now inside the house: a simple room with thick whitewashed walls, a heavy wooden table near an open window. On the table: open books, a notebook, a simple wooden rosary and a lit candle. A young man with short-cropped hair, seen from behind and slightly in profile, reads at the table. Through the window, the mountain path and the valley below in warm afternoon light. The right third of the image is a calm dark wall in soft shadow.
+Create the next shot of the same painted world as one full-bleed 16:9 image, 1920x1080. The camera is now inside the house: a simple room with thick whitewashed walls, a heavy wooden table near an open window. On the table: open books, a notebook, a simple wooden rosary and a lit candle. The young man from image 2, in profile, reads at the table: short-cropped hair, a simple knee-length brown hooded tunic over brown trousers, a metal cross on a black cord. Through the window, the mountain path and the valley below in warm afternoon light. The right third of the image is a calm dark wall in soft shadow.
 
 Style: the same 19th-century academic oil painting as the reference, come alive and filmed with a cinema camera: real lens depth of field, visible brush strokes and canvas texture, the subject crisp and the background soft, the same warm palette. It must read as a painting come alive, not as a photo and not as a 3D render.
 Compose for 16:9 and keep the main subject inside the middle third of the width: phones show only a vertical strip from the center.
 No text, no letters, no logos, no signature, no frame, no border.
 ```
 
-### k5 — Noviciado: o silêncio do claustro (anexe a k4)
+### k5 — Noviciado: o silêncio do claustro (anexe a k4 e `figurino/3-novico.png`)
 
 ```
-Image 1 is a still from inside a classical oil painting: a young man reads at a wooden table by a window, with a candle and open books.
+Image 1 is a still from inside a classical oil painting: a young man reads at a wooden table by a window, with a candle and open books. Image 2 is only a clothing and face reference: the same young man, now a novice. Use his face, his short hair and his habit, but paint him in the style of image 1; ignore image 2's dark background and glow.
 
-Create the next shot of the same painted world as one full-bleed 16:9 image, 1920x1080. A quiet cloister of rough stone arches at dusk, a tiled floor, a small garden in the middle. A young novice in a plain brown religious habit, seen from behind, walks slowly away along the arcade, alone. Long warm shadows, the last golden light falling between the arches, deep calm shade everywhere else (#0c0705). The left third of the image is a dark smooth wall in shadow.
+Create the next shot of the same painted world as one full-bleed 16:9 image, 1920x1080. A quiet cloister of rough stone arches at dusk, a tiled floor, a small garden in the middle. The young novice from image 2 walks slowly along the arcade, alone, in a three-quarter view from behind: a long beige habit with wide sleeves, a dark brown scapular hanging down the front and back, a brown hood resting on his shoulders, sandals. Long warm shadows, the last golden light falling between the arches, deep calm shade everywhere else (#0c0705). The left third of the image is a dark smooth wall in shadow.
 
 Style: the same 19th-century academic oil painting as the reference, come alive and filmed with a cinema camera: real lens depth of field, visible brush strokes and canvas texture, the subject crisp and the background soft, the same warm palette. It must read as a painting come alive, not as a photo and not as a 3D render.
 Compose for 16:9 and keep the main subject inside the middle third of the width: phones show only a vertical strip from the center.
 No text, no letters, no logos, no signature, no frame, no border.
 ```
 
-### k6 — Frei: o cume (anexe a k5 e a k1)
+### k6 — Frei: o cume (anexe a k5, a k1 e `figurino/4-frei.png`)
 
 ```
-Image 1 is a still from inside a classical oil painting: a novice in a brown habit walks along a stone cloister at dusk. Image 2 is the same painted world at the foot of the mountain, with a tiny chapel on the summit.
+Image 1 is a still from inside a classical oil painting: a novice in a beige habit and brown scapular walks along a stone cloister at dusk. Image 2 is the same painted world at the foot of the mountain, with a tiny chapel on the summit. Image 3 is only a clothing and face reference: the same young man, now a friar. Use his face, his short hair and his habit, but paint him in the style of image 1; ignore image 3's dark background and glow.
 
-Create the next shot as one full-bleed 16:9 image, 1920x1080: the summit of the mountain from image 2 at sunrise. The tiny stone chapel stands at the top, its door open. A friar in a plain brown religious habit, seen from behind, stands beside the chapel and looks down at the wide valley below, where a small town wakes up in the morning mist. Golden sunrise light, a vast soft sky filling the top half, the same small bright cloud over the far sea.
+Create the next shot as one full-bleed 16:9 image, 1920x1080: the summit of the mountain from image 2 at sunrise. The tiny stone chapel stands at the top, its door open. The friar from image 3, in a three-quarter view, stands beside the chapel in a dark brown habit with a cream-white hooded cape over his shoulders and sandals, and looks down at the wide valley below, where a small town wakes up in the morning mist. Golden sunrise light, a vast soft sky filling the top half, the same small bright cloud over the far sea.
 
 Style: the same 19th-century academic oil painting as the reference, come alive and filmed with a cinema camera: real lens depth of field, visible brush strokes and canvas texture, the subject crisp and the background soft, the same warm palette. It must read as a painting come alive, not as a photo and not as a 3D render.
 Compose for 16:9 and keep the main subject inside the middle third of the width: phones show only a vertical strip from the center.
@@ -118,7 +133,7 @@ No text, no letters, no logos, no signature, no frame, no border.
 ### k7 — De volta à capela (anexe a k0 e a k6)
 
 ```
-Image 1 is a photograph of a dim chapel: a framed classical painting lit from above, seen from behind young people in wooden pews. Image 2 is another painting: a friar in a brown habit on a mountain summit beside a tiny chapel at sunrise.
+Image 1 is a photograph of a dim chapel: a framed classical painting lit from above, seen from behind young people in wooden pews. Image 2 is another painting: a friar in a brown habit and cream cape on a mountain summit beside a tiny chapel at sunrise.
 
 Create the same photograph again as one full-bleed 16:9 image, 1920x1080, with image 2 hanging in place of the painting: the same dark warm-brown wall, the same uneven pool of light, the same out-of-focus heads and shoulders of young people filling the bottom third, the same camera height and lens. The painting is image 2, unchanged and in its landscape 16:9 proportions, in a worn gilded frame, centered horizontally, about 40% of the image width, with its top at about 26% of the image height. It is the brightest thing in the photo.
 
@@ -164,22 +179,22 @@ The camera rises gently above the young man and tilts up the mountainside, follo
 
 **c3**
 ```
-The camera glides forward and up along the winding path until a simple house with stone arches and a red tile roof comes into view on the slope, with young men tending the garden in front of it. Leaves move in the breeze, the young men work slowly. One continuous camera move, no cuts, no flash, no white frames, no zoom blur, no text, no letters, no logos.
+The camera glides forward and up along the winding path until a simple house with stone arches and a red tile roof comes into view on the slope, with the young man, now in a beige polo shirt, carrying a basket in the garden with other young men. Leaves move in the breeze, the young men work slowly. One continuous camera move, no cuts, no flash, no white frames, no zoom blur, no text, no letters, no logos.
 ```
 
 **c4**
 ```
-The camera moves slowly toward the house and passes through an open window into a simple whitewashed room, where a young man reads at a wooden table with open books and a lit candle. The candle flame flickers softly, a page turns. One continuous camera move, no cuts, no flash, no white frames, no zoom blur, no text, no letters, no logos.
+The camera moves slowly toward the house and passes through an open window into a simple whitewashed room, where the young man, now in a brown hooded tunic, reads at a wooden table with open books and a lit candle. The candle flame flickers softly, a page turns. One continuous camera move, no cuts, no flash, no white frames, no zoom blur, no text, no letters, no logos.
 ```
 
 **c5**
 ```
-The camera drifts past the candle flame toward the dark doorway of the room and comes out into a quiet stone cloister at dusk, where a young novice in a brown habit walks slowly away along the arcade. Golden light moves between the arches. One continuous camera move, no cuts, no flash, no white frames, no zoom blur, no text, no letters, no logos.
+The camera drifts past the candle flame toward the dark doorway of the room and comes out into a quiet stone cloister at dusk, where the young novice in a beige habit and brown scapular walks slowly along the arcade. Golden light moves between the arches. One continuous camera move, no cuts, no flash, no white frames, no zoom blur, no text, no letters, no logos.
 ```
 
 **c6**
 ```
-The camera follows the novice through the last arch of the cloister into open air and rises high up the mountain to its summit at sunrise, where a friar in a brown habit stands beside a tiny stone chapel looking down at the valley. Mist drifts in the valley, the friar's habit moves slightly in the wind. One continuous camera move, no cuts, no flash, no white frames, no zoom blur, no text, no letters, no logos.
+The camera follows the novice through the last arch of the cloister into open air and rises high up the mountain to its summit at sunrise, where the friar in a brown habit and cream-white cape stands beside a tiny stone chapel looking down at the valley. Mist drifts in the valley, his cape moves slightly in the wind. One continuous camera move, no cuts, no flash, no white frames, no zoom blur, no text, no letters, no logos.
 ```
 
 **c7**
@@ -204,4 +219,4 @@ Salve como `c1.mp4` … `c7.mp4` e me mande. Eu transformo em quadros e encaixo 
 | c6 → k6 | **Frei: *o cume*.** | Os votos de castidade, pobreza e obediência, a serviço da Igreja. |
 | c7 → k7 | **Toda subida começa com *um sim*.** | [Fazer a inscrição], o único botão do site. |
 
-Os fatos das fases vêm do site atual (seção "As etapas"). O hábito marrom é o que já usamos no outro cenário; se o hábito da CMES for diferente (cor, capa, escapulário), me diga para eu ajustar a k5, a k6 e os vídeos antes de gerar.
+Os fatos das fases vêm do site atual (seção "As etapas"). O figurino segue as figuras enviadas pela pastoral (`figurino/`).
