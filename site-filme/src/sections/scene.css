@@ -53,20 +53,20 @@
 }
 .scene--caption .scene__support { justify-items: center; max-width: none; gap: calc(14 * var(--su)); }
 
-/* club: closes the way the hero opened, with the paragraph on the left and the giant title at the bottom, over the same gallery */
-.scene--club { inset: 0; display: block; }
-/* the paragraph grows upward from the button, which sits below it */
+/* club: closes the way the hero opened, over the same gallery; read top to bottom: the title, the supporting line, the button */
+.scene--club {
+  inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  gap: calc(22 * var(--u)); padding: 0 calc(33 * var(--u)) calc(40 * var(--u));
+}
 .club__text {
-  position: absolute; left: calc(22 * var(--u)); bottom: calc(272 * var(--u));
-  width: calc(400 * var(--u));
+  width: calc(560 * var(--u)); margin-left: calc(-11 * var(--u));
   font: 600 calc(21 * var(--u)) / 1.42 var(--sans); letter-spacing: -0.018em; color: rgba(240, 238, 237, 0.94);
 }
 .pill.club__button {
-  position: absolute; left: calc(22 * var(--u)); bottom: calc(180 * var(--u));
-  height: calc(34 * var(--u)); padding: 0 calc(18 * var(--u)); font-size: calc(15 * var(--u));
+  margin-left: calc(-11 * var(--u));
+  height: calc(40 * var(--u)); padding: 0 calc(22 * var(--u)); font-size: calc(16 * var(--u));
 }
 .club__title {
-  position: absolute; left: calc(33 * var(--u)); bottom: calc(12 * var(--u));
   font: 400 calc(96 * var(--u)) / 1 var(--serif); letter-spacing: -0.022em; white-space: nowrap; color: var(--white);
 }
 .club__title em { color: var(--accent); letter-spacing: -0.01em; }
@@ -135,20 +135,13 @@
   .scene__phrase { font-size: calc(42 * var(--su)); line-height: 1.02; white-space: normal; text-wrap: balance; }
   .scene__support { max-width: 340px; gap: 18px; font-size: calc(16 * var(--su)); line-height: 1.45; }
 
-  .scene--club { inset: 0; display: block; }
-  .club__text {
-    left: calc(16px + env(safe-area-inset-left)); right: calc(16px + env(safe-area-inset-right)); width: auto;
-    top: calc(72px + env(safe-area-inset-top)); bottom: auto;
-    font-size: calc(17 * var(--su)); line-height: 1.4; letter-spacing: -0.012em;
+  .scene--club {
+    inset: 0; display: flex; gap: 14px;
+    padding: 0 calc(16px + env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   }
-  .pill.club__button {
-    left: calc(16px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom));
-    height: 44px; padding: 0 20px; font-size: 15px;
-  }
-  .club__title {
-    left: calc(16px + env(safe-area-inset-left)); bottom: calc(86px + env(safe-area-inset-bottom));
-    font-size: calc(46 * var(--u)); line-height: 0.98; letter-spacing: -0.024em;
-  }
+  .club__text { width: auto; margin-left: 0; font-size: calc(17 * var(--su)); line-height: 1.4; letter-spacing: -0.012em; }
+  .pill.club__button { margin-left: 0; height: 46px; padding: 0 22px; font-size: 16px; }
+  .club__title { font-size: calc(46 * var(--u)); line-height: 0.98; letter-spacing: -0.024em; }
   .club__title .line { display: block; }
 
   /* the bottom veil darker: phrase, supporting line and button stacked take up more of the screen than on desktop */
@@ -174,9 +167,9 @@
   .scene { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; bottom: calc(18px + env(safe-area-inset-bottom)); }
   .scene__phrase { font-size: 34px; max-width: 55%; }
   .scene__support { max-width: 300px; font-size: 15px; gap: 12px; }
-  .club__text { top: auto; right: auto; bottom: calc(122px + env(safe-area-inset-bottom)); width: 200px; font-size: 15px; }
-  .pill.club__button { bottom: calc(66px + env(safe-area-inset-bottom)); }
-  .club__title { font-size: 38px; bottom: 12px; }
+  .scene--club { display: flex; gap: 10px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .club__text { width: 420px; font-size: 15px; }
+  .club__title { font-size: 34px; }
 }
 
 /* ---- mobile: the upright crop doesn't have the dark sides (the press and the glass fill the width): left and right

@@ -1,5 +1,5 @@
 /* As etapas: uma seção da página entre os dois trilhos do filme. O mesmo jovem em cada fase, recortado no fundo escuro
-   (as figuras já vêm com o fundo da marca e um brilho atrás), sem card, como as garrafas da loja do Uvra. */
+   (pinturas recortadas dos quadros do filme, 2:3) e, nas etapas com casa, a foto real numa moldura à parte. */
 .etapas {
   position: relative; z-index: 1; background: var(--bg);
   padding: calc(120 * var(--su)) calc(24 * var(--su)) calc(96 * var(--su));
@@ -30,6 +30,11 @@
 @media (hover: hover) {
   html:not(.is-scrolling) .fase:hover .fase__img { translate: 0 calc(-6 * var(--su)); filter: brightness(1.08); }
 }
+.casa { margin: calc(12 * var(--su)) 0 0; padding: calc(8 * var(--su)); border: 1px solid rgb(230 201 143 / 0.22); border-radius: calc(12 * var(--su)); background: rgb(230 201 143 / 0.05); }
+/* a foto real puxada para o tom quente da pintura, para não brigar com ela */
+.casa__img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(7 * var(--su)); filter: sepia(0.28) saturate(0.88) brightness(0.94) contrast(1.02); }
+.casa__leg { margin-top: calc(8 * var(--su)); font: 500 calc(13 * var(--su)) / 1.35 var(--sans); color: var(--support); }
+.casa__leg b { display: block; font: 400 calc(11 * var(--su)) / 1.2 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
 .etapas__nota { margin-top: calc(36 * var(--su)); text-align: center; font: 400 calc(12 * var(--su)) / 1 var(--mono); color: var(--weak); }
 
 /* ---- celular: um trilho que corre de lado, uma fase por vez com a ponta da próxima na borda */
@@ -50,5 +55,8 @@
   .fase__num, .fase__onde { font-size: 12px; }
   .fase__nome { font-size: 34px; }
   .fase__txt { font-size: 15px; }
+  .casa { padding: 7px; border-radius: 10px; }
+  .casa__leg { font-size: 13px; }
+  .casa__leg b { font-size: 11px; }
   .etapas__nota { font-size: 12px; margin-top: 28px; }
 }
