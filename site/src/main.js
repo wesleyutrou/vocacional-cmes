@@ -4,6 +4,7 @@ import './styles/buttons.css';
 import './sections/world.css';
 import './sections/nav.css';
 import './sections/hero.css';
+import './sections/abertura.css';
 import './sections/como.css';
 import './sections/quem.css';
 import './sections/comunidade.css';
@@ -17,7 +18,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createWorld } from './motion/world.js';
 import { carregamento } from './motion/carregamento.js';
-import { intro } from './motion/intro.js';
+import { intro, heroEntra } from './motion/intro.js';
 import { selecao } from './motion/selecao.js';
 import { reveals } from './motion/reveals.js';
 import { nav } from './motion/nav.js';
@@ -59,7 +60,11 @@ async function boot() {
   await ld.reveal;
   const tl = intro({ world, reduced });
   if (!reduced) {
-    tl.add(() => sel.play(), 1.55);
+    // o título do processo (e o cursor que seleciona "a sua vocação") entram quando o hero chega na tela
+    ScrollTrigger.create({
+      trigger: '.hero', start: 'top 55%', once: true,
+      onEnter: () => heroEntra().add(() => sel.play(), 0.9),
+    });
     tl.eventCallback('onComplete', () => world.loadAll());
   } else {
     world.loadAll();
