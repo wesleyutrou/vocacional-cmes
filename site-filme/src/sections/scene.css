@@ -67,7 +67,7 @@
 }
 .club__title {
   position: absolute; left: calc(33 * var(--u)); bottom: calc(12 * var(--u));
-  font: 400 calc(126 * var(--u)) / 1 var(--serif); letter-spacing: -0.022em; white-space: nowrap; color: var(--white);
+  font: 400 calc(96 * var(--u)) / 1 var(--serif); letter-spacing: -0.022em; white-space: nowrap; color: var(--white);
 }
 .club__title em { color: var(--accent); letter-spacing: -0.01em; }
 
