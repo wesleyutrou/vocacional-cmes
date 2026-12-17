@@ -139,12 +139,10 @@ export function createWorld({ reduced = false } = {}) {
     const yEnd = STRIP_H - (vh + 3 - baseTop) / k;
     const list = [{ s: 0, y: 0 }];
     document.querySelectorAll('[data-scene]').forEach((sec) => {
-      const r = sec.getBoundingClientRect();
-      const s = r.top + window.scrollY + r.height / 2 - vh / 2;
-      // abertura e hero: o mundo fica parado no topo (céu e colina) até o hero sair da tela
-      if (sec.dataset.scene === 'abertura' || sec.dataset.scene === 'hero') { list.push({ s, y: 0 }); return; }
       const f = FOCO[sec.dataset.scene];
       if (f == null) return;
+      const r = sec.getBoundingClientRect();
+      const s = r.top + window.scrollY + r.height / 2 - vh / 2;
       list.push({ s, y: Math.min(toY(f), yEnd) });
     });
     list.push({ s: maxS, y: yEnd });
