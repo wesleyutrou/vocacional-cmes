@@ -2,12 +2,16 @@
 // sem cansar. Os dados gravados são os mesmos de antes (tabela inscricoes) e caem na pré-triagem da equipe.
 import { useEffect, useRef, useState } from 'react';
 import Publico from '../../components/Publico.jsx';
+import { ConfettiSubmitButton } from '../../components/ui/confetti-submit-button.jsx';
 import { supabase, enviarArquivo, idade } from '../../lib/supabase.js';
 import { COMO_CONHECEU, PASTORAL } from '../../lib/config.js';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const primeiro = (n) => (n || '').trim().split(/\s+/)[0] || '';
 const digitos = (s) => (s || '').replace(/\D/g, '');
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+// confete nas cores da casa: marrom CMES, dourado, terra e o laranja do fogo do Espírito
+const CONFETE = ['#7e5a2a', '#a07a45', '#d9b77a', '#5c4220', '#c2611f'];
 
 export default function Inscricao() {
   const [f, setF] = useState({ ensino_medio: '', vocacao_regressa: '', uf: '', como_conheceu: '' });
@@ -15,7 +19,7 @@ export default function Inscricao() {
   const [fotoUrl, setFotoUrl] = useState('');
   const [i, setI] = useState(0);
   const [erro, setErro] = useState('');
-  const [enviando, setEnviando] = useState(false);
+  const [envio, setEnvio] = useState('idle'); // idle · loading · success · error (o botão mostra cada um)
   const [ok, setOk] = useState(false);
   const campo = useRef(null);
   const put = (k, v) => setF((x) => ({ ...x, [k]: v }));
@@ -122,22 +126,32 @@ export default function Inscricao() {
   const p = passos[i];
 
   async function enviar() {
-    setEnviando(true);
+    if (envio === 'loading' || envio === 'success') return;
+    setEnvio('loading');
+    setErro('');
     try {
-      const foto_path = foto ? await enviarArquivo('fotos', foto, 'inscricoes/') : null;
-      const { error } = await supabase.from('inscricoes').insert({
-        nome: f.nome.trim(), nascimento: f.nascimento, cidade: f.cidade.trim(), uf: f.uf,
-        whatsapp: f.whatsapp.trim(), email: f.email?.trim() || null, redes_sociais: f.redes?.trim() || null,
-        ensino_medio: f.ensino_medio, vocacao_regressa: f.vocacao_regressa === 'sim',
-        regressa_detalhe: f.vocacao_regressa === 'sim' ? f.regressa_detalhe || null : null,
-        como_conheceu: f.como_conheceu || null, ciente_sao_paulo: !!f.ciente, consentimento: true, foto_path,
-      });
-      if (error) throw error;
+      const gravar = (async () => {
+        const foto_path = foto ? await enviarArquivo('fotos', foto, 'inscricoes/') : null;
+        const { error } = await supabase.from('inscricoes').insert({
+          nome: f.nome.trim(), nascimento: f.nascimento, cidade: f.cidade.trim(), uf: f.uf,
+          whatsapp: f.whatsapp.trim(), email: f.email?.trim() || null, redes_sociais: f.redes?.trim() || null,
+          ensino_medio: f.ensino_medio, vocacao_regressa: f.vocacao_regressa === 'sim',
+          regressa_detalhe: f.vocacao_regressa === 'sim' ? f.regressa_detalhe || null : null,
+          como_conheceu: f.como_conheceu || null, ciente_sao_paulo: !!f.ciente, consentimento: true, foto_path,
+        });
+        if (error) throw error;
+      })();
+      // os pontinhos ficam pelo menos 0,9 s, para o envio não piscar
+      await Promise.all([gravar, espera(900)]);
+      setEnvio('success');
+      // tempo de ver o confete e o ✓ antes de trocar pela mensagem de recebido
+      await espera(1900);
       setOk(true);
       window.scrollTo(0, 0);
     } catch (err) {
+      setEnvio('error');
       setErro('Não foi possível enviar agora. Confira sua conexão e tente de novo.');
-    } finally { setEnviando(false); }
+    }
   }
 
   function seguir(e) {
@@ -183,11 +197,17 @@ export default function Inscricao() {
           {p.extra}
           {erro && <div className="note warn" role="alert">{erro}</div>}
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-            {i > 0 ? <button type="button" className="linkbtn" onClick={() => setI(i - 1)}>Voltar</button> : <span />}
+            {i > 0 && envio !== 'loading' && envio !== 'success' ? <button type="button" className="linkbtn" onClick={() => setI(i - 1)}>Voltar</button> : <span />}
             <div className="row" style={{ gap: 8 }}>
               {p.pular && !p.ultimo && <button type="button" className="btn" onClick={() => setI(i + 1)}>Pular</button>}
-              {(!p.opcoes || p.extra) && (
-                <button className="btn primary" disabled={enviando}>{p.ultimo ? (enviando ? 'Enviando…' : 'Enviar inscrição') : 'Continuar'}</button>
+              {p.ultimo ? (
+                <ConfettiSubmitButton
+                  type="submit" className="csb-cmes" status={envio} onStatusChange={setEnvio}
+                  loadingLabel="Enviando" successLabel="Inscrição enviada" errorLabel="Tentar de novo"
+                  successDuration={Infinity} confettiColors={CONFETE}
+                >Enviar inscrição</ConfettiSubmitButton>
+              ) : (!p.opcoes || p.extra) && (
+                <button className="btn primary">Continuar</button>
               )}
             </div>
           </div>

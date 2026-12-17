@@ -102,3 +102,13 @@ input.i:focus,select.i:focus,textarea.i:focus,.btn:focus-visible{outline:2px sol
 .conversa__opcoes .btn{min-height:44px}
 @keyframes conversa-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.conversa__passo{animation:none}.conversa__barra i{transition:none}}
+
+/* botão de envio da inscrição (ConfettiSubmitButton) nas cores CMES: marrom, cantos de 12 px como os outros botões */
+.csb.csb-cmes{
+  --csb-h:46px;--csb-fs:15px;--csb-px:18px;--csb-icon:17px;--csb-dot:6px;--csb-radius:12px;
+  --csb-font:Inter,system-ui,sans-serif;
+  --csb-bg:var(--gold);--csb-bg-hover:var(--gold-dark);--csb-fg:#fff;
+  --csb-accent:#f3d9a8;--csb-success:#a8e0b4;--csb-danger:#ffb08a;--csb-ring:var(--gold-dark);
+  --csb-shadow:0 1px 1px rgba(70,44,12,.14),0 3px 8px -2px rgba(70,44,12,.22),0 12px 24px -12px rgba(70,44,12,.45);
+  --csb-shadow-hover:0 1px 1px rgba(70,44,12,.14),0 5px 12px -3px rgba(70,44,12,.26),0 18px 32px -14px rgba(70,44,12,.5);
+}
