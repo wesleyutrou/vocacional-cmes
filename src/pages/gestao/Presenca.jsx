@@ -22,7 +22,7 @@ export default function Presenca() {
   const [erro, setErro] = useState('');
 
   useEffect(() => {
-    encontroAtual().then(setEnc);
+    encontroAtual({ incluirFechado: true }).then(setEnc);
     supabase.from('vocacionados').select('id,nome,cidade,uf,foto_path,status,acompanhador_id,presenca_confirmada')
       .in('status', ['ativo', 'espera']).order('nome').then(({ data }) => setLista(data || []));
     supabase.from('profiles').select('id,nome').then(({ data }) => setEquipe(data || []));

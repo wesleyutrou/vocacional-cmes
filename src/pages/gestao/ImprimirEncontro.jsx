@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase, urlArquivo } from '../../lib/supabase.js';
-import { encontroAtual } from '../../lib/encontros.js';
+import { encontroDasConfirmacoes } from '../../lib/encontros.js';
 import { dt } from '../../lib/config.js';
 import Voltar from '../../components/Voltar.jsx';
 import { Folhas, css } from './ImprimirFolha.jsx';
@@ -24,7 +24,7 @@ export default function ImprimirEncontro() {
       const { count } = await supabase.from('encontros').select('id', { count: 'exact', head: true })
         .eq('tipo', 'encontro').gte('data_inicio', ano + '-01-01').lte('data_inicio', e.data_inicio);
       setEnc({ ...e, numero: e.tipo === 'encontro' ? count || 1 : null });
-      const atual = await encontroAtual();
+      const atual = await encontroDasConfirmacoes();
       const { data: pres } = await supabase.from('presencas').select('vocacionado_id').eq('encontro_id', encontroId).eq('presente', true);
       const presentes = new Set((pres || []).map((p) => p.vocacionado_id));
       const [{ data: vs0 }, { data: equipe }] = await Promise.all([
@@ -33,7 +33,7 @@ export default function ImprimirEncontro() {
       ]);
       const nomeAc = Object.fromEntries((equipe || []).map((x) => [x.id, x.nome]));
       const vs = (vs0 || []).map((v) => ({ ...v, profiles: v.acompanhador_id ? { nome: nomeAc[v.acompanhador_id] } : null }));
-      // a confirmação da Ficha 2 vale para o encontro aberto atual; a lista de presença vale para qualquer encontro
+      // a confirmação da Ficha 2 vale para o encontro aberto mais próximo (ou o próximo, se fechado); a lista de presença vale para qualquer encontro
       const vao = (vs || []).filter((v) => presentes.has(v.id) || (atual?.id === encontroId && v.presenca_confirmada));
       vao.sort((a, b) => (a.profiles?.nome || 'zz').localeCompare(b.profiles?.nome || 'zz') || a.nome.localeCompare(b.nome));
       setLista(vao);

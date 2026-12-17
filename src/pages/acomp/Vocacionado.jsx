@@ -54,7 +54,7 @@ export default function Vocacionado() {
     setDados({ presencas: p.data || [], atendimentos: a.data || [], experiencias: x.data || [], observacoes: o.data || [], alertas: al.data || [] });
   }
   useEffect(() => {
-    carregar(); encontroAtual().then(setEnc);
+    carregar(); encontroAtual({ incluirFechado: true }).then(setEnc);
     supabase.from('profiles').select('id,nome,papel').eq('ativo', true).order('nome').then(({ data }) => setEquipe(data || []));
   }, [id]); // eslint-disable-line
 

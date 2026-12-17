@@ -20,7 +20,7 @@ export default function Inicio() {
   const [pixVez, setPixVez] = useState(0);
 
   useEffect(() => {
-    encontroAtual().then(setEnc);
+    encontroAtual({ incluirFechado: true }).then(setEnc);
     proximasDatas().then(setDatas);
     if (admin) return;
     supabase.from('alertas').select('id, bloco, vocacionado_id, vocacionados(nome)').eq('resolvido', false).order('criado_em', { ascending: false }).limit(30)
@@ -72,7 +72,7 @@ export default function Inicio() {
         <div className="hero">
           <div className="small muted">{enc?.hoje ? 'Hoje' : 'Próximo encontro'}</div>
           <h2 style={{ color: '#fff', fontSize: 24 }}>{enc ? `${enc.numero}º ${enc.titulo.replace(/^\d+º\s*/, '')}` : enc === null ? 'Nenhum encontro cadastrado' : '…'}</h2>
-          {enc && <div className="muted">{dt(enc.data_inicio)} a {dt(enc.data_fim)} · Sítio em Parelheiros</div>}
+          {enc && <div className="muted">{dt(enc.data_inicio)} a {dt(enc.data_fim)} · Sítio em Parelheiros{enc.aberto === false ? ' · confirmações fechadas' : ''}</div>}
           {enc && <div className="row" style={{ gap: 8 }}>
             {gestor && <Link className="btn light" to="/presenca">Lista de presença</Link>}
             <button className="btn light" onClick={() => nav(`/vocacionados?atender=${enc.id}`)}>Iniciar atendimentos</button>

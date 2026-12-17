@@ -1,6 +1,6 @@
-// Triagem e Fichas, duas telas do menu com o mesmo cartão:
+// Triagem e Inscrições, duas telas do menu com o mesmo cartão:
 // - Triagem: as inscrições novas, para aprovar ou não (com os avisos do que falta antes de mandar a mensagem);
-// - Fichas: as já decididas, com o selo "mensagem não enviada / enviada" ao lado do nome e o botão do WhatsApp.
+// - Inscrições: as já decididas, com o selo "mensagem não enviada / enviada" ao lado do nome e o botão do WhatsApp.
 import { useEffect, useState } from 'react';
 import { supabase, idade } from '../../lib/supabase.js';
 import { useAuth } from '../../lib/auth.jsx';
@@ -13,7 +13,7 @@ const ENSINO = { completo: 'Concluído', cursando: 'Cursando', incompleto: 'Não
 const dataBr = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
 const ABAS = {
   triagem: [['pre_aprovada', 'Pré-aprovadas'], ['outras', 'Em espera ou reprovadas pela triagem']],
-  fichas: [['aprovada', 'Aprovadas'], ['reprovada', 'Não aprovadas'], ['todas', 'Todas']],
+  inscricoes: [['aprovada', 'Aprovadas'], ['reprovada', 'Não aprovadas'], ['todas', 'Todas']],
 };
 
 // enquanto o banco não tem a coluna mensagem_enviada_em (supabase/ajustes-triagem.sql), o selo fica neste aparelho
@@ -48,7 +48,7 @@ function FichaCompleta({ i }) {
   );
 }
 
-export default function Fichas({ modo = 'fichas' }) {
+export default function Fichas({ modo = 'inscricoes' }) {
   const { perfil } = useAuth();
   const abas = ABAS[modo];
   const [aba, setAba] = useState(abas[0][0]);
@@ -65,7 +65,7 @@ export default function Fichas({ modo = 'fichas' }) {
   const [erro, setErro] = useState('');
 
   async function carregar() {
-    let q = supabase.from('inscricoes').select('*').order(modo === 'fichas' ? 'decidido_em' : 'criado_em', { ascending: false }).limit(300);
+    let q = supabase.from('inscricoes').select('*').order(modo === 'inscricoes' ? 'decidido_em' : 'criado_em', { ascending: false }).limit(300);
     if (aba === 'pre_aprovada') q = q.eq('status', 'nova').eq('triagem', 'pre_aprovada');
     else if (aba === 'outras') q = q.eq('status', 'nova').neq('triagem', 'pre_aprovada');
     else if (aba === 'todas') q = q.neq('status', 'nova');
@@ -144,12 +144,11 @@ export default function Fichas({ modo = 'fichas' }) {
   return (
     <div className="stack">
       <div>
-        <h1>{modo === 'triagem' ? 'Triagem' : 'Fichas'}</h1>
+        <h1>{modo === 'triagem' ? 'Triagem' : 'Inscrições'}</h1>
         <p className="muted small">{modo === 'triagem'
-          ? 'As inscrições que chegaram pelo site, para aprovar ou não. Depois de decidir, a ficha passa para Fichas.'
+          ? 'As inscrições que chegaram pelo site, para aprovar ou não. Depois de decidir, a ficha passa para Inscrições.'
           : 'As inscrições já decididas. Ao lado do nome, o selo mostra se a mensagem do WhatsApp já foi enviada.'}</p>
       </div>
-      {modo === 'fichas' && <ImprimirAtalho />}
       <div className="tabs" role="tablist">{abas.map(([k, r]) => <button key={k} role="tab" aria-selected={aba === k} className={aba === k ? 'on' : ''} onClick={() => setAba(k)}>{r}</button>)}</div>
 
       {pendencias.length > 0 && (
@@ -173,7 +172,7 @@ export default function Fichas({ modo = 'fichas' }) {
         </div>
       )}
 
-      {modo === 'fichas' && <input className="i" type="search" placeholder="Buscar por nome ou cidade" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar ficha" />}
+      {modo === 'inscricoes' && <input className="i" type="search" placeholder="Buscar por nome ou cidade" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar ficha" />}
 
       {lista === null && <p className="muted">Carregando…</p>}
       {lista && visiveis.length === 0 && <div className="card muted">{modo === 'triagem' ? 'Nenhuma inscrição esperando aqui.' : 'Nenhuma ficha aqui.'}</div>}
@@ -221,31 +220,6 @@ export default function Fichas({ modo = 'fichas' }) {
           )}
         </article>
       ))}
-    </div>
-  );
-}
-
-// Atalho para imprimir as folhas de todos que confirmaram presença num encontro
-function ImprimirAtalho() {
-  const [encs, setEncs] = useState([]);
-  const [sel, setSel] = useState('');
-  useEffect(() => {
-    supabase.from('encontros').select('id,titulo,data_inicio').eq('tipo', 'encontro').order('data_inicio', { ascending: false }).limit(12)
-      .then(({ data }) => setEncs(data || []));
-    encontroAtual().then((e) => e && setSel((s) => s || e.id));
-  }, []);
-  if (!encs.length) return null;
-  const escolhido = sel || encs[0].id;
-  return (
-    <div className="card stack" style={{ gap: 8 }}>
-      <b>🖨 Imprimir as fichas de um encontro</b>
-      <span className="small muted">Todas as folhas de acompanhamento de quem confirmou presença, de uma vez, por acompanhador.</span>
-      <div className="row" style={{ gap: 8 }}>
-        <select className="i" style={{ flex: '1 1 220px' }} value={escolhido} onChange={(e) => setSel(e.target.value)} aria-label="Encontro">
-          {encs.map((e) => <option key={e.id} value={e.id}>{e.titulo} · {dt(e.data_inicio)}</option>)}
-        </select>
-        <Link className="btn primary" to={`/imprimir-encontro/${escolhido}`}>Ver e imprimir</Link>
-      </div>
     </div>
   );
 }

@@ -14,6 +14,7 @@ const I = {
   trilha: <><circle cx="12" cy="12" r="9" /><path d="M10 8.5l5 3.5-5 3.5z" /></>,
   plug: <path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 01-12 0zM12 17v5" />,
   equipe: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0116 0" /></>,
+  impressora: <><path d="M7 8V3h10v5" /><rect x="3" y="8" width="18" height="9" rx="2" /><path d="M7 14h10v7H7z" /></>,
   check: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 12.5l3 3 5-6" /></>,
   mais: <><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></>,
   sair: <path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H3" />,
@@ -30,7 +31,7 @@ export default function Layout({ children }) {
   const links = admin
     ? [['/', 'Início', 'casa'], ['/encontros', 'Encontros', 'cal'], ['/numeros', 'Números', 'grafico'], ['/equipe', 'Equipe', 'equipe']]
     : gestor
-      ? [['/', 'Início', 'casa'], ['/triagem', 'Triagem', 'triagem'], ['/fichas', 'Fichas', 'fichas'], ['/vocacionados', 'Vocacionados', 'pessoas'], ['/presenca', 'Presença', 'check'], ['/acompanhadores', 'Acompanhadores', 'equipe'], ['/trilha', 'Trilha', 'trilha'], ['/encontros', 'Encontros', 'cal'], ['/numeros', 'Números', 'grafico'], ['/integracoes', 'Integrações', 'plug']]
+      ? [['/', 'Início', 'casa'], ['/triagem', 'Triagem', 'triagem'], ['/inscricoes', 'Inscrições', 'fichas'], ['/fichas', 'Fichas', 'impressora'], ['/vocacionados', 'Vocacionados', 'pessoas'], ['/presenca', 'Presença', 'check'], ['/acompanhadores', 'Acompanhadores', 'equipe'], ['/trilha', 'Trilha', 'trilha'], ['/encontros', 'Encontros', 'cal'], ['/numeros', 'Números', 'grafico'], ['/integracoes', 'Integrações', 'plug']]
       : [['/', 'Encontros', 'casa'], ['/vocacionados', 'Vocacionados', 'pessoas']];
   const principais = links.length > 5 ? links.slice(0, 4) : links;
   const resto = links.length > 5 ? links.slice(4) : [];
