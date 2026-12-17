@@ -30,6 +30,8 @@ Recreate the attached k0 exactly (same chapel, light, pews, camera, frame positi
 
 ## Vídeos — regras (cole antes do primeiro vídeo)
 
+**Por que c3 a c6 têm uma "cortina":** a imagem de fim mostra um lugar que não existe na imagem de início (a casa, o quarto, o claustro, o cume). Se o pedido for só "a câmera vai até lá", o Muse anda pela trilha e dá um corte seco no final. Por isso, em cada um desses vídeos, a câmera passa por algo que cobre a tela inteira por um instante: o tronco de uma oliveira, a sombra da porta, a chama da vela, a névoa. Enquanto a tela está coberta, o lugar e a roupa trocam. O c2 e o c7 não precisam disso: o c2 fica na mesma trilha, e no c7 o k6 já está pendurado no k7.
+
 ```
 Rules for every video I ask next: use the first attached image as the START FRAME and the second as the END FRAME; if you can only use a start frame, tell me instead of inventing the ending. 5 seconds, 24 fps, 16:9, 1920x1080 (or 1280x720 if that is the maximum), no sound. First frame identical to the start image, last frame identical to the end image. Oil painting style in every frame (brush strokes, canvas texture, warm golden palette), not photorealistic. One continuous camera move: no cuts, no flash, no white frames, no zoom blur, no text, no logos. Same young man throughout; from the aspirant on his head is shaved. Keep him in the middle third of the width.
 ```
@@ -49,25 +51,25 @@ c2: start k1, end k2. The camera rises gently above the young man and tilts up t
 ### c3 — k2 → k3
 Anexar: `k2-vocacionado.png` + `k3-aspirantado.png`
 ```
-c3: start k2, end k3. The camera glides forward and up along the winding path until the simple house with stone walls and a red tile roof comes into view, where the young man, now with a shaved head and a beige polo shirt, carries a basket in the garden with other young men. Leaves move in the breeze.
+c3: start k2, end k3. The young man walks up the path and passes behind the thick trunk of an old olive tree in the foreground; the camera follows him and the dark trunk fills the whole frame for a moment. When the camera clears the trunk on the other side, we are in the garden of the simple house with stone walls and a red tile roof, and he is now an aspirant with a shaved head and a beige polo shirt, carrying a basket with other young men. Leaves move in the breeze. The place and the clothes change only while the trunk covers the frame.
 ```
 
 ### c4 — k3 → k4
 Anexar: `k3-aspirantado.png` + `k4-postulantado.png`
 ```
-c4: start k3, end k4. The camera moves slowly toward the house and passes through an open window into the whitewashed room, where the young man, now with a shaved head and a brown hooded tunic, reads at the wooden table by a lit candle. The flame flickers, a page turns.
+c4: start k3, end k4. The camera moves slowly toward the dark open doorway of the house; the deep shadow of the doorway fills the whole frame for a moment. Inside, the shadow opens onto the whitewashed room, where the young man, now with a shaved head and a brown hooded tunic, reads at the wooden table by a lit candle. The flame flickers. The place and the clothes change only while the shadow covers the frame.
 ```
 
 ### c5 — k4 → k5
 Anexar: `k4-postulantado.png` + `k5-noviciado.png`
 ```
-c5: start k4, end k5. The camera drifts past the candle flame toward the dark doorway and comes out into the quiet stone cloister at dusk, where the young man, now a novice with a shaved head in a beige habit and brown scapular, walks slowly along the arcade. Golden light moves between the arches.
+c5: start k4, end k5. The camera pushes slowly into the candle flame until its warm golden glow fills the whole frame. The glow then becomes the last golden light between the stone arches of a quiet cloister at dusk, where the young man, now a novice with a shaved head in a beige habit and brown scapular, walks slowly along the arcade. The place and the clothes change only while the glow covers the frame. No white flash: the glow stays warm gold.
 ```
 
 ### c6 — k5 → k6
 Anexar: `k5-noviciado.png` + `k6-frei.png`
 ```
-c6: start k5, end k6. The camera follows the novice through the last arch into open air and rises up the mountain to the summit at sunrise, where the young man, now a friar with a shaved head in a brown habit and cream-white cape, stands looking down at the valley. Mist drifts in the valley, his cape moves in the wind.
+c6: start k5, end k6. The camera follows the novice toward the bright last arch; soft warm morning mist pours in and fills the whole frame for a moment. The mist then clears on the summit of the mountain at sunrise, where the young man, now a friar with a shaved head in a brown habit and cream-white cape, stands looking down at the valley. His cape moves in the wind. The place and the clothes change only while the mist covers the frame.
 ```
 
 ### c7 — k6 → k7
