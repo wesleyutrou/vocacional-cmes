@@ -92,3 +92,13 @@ input.i:focus,select.i:focus,textarea.i:focus,.btn:focus-visible{outline:2px sol
 @media(prefers-reduced-motion:reduce){.ouvindo{animation:none}}
 .center{min-height:70vh;display:flex;align-items:center;justify-content:center;text-align:center}
 @media print{.topbar,.nav,.noprint{display:none!important}body{background:#fff}.wrap{padding:0;max-width:none}}
+
+/* Inscrição em formato de conversa: uma pergunta por vez */
+.conversa__barra{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+.conversa__barra i{display:block;height:100%;background:var(--gold);border-radius:4px;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.conversa__passo{animation:conversa-entra .45s cubic-bezier(.16,1,.3,1)}
+.conversa__pergunta{margin:0;font:500 20px/1.35 Lora,Georgia,serif;color:var(--ink)}
+.conversa__opcoes{display:flex;flex-wrap:wrap;gap:8px}
+.conversa__opcoes .btn{min-height:44px}
+@keyframes conversa-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.conversa__passo{animation:none}.conversa__barra i{transition:none}}

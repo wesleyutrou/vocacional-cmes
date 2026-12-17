@@ -5,7 +5,7 @@ Gratuito: Supabase (banco e login) + GitHub Pages (hospedagem).
 
 ## O que tem
 
-- **Inscrição pública** (`#/inscricao`): o jovem preenche, envia a foto e a pré-triagem é automática (idade 17–32, ensino médio, vocação regressa).
+- **Inscrição pública** (`#/inscricao`): a Ficha 1 em formato de conversa, uma pergunta por vez; o jovem envia a foto e a pré-triagem é automática (idade 17–32, ensino médio, vocação regressa).
 - **Pré-ficha por link único** (`#/pre-ficha/...`): confirmação de presença, comprovante, chegada e como vai chegar (com vídeo-guia), dados objetivos e termo LGPD.
 - **Acompanhador**: boas-vindas do dia, iniciar atendimentos, meus vocacionados, histórico, presença, folha (foto ou leitura por voz bloco a bloco), verificação dos blocos em branco e alertas.
 - **Gestão (Frei Douglas e Frei Alex)**: triagem com Aprovar ou Não aprovar abrindo o WhatsApp com a mensagem pronta, distribuição entre acompanhadores, observações, impressão da folha frente e verso, calendário e números do processo.
