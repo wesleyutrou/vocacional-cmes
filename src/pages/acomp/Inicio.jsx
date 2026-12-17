@@ -64,7 +64,10 @@ export default function Inicio() {
           <div className="small muted">{enc?.hoje ? 'Hoje' : 'Próximo encontro'}</div>
           <h2 style={{ color: '#fff', fontSize: 24 }}>{enc ? `${enc.numero}º ${enc.titulo.replace(/^\d+º\s*/, '')}` : enc === null ? 'Nenhum encontro cadastrado' : '…'}</h2>
           {enc && <div className="muted">{dt(enc.data_inicio)} a {dt(enc.data_fim)} · Sítio em Parelheiros</div>}
-          {enc && <button className="btn light" onClick={() => nav(`/vocacionados?atender=${enc.id}`)}>Iniciar atendimentos</button>}
+          {enc && <div className="row" style={{ gap: 8 }}>
+            {gestor && <Link className="btn light" to="/presenca">Lista de presença</Link>}
+            <button className="btn light" onClick={() => nav(`/vocacionados?atender=${enc.id}`)}>Iniciar atendimentos</button>
+          </div>}
           {enc === null && gestor && <Link className="btn light" to="/encontros">Cadastrar as datas do ano</Link>}
         </div>
       )}

@@ -22,9 +22,10 @@ export default function Atendimento() {
   const [enc, setEnc] = useState(null);
   const [obs, setObs] = useState([]);
   const [alertasAbertos, setAlertasAbertos] = useState([]);
-  const [etapa, setEtapa] = useState(encontroId ? 'presenca' : 'escolha');
+  const [etapa, setEtapa] = useState(encontroId ? null : 'escolha'); // com encontro: espera saber se a presença já foi marcada
   const [caminho, setCaminho] = useState([]); // as etapas por onde passou, para o "Voltar" desfazer um passo de cada vez
   const [presente, setPresente] = useState(null);
+  const [presencaJa, setPresencaJa] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [blocos, setBlocos] = useState(() => { try { return JSON.parse(localStorage.getItem(chave)) || vazio(); } catch { return vazio(); } });
   const [idx, setIdx] = useState(0);
@@ -46,7 +47,12 @@ export default function Atendimento() {
     if (encontroId) {
       supabase.from('encontros').select('*').eq('id', encontroId).single().then(({ data }) => setEnc(data));
       supabase.from('presencas').select('*').eq('vocacionado_id', vocId).eq('encontro_id', encontroId).maybeSingle()
-        .then(({ data }) => { if (data) { setPresente(data.presente); setMotivo(data.motivo || ''); } });
+        .then(({ data }) => {
+          if (data) { setPresente(data.presente); setMotivo(data.motivo || ''); }
+          setPresencaJa(data?.presente === true);
+          // presença já marcada (pela secretaria ou pelo acompanhador): vai direto para a ficha
+          setEtapa((e) => e ?? (data?.presente === true ? 'escolha' : 'presenca'));
+        });
     }
   }, [vocId, encontroId]);
 
@@ -56,18 +62,19 @@ export default function Atendimento() {
 
   // avançar guarda a etapa atual; "Voltar" volta um passo (na leitura, um bloco de cada vez) e, no começo, sai para a ficha.
   // Nada se perde ao voltar: os blocos ficam no rascunho deste aparelho até finalizar.
+  const temHistorico = (window.history.state?.idx ?? 0) > 0;
   const ir = (nova) => { setCaminho((c) => [...c, etapa]); setEtapa(nova); setErro(''); window.scrollTo(0, 0); };
   function voltar() {
     ditado.parar?.(); setErro(''); setVerificar(false);
     if (etapa === 'leitura' && idx > 0) return setIdx(idx - 1);
-    if (!caminho.length) return nav(`/vocacionado/${vocId}`);
+    if (!caminho.length) return temHistorico ? nav(-1) : nav(`/vocacionado/${vocId}`); // volta para onde veio (a lista ou a ficha)
     const anterior = caminho[caminho.length - 1];
     setCaminho((c) => c.slice(0, -1));
     if (anterior === 'leitura') setIdx(BLOCOS.length - 1);
     setEtapa(anterior); window.scrollTo(0, 0);
   }
   const rotuloVoltar = etapa === 'leitura' && idx > 0 ? 'Bloco anterior'
-    : !caminho.length ? 'Voltar para a ficha'
+    : !caminho.length ? (temHistorico ? 'Voltar' : 'Voltar para a ficha')
       : { presenca: 'Voltar para a presença', escolha: 'Voltar para a escolha', leitura: 'Voltar para a leitura', audio: 'Voltar para a escolha' }[caminho[caminho.length - 1]] || 'Voltar';
 
   const setBloco = (i, patch) => setBlocos((bs) => bs.map((b, j) => (j === i ? { ...b, ...patch } : b)));
@@ -177,8 +184,16 @@ export default function Atendimento() {
         </div>
       )}
 
+      {etapa === null && <p className="muted">Carregando…</p>}
+
       {etapa === 'escolha' && (
         <div className="stack">
+          {encontroId && presencaJa && !caminho.includes('presenca') && (
+            <div className="note ok row" style={{ justifyContent: 'space-between', gap: 8 }}>
+              <span>✓ Presença já marcada no encontro.</span>
+              <button className="linkbtn" onClick={() => ir('presenca')}>Corrigir</button>
+            </div>
+          )}
           <p className="muted">Depois da conversa, registre o verso da folha de acompanhamento.</p>
           <label className="item" style={{ borderColor: 'var(--gold)', background: 'var(--gold-soft)' }}>
             <input type="file" accept="image/*" capture="environment" onChange={aoFotografar} style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} />

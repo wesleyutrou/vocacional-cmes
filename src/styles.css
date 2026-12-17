@@ -457,3 +457,10 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .editar-ficha__acoes{justify-content:flex-end;gap:10px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:#fff;padding-top:8px}
 @media (min-width:900px){.editar-ficha__acoes{bottom:0;padding-bottom:8px}}
 @media (max-width:560px){.voc-topo{flex-wrap:wrap}.voc-topo > .stack{flex:1 1 calc(100% - 90px)!important;min-width:0}.voc-topo .editar-bt{order:3;margin-left:86px}}
+
+/* Lista de presença e "Iniciar atendimentos" */
+.pres-acoes{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.pres-item a{text-decoration:none}
+.pres-item a:hover{text-decoration:underline}
+@media (max-width:420px){.pres-item{flex-wrap:wrap}.pres-acoes:not(.so){width:100%;justify-content:flex-end}}
+.secao-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px}
