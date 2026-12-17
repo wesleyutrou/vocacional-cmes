@@ -43,20 +43,27 @@ create table if not exists public.trilha_config (
 );
 insert into public.trilha_config (id) values (1) on conflict (id) do nothing;
 
--- Trilha oficial de teste: 7 temas aprovados por Frei Wesley em 17/12/2026, nesta ordem.
--- Enquanto os vídeos próprios não ficam prontos, cada tema usa como exemplo um vídeo da playlist "Série | Vocacional"
--- do canal Freis Carmelitas Mensageiros (youtube.com/playlist?list=PLnu-MFYAPkfLdUIVlE5sOZ_I0tE1oVkx7), escolhido pelo
--- título. Por isso vêm marcados como exemplo (selo que só a equipe vê). Para trocar, é só colar o novo link na tela
--- Trilha e desmarcar "Exemplo".
+-- Trilha de exemplo: os 15 vídeos da playlist "Série | Vocacional" do canal Freis Carmelitas Mensageiros
+-- (youtube.com/playlist?list=PLnu-MFYAPkfLdUIVlE5sOZ_I0tE1oVkx7), na ordem da playlist. Vêm marcados como exemplo
+-- (selo que só a equipe vê) até a equipe definir a trilha real; a pergunta de reflexão fica em branco para a equipe
+-- escrever. Tudo se troca na tela Trilha do sistema.
 insert into public.trilha_videos (ordem, titulo, contexto, pergunta, video_url, exemplo)
 select * from (values
-  (1, 'O amor de Deus', 'Ele te amou primeiro, antes de qualquer resposta sua.', 'Onde você já percebeu esse amor na sua história?', 'https://www.youtube.com/watch?v=t3S77eGsbno', true), -- Série Vocacional #01 O que é?
-  (2, 'A inquietação', 'Por que esse pensamento não vai embora.', 'O que exatamente te inquieta quando pensa em vocação?', 'https://www.youtube.com/watch?v=edZMBB2X3UM', true), -- Série Vocacional #10 Qual a sua vontade?
-  (3, 'O chamado', 'Deus chama pelo nome, jovens comuns, não os prontos.', 'O que você sente que Deus está te pedindo hoje?', 'https://www.youtube.com/watch?v=X0ZWf0zC9x0', true), -- Série Vocacional #03 Chamado
-  (4, 'Escutar e discernir', 'Oração, direção e tempo, sem pressa.', 'Como está sua vida de oração neste momento?', 'https://www.youtube.com/watch?v=LYhwBN5yuzU', true), -- Série Vocacional #04 Ouvir
-  (5, 'O Carmelo e o CMES', 'Contemplar para evangelizar: a casa onde esse chamado pode morar.', 'O que mais te atraiu no carisma?', 'https://www.youtube.com/watch?v=8Wpso75zi08', true), -- Série Vocacional #13 O Nosso Carisma
-  (6, 'O custo e a liberdade', 'O que se deixa, o que se ganha. Ninguém é obrigado.', 'O que seria mais difícil de deixar?', 'https://www.youtube.com/watch?v=n6gNQJ7jPco', true), -- Série Vocacional #02 O que é a vida religiosa?
-  (7, 'O sim', 'Do primeiro passo ao sim definitivo, um de cada vez.', 'Qual é o seu próximo passo concreto?', 'https://www.youtube.com/watch?v=8JPo8bEHsjQ', true) -- Série Vocacional #08 O sim de Maria
+  (1, 'O que é?', 'Série Vocacional #01 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=t3S77eGsbno', true),
+  (2, 'O que é a vida religiosa?', 'Série Vocacional #02 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=n6gNQJ7jPco', true),
+  (3, 'Chamado: 1º passo para conhecer a vontade de Deus', 'Série Vocacional #03 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=X0ZWf0zC9x0', true),
+  (4, 'Ouvir: 2º passo para conhecer a vontade de Deus', 'Série Vocacional #04 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=LYhwBN5yuzU', true),
+  (5, 'Conhecer: 3º passo para conhecer a vontade de Deus', 'Série Vocacional #05 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=RR4bMuBKMv4', true),
+  (6, 'Decidir: 4º passo para conhecer a vontade de Deus', 'Série Vocacional #06 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=_qA7LOhGfSY', true),
+  (7, 'Young Free', 'Série Vocacional #07 · Frei Rodrigo Domingues, com participação do Colo de Deus', '', 'https://www.youtube.com/watch?v=bWsGWI-7vSU', true),
+  (8, 'O sim de Maria', 'Série Vocacional #08 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=8JPo8bEHsjQ', true),
+  (9, 'Minha alma engrandece o Senhor', 'Série Vocacional #09 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=WAvTvbDRaeQ', true),
+  (10, 'Qual a sua vontade?', 'Série Vocacional #10 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=edZMBB2X3UM', true),
+  (11, 'Prefiro ficar só!', 'Série Vocacional #11 · Frei Rodrigo Domingues', '', 'https://www.youtube.com/watch?v=HPOFNdVXM6o', true),
+  (12, 'Projeto de vida', 'Série Vocacional #12 · Frei Diego Santana', '', 'https://www.youtube.com/watch?v=B0V9LTfBU3g', true),
+  (13, 'O nosso carisma', 'Série Vocacional #13 · Frei Diego Santana', '', 'https://www.youtube.com/watch?v=8Wpso75zi08', true),
+  (14, 'O Espírito Santo em nossa vida', 'Série Vocacional #14 · Frei Diego Santana', '', 'https://www.youtube.com/watch?v=H6OFuuXuhzw', true),
+  (15, 'Maria como modelo de consagração', 'Série Vocacional #15 · Frei Tadeu', '', 'https://www.youtube.com/watch?v=K5Z0ywZiOm0', true)
 ) as x(ordem, titulo, contexto, pergunta, video_url, exemplo)
 where not exists (select 1 from public.trilha_videos);
 
