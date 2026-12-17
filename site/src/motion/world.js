@@ -9,7 +9,7 @@ import { SRC_W, SEG_H, BAND, SEGMENTOS, STRIP_H, FOCO, DECOR, TRILHA, MARCOS } f
 const F_SKY = 0.12;
 const SKY_FOLGA = 12; // px de céu acima da tela, para o mouse e a entrada não abrirem fresta no topo
 const F_RIDGE = 0.38;
-const DESK_Y = 480;
+const DESK_Y = 600; // banco do frei, no cume (cenário Monte Carmelo)
 
 export function createWorld({ reduced = false } = {}) {
   const $ = (s) => document.querySelector(s);

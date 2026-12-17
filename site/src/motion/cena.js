@@ -22,12 +22,12 @@ export const STRIP_H = passo * 5 + SEG_H; // 4331
 
 // Ponto do mundo que fica no centro da tela quando o centro da seção passa pelo centro da tela.
 export const FOCO = {
-  como: 1130,       // encosta, entre a laje e o marco de pedras
-  portfolios: 1830, // campo
-  vagas: 2470,      // vale com os estúdios e a ponte
-  depoimentos: 3060,// lago com o píer
-  preco: 3420,      // margem de baixo do lago
-  final: 3900,      // porteira, início da trilha
+  como: 1250,       // encosta: o caminho estreito e os dois largos, da laje ao degrau
+  portfolios: 1840, // campo de oliveiras
+  vagas: 2560,      // vale: o sítio (casa, capela e horta) e a ponte
+  depoimentos: 3180,// a fonte e o lago
+  preco: 3470,      // margem de baixo do lago
+  final: 3800,      // a porteira, onde a subida começa
 };
 
 // Elementos em primeiro plano (desfocados, mais perto da câmera): andam mais rápido que o chão.
@@ -43,12 +43,12 @@ export const DECOR = [
   { img: 'capim', x: 1370, y: 3760, w: 520, f: 1.8, blur: 2.2 },
 ];
 
-// Eixo da trilha (detectado por cor em fonte/scripts/trilha.py), da mesa até a porteira.
+// Eixo da trilha (detectado por cor em receitas/fonte/trilha.py, corrigido à mão no cruzamento dos caminhos largos), do banco do frei até a porteira.
 export const TRILHA = pontos;
 
 // Marcos do "Como funciona" na trilha (y da faixa); o x vem do eixo.
 export const MARCOS = [
-  { n: '01', y: 930 },
-  { n: '02', y: 1180 },
-  { n: '03', y: 1440 },
+  { n: '01', y: 1030 }, // laje de pedra
+  { n: '02', y: 1250 }, // cruz no monte de pedras
+  { n: '03', y: 1487 }, // degrau de pedra
 ];
