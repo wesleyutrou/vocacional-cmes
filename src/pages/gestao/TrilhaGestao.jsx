@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
-import { lerVideo, data } from '../../lib/trilha.js';
+import { lerVideo, data, capa } from '../../lib/trilha.js';
 
 const NOVO = { titulo: '', video_url: '', contexto: '', pergunta: '', exemplo: false, ativo: true };
 
@@ -85,6 +85,7 @@ export default function TrilhaGestao() {
         {videos.map((x, k) => (
           <div key={x.id} className="blk" style={{ opacity: x.ativo ? 1 : 0.6 }}>
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              {capa(x.video_url) && <img src={capa(x.video_url)} alt="" loading="lazy" style={{ width: 88, aspectRatio: '16/9', objectFit: 'cover', borderRadius: 6, flexShrink: 0, filter: 'sepia(.18)' }} />}
               <span style={{ flex: 1 }}><span className="muted small">{k + 1}.</span> <b>{x.titulo}</b>
                 {x.exemplo && <> <span className="pill warn">exemplo</span></>}{!x.ativo && <> <span className="pill gray">fora da trilha</span></>}
               </span>

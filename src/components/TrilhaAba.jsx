@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { linkWhatsApp } from '../lib/config.js';
-import { linkTrilha, mensagemLiberacao, mensagemLembrete, diasDesde, data } from '../lib/trilha.js';
+import { linkTrilha, mensagemLiberacao, mensagemLembrete, diasDesde, data, capa } from '../lib/trilha.js';
 
 async function copiar(texto) {
   try { await navigator.clipboard.writeText(texto); return true; } catch {
@@ -62,51 +62,64 @@ export default function TrilhaAba({ v, equipe = [] }) {
   }
   const mostrar = (rotulo, texto) => { setMensagem({ rotulo, texto }); setCopiado(''); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
+  const assistidos = libs.filter((l) => l.assistido_em).length;
+  const estado = (x) => { const l = libDe(x.id); return !l ? 'fechado' : l.assistido_em ? 'assistido' : 'liberado'; };
+  const nome1 = v.nome.split(' ')[0];
+
   return (
     <div className="stack">
-      <div className="card stack">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <h3>Trilha de vídeos</h3>
-          <span className="small muted">{libs.length} de {lista.length} {libs.length === 1 ? 'liberado' : 'liberados'} · {libs.filter((l) => l.assistido_em).length} {libs.filter((l) => l.assistido_em).length === 1 ? 'assistido' : 'assistidos'}</span>
+      <section className="ta-capa" style={{ backgroundImage: 'linear-gradient(180deg, rgba(18,12,7,.35), rgba(18,12,7,.92) 70%), url(./img/trilha/subida.webp)' }}>
+        <p className="ta-rotulo">Trilha de vídeos</p>
+        <h3 className="ta-titulo">A subida de {nome1}</h3>
+        <div className="ta-marcos" aria-label={`${libs.length} de ${lista.length} liberados, ${assistidos} assistidos`}>
+          {lista.map((x) => <i key={x.id} className={'ta-m ta-m--' + estado(x)} title={x.titulo} />)}
         </div>
-        <p className="small muted">Um vídeo de cada vez, no ritmo da conversa. O jovem vê só o que você liberar, pelo link pessoal dele, sem senha.</p>
+        <p className="ta-resumo">{libs.length} de {lista.length} {libs.length === 1 ? 'liberado' : 'liberados'} · {assistidos} {assistidos === 1 ? 'assistido' : 'assistidos'}</p>
+        <p className="ta-texto">Um vídeo de cada vez, no ritmo da conversa. {nome1} vê só o que você liberar, pelo link pessoal, sem senha.</p>
         <div className="row">
-          <button className="btn sm" onClick={async () => setCopiado((await copiar(link)) ? 'link' : '')}>{copiado === 'link' ? 'Link copiado ✓' : 'Copiar o link da trilha'}</button>
-          <a className="btn sm" href={link} target="_blank" rel="noreferrer">Ver como o jovem vê</a>
+          <button className="ta-bt" onClick={async () => setCopiado((await copiar(link)) ? 'link' : '')}>{copiado === 'link' ? 'Link copiado ✓' : 'Copiar o link da trilha'}</button>
+          <a className="ta-bt" href={link} target="_blank" rel="noreferrer">Ver como o jovem vê</a>
         </div>
+      </section>
 
-        {mensagem && (
-          <div className="note ok stack" style={{ gap: 8 }} role="status">
-            <b>{mensagem.rotulo}</b>
-            <textarea className="i" readOnly rows={5} value={mensagem.texto} aria-label="Mensagem pronta para o WhatsApp" />
-            <div className="row">
-              <button className="btn sm" onClick={async () => setCopiado((await copiar(mensagem.texto)) ? 'msg' : '')}>{copiado === 'msg' ? 'Mensagem copiada ✓' : 'Copiar mensagem'}</button>
-              <a className="btn sm primary" href={linkWhatsApp(v.whatsapp, mensagem.texto)} target="_blank" rel="noreferrer">Abrir no WhatsApp</a>
-              <button className="linkbtn" onClick={() => setMensagem(null)}>Fechar</button>
-            </div>
-            <span className="small">Nada é enviado sozinho: você revisa e envia.</span>
+      {mensagem && (
+        <div className="note ok stack" style={{ gap: 8 }} role="status">
+          <b>{mensagem.rotulo}</b>
+          <textarea className="i" readOnly rows={5} value={mensagem.texto} aria-label="Mensagem pronta para o WhatsApp" />
+          <div className="row">
+            <button className="btn sm" onClick={async () => setCopiado((await copiar(mensagem.texto)) ? 'msg' : '')}>{copiado === 'msg' ? 'Mensagem copiada ✓' : 'Copiar mensagem'}</button>
+            <a className="btn sm primary" href={linkWhatsApp(v.whatsapp, mensagem.texto)} target="_blank" rel="noreferrer">Abrir no WhatsApp</a>
+            <button className="linkbtn" onClick={() => setMensagem(null)}>Fechar</button>
           </div>
-        )}
+          <span className="small">Nada é enviado sozinho: você revisa e envia.</span>
+        </div>
+      )}
 
-        {confirma && (
-          <div className="note warn stack" style={{ gap: 10 }} role="alertdialog" aria-label="Confirmação">
-            {confirma.tipo === 'liberar'
-              ? <span>Liberar <b>{confirma.video.titulo}</b> para {v.nome.split(' ')[0]}? Ele passa a ver este vídeo pelo link pessoal.</span>
-              : <span>Desfazer a liberação de <b>{confirma.video.titulo}</b>? O vídeo volta a ficar fechado para ele.</span>}
-            <div className="row">
-              <button className={'btn ' + (confirma.tipo === 'liberar' ? 'primary' : 'danger')} onClick={() => (confirma.tipo === 'liberar' ? liberar(confirma.video) : desfazer(confirma.lib))}>
-                {confirma.tipo === 'liberar' ? 'Sim, liberar' : 'Sim, desfazer'}
-              </button>
-              <button className="btn" onClick={() => setConfirma(null)}>Cancelar</button>
-            </div>
+      {confirma && (
+        <div className="note warn stack" style={{ gap: 10 }} role="alertdialog" aria-label="Confirmação">
+          {confirma.tipo === 'liberar'
+            ? <span>Liberar <b>{confirma.video.titulo}</b> para {nome1}? Ele passa a ver este vídeo pelo link pessoal.</span>
+            : <span>Desfazer a liberação de <b>{confirma.video.titulo}</b>? O vídeo volta a ficar fechado para ele.</span>}
+          <div className="row">
+            <button className={'btn ' + (confirma.tipo === 'liberar' ? 'primary' : 'danger')} onClick={() => (confirma.tipo === 'liberar' ? liberar(confirma.video) : desfazer(confirma.lib))}>
+              {confirma.tipo === 'liberar' ? 'Sim, liberar' : 'Sim, desfazer'}
+            </button>
+            <button className="btn" onClick={() => setConfirma(null)}>Cancelar</button>
           </div>
-        )}
-        {erro && <div className="note warn">{erro}</div>}
+        </div>
+      )}
+      {erro && <div className="note warn">{erro}</div>}
 
-        {!confirma && (proximo
-          ? <button className="btn primary block" onClick={() => { setConfirma({ tipo: 'liberar', video: proximo }); setMensagem(null); }}>Liberar próximo vídeo: {proximo.titulo}</button>
-          : <div className="note info">{lista.length ? 'Todos os vídeos da trilha já foram liberados.' : 'A trilha ainda não tem vídeos. A gestão cadastra em Trilha.'}</div>)}
-      </div>
+      {!confirma && (proximo ? (
+        <div className="ta-proximo">
+          <Capa url={proximo.video_url} />
+          <div className="ta-proximo__txt">
+            <span className="ta-rotulo ta-rotulo--escuro">Próximo passo</span>
+            <b className="ta-proximo__titulo">{proximo.titulo}</b>
+            <button className="btn primary" onClick={() => { setConfirma({ tipo: 'liberar', video: proximo }); setMensagem(null); }}>Liberar próximo vídeo</button>
+          </div>
+        </div>
+      ) : <div className="note info">{lista.length ? 'Todos os vídeos da trilha já foram liberados.' : 'A trilha ainda não tem vídeos. A gestão cadastra em Trilha.'}</div>)}
 
       {parados.map((l) => {
         const x = videos.find((y) => y.id === l.video_id);
@@ -118,33 +131,48 @@ export default function TrilhaAba({ v, equipe = [] }) {
         );
       })}
 
-      <div className="card stack" style={{ gap: 0 }}>
+      <ol className="ta-caminho" aria-label="Os vídeos da trilha">
         {lista.map((x, k) => {
           const l = libDe(x.id);
+          const e = estado(x);
           return (
-            <div key={x.id} className="stack" style={{ gap: 6, padding: '12px 0', borderBottom: k < lista.length - 1 ? '1px solid #f1e9dd' : 'none' }}>
-              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <span style={{ flex: 1 }}><span className="muted small">{k + 1}.</span> <b>{x.titulo}</b>{x.exemplo && <> <span className="pill gray">exemplo</span></>}{!x.ativo && <> <span className="pill gray">fora da trilha</span></>}</span>
-                {!l && <span className="pill gray">Bloqueado</span>}
-                {l && !l.assistido_em && <span className="pill info">Liberado em {data(l.liberado_em)}</span>}
-                {l?.assistido_em && <span className="pill ok">Assistido em {data(l.assistido_em)}</span>}
-              </div>
-              {l && <span className="small muted">Liberado em {data(l.liberado_em)}{nomeEquipe(l.liberado_por) ? ` por ${nomeEquipe(l.liberado_por)}` : ''}{l.assistido_em ? ` · assistido em ${data(l.assistido_em)}` : ' · ainda não assistido'}</span>}
-              {l?.resposta && (
-                <div className="blk" style={{ background: 'var(--gold-soft)', borderColor: 'transparent' }}>
-                  <span className="small muted">O que ficou para ele{l.respondido_em ? ` · ${data(l.respondido_em)}` : ''}</span>
-                  <span style={{ fontFamily: 'Lora, serif', fontStyle: 'italic' }}>“{l.resposta}”</span>
+            <li key={x.id} className={'ta-passo ta-passo--' + e}>
+              <span className="ta-ponto" aria-hidden="true" />
+              <Capa url={x.video_url} fechado={e === 'fechado'} />
+              <div className="ta-passo__txt">
+                <span className="ta-num">{String(k + 1).padStart(2, '0')}{x.exemplo && <> · <span className="ta-ex">exemplo</span></>}{!x.ativo && ' · fora da trilha'}</span>
+                <b className="ta-passo__titulo">{x.titulo}</b>
+                <span className={'ta-estado ta-estado--' + e}>
+                  {e === 'fechado' && 'Bloqueado'}
+                  {e === 'liberado' && `Liberado em ${data(l.liberado_em)}`}
+                  {e === 'assistido' && `Assistido em ${data(l.assistido_em)}`}
+                </span>
+                {l && <span className="ta-meta">{e === 'assistido' ? `Liberado em ${data(l.liberado_em)}` : 'Ainda não assistido'}{nomeEquipe(l.liberado_por) ? ` · liberado por ${nomeEquipe(l.liberado_por)}` : ''}</span>}
+                {l?.resposta && (
+                  <blockquote className="ta-resposta">
+                    “{l.resposta}”
+                    <cite>O que ficou para {nome1}{l.respondido_em ? ` · ${data(l.respondido_em)}` : ''}</cite>
+                  </blockquote>
+                )}
+                <div className="ta-acoes">
+                  {!l && x.ativo && proximo?.id !== x.id && <button className="linkbtn small" onClick={() => { setConfirma({ tipo: 'liberar', video: x }); setMensagem(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Liberar este fora da ordem</button>}
+                  {l && <button className="linkbtn small" onClick={() => mostrar('Mensagem pronta:', mensagemLiberacao({ nome: v.nome, titulo: x.titulo, link }))}>Mensagem de WhatsApp</button>}
+                  {l && !l.assistido_em && <button className="linkbtn small" style={{ color: 'var(--fire)' }} onClick={() => { setConfirma({ tipo: 'desfazer', video: x, lib: l }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Desfazer</button>}
                 </div>
-              )}
-              <div className="row" style={{ gap: 4 }}>
-                {!l && x.ativo && proximo?.id !== x.id && <button className="linkbtn small" onClick={() => { setConfirma({ tipo: 'liberar', video: x }); setMensagem(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Liberar este fora da ordem</button>}
-                {l && <button className="linkbtn small" onClick={() => mostrar('Mensagem pronta:', mensagemLiberacao({ nome: v.nome, titulo: x.titulo, link }))}>Mensagem de WhatsApp</button>}
-                {l && !l.assistido_em && <button className="linkbtn small" style={{ color: 'var(--fire)', marginLeft: 12 }} onClick={() => { setConfirma({ tipo: 'desfazer', video: x, lib: l }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Desfazer</button>}
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
+    </div>
+  );
+}
+
+function Capa({ url, fechado }) {
+  const src = capa(url);
+  return (
+    <div className={'ta-capa-video' + (fechado ? ' ta-capa-video--fechado' : '')} aria-hidden="true">
+      {src ? <img src={src} alt="" loading="lazy" /> : <span>vídeo</span>}
     </div>
   );
 }

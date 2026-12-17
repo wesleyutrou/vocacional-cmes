@@ -27,3 +27,9 @@ export function lerVideo(url) {
 
 export const diasDesde = (iso) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 864e5) : 0);
 export const data = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '');
+
+// a capa do vídeo (só do YouTube; um .mp4 não tem capa pronta)
+export function capa(url) {
+  const v = lerVideo(url);
+  return v?.tipo === 'youtube' ? `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg` : null;
+}
