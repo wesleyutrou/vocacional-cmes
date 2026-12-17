@@ -1,0 +1,9 @@
+The attached image is the hero concept image (00-conceito). Recreate its middle ground as a separate parallax layer. Ignore all its text and UI.
+
+SHARED STYLE (identical across the whole series): soft cinematic surreal-real landscape photography, late-morning sun from the upper right, hazy pale blue sky (#9EC3EC to #5E95DA) with soft cumulus clouds, distant mountain ridges in layered atmospheric blues (#6F93C4, #8EAED6) with silver lakes, bright fresh grass greens (#7FA83A, #A9C25A, #5C7F2A) with warm sunlit highlights, warm sandy dirt footpath (#C9A27A), grey granite rocks, fine analog film grain and a subtle paper texture, gentle contrast, airy and optimistic. Photographic, not illustrated. No text, no letters, no logos, no UI, no watermark.
+
+Subject: ONLY THE DISTANT MOUNTAIN RANGES, VALLEYS AND LAKES of the reference, with the same composition, scale and ridge line as the reference (low blue ranges on the left, the tall peak on the right, silver lakes in the valleys, small clouds caught on the right peak). Landscape 16:9.
+BACKGROUND: instead of the sky, use a perfectly flat, solid, uniform magenta #FF00FF (no gradient, no haze, no clouds over it), so it can be chroma-keyed: the mountain silhouette must stand directly against the flat magenta with a clean natural edge. Do NOT tint the mountains magenta.
+The foreground green hill with the footpath, the person and the desk must NOT appear. Instead, fill that whole lower area with more of the distant landscape: lower forested blue-green ridges, valleys, a long silver lake and soft haze, continuing solid all the way down to the bottom edge of the frame. From the ridge line down, the layer is fully opaque.
+
+Keep the flat magenta background exactly as generated; do not remove it and do not ask questions.

@@ -1,0 +1,32 @@
+@font-face { font-family: 'Satoshi'; src: url('/fonts/satoshi-300.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('/fonts/satoshi-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Satoshi'; src: url('/fonts/satoshi-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  --sky: #8db6e6;
+  --blue: #7e5a2a; /* marrom CMES (o nome --blue vem do kit: é a cor de interface) */
+  --blue-ink: #5c3f17;
+  --blue-fill: rgba(126, 90, 42, 0.26);
+  --blue-top: #a07a45;
+  --blue-shadow: rgba(70, 44, 12, 0.55);
+  --paper: #f8f7f2;
+  --paper-glass: rgba(250, 249, 245, 0.84);
+  --ink: #10151e;
+  --ink-2: #4a5261;
+  --ink-3: #7a8291;
+  --line: rgba(16, 21, 30, 0.1);
+
+  --font: 'Satoshi', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --track-hero: -0.045em;
+  --track-title: -0.035em;
+  --t-title: clamp(2.5rem, 4.6vw, 4.75rem);
+  --t-small: 0.875rem;
+  --t-micro: 0.75rem;
+
+  --gutter: clamp(20px, 3.4vw, 52px);
+  --max: 1240px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --text-glow: 0 1px 24px rgba(24, 52, 104, 0.28);
+}

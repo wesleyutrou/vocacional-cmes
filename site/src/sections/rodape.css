@@ -1,0 +1,25 @@
+.foot { padding: 6vh 0 max(8vh, 56px); }
+.island {
+  width: min(100% - var(--gutter) * 2, 1080px); margin-inline: auto; padding: 52px 52px 28px;
+  border-radius: 28px; background: var(--paper);
+  box-shadow: 0 40px 80px -40px rgba(8, 20, 6, 0.75), 0 2px 8px -2px rgba(8, 20, 6, 0.25);
+}
+.island__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; margin-bottom: 56px; }
+.island__claim { display: grid; gap: 28px; justify-items: start; max-width: 420px; }
+.island__claim p { font-size: clamp(1.5rem, 2.2vw, 1.875rem); line-height: 1.22; letter-spacing: -0.025em; }
+.island__claim p small { display: block; margin-top: 10px; font-size: var(--t-small); letter-spacing: 0; color: var(--ink-3); }
+.island__cols { display: grid; grid-template-columns: repeat(3, auto); gap: 64px; }
+.island__cols h4 { margin: 0 0 16px; font-size: 0.9375rem; font-weight: 500; }
+.island__cols ul { display: grid; gap: 12px; }
+.island__cols a { font-size: 0.9375rem; color: var(--ink-2); transition: color 0.3s; }
+.island__cols a:hover { color: var(--blue); }
+.island__bot { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--line); font-size: var(--t-small); color: var(--ink-3); }
+.island__bot a:hover { color: var(--ink); }
+@media (max-width: 900px) {
+  .island__top { grid-template-columns: 1fr; }
+  .island__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+}
+@media (max-width: 760px) {
+  .island { width: calc(100% - 24px); padding: 36px 24px 22px; }
+  .island__bot { flex-direction: column; gap: 8px; }
+}

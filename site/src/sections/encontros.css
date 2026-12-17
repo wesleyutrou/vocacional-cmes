@@ -1,0 +1,24 @@
+.encontros { padding: 16vh 0; }
+.encontros__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.encontros__head { display: grid; gap: 22px; justify-items: start; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+.stats b { display: block; font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 400; letter-spacing: -0.04em; line-height: 1; color: #fff; text-shadow: var(--text-glow); }
+.stats span { display: block; margin-top: 10px; font-size: var(--t-small); line-height: 1.4; color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 10px rgba(14, 30, 12, 0.6); }
+.jobs .panel { padding: 8px 14px; }
+.jobs li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 8px; border-radius: 10px; transition: background-color 0.3s var(--ease-out); }
+.jobs li + li { border-top: 1px solid var(--line); }
+.jobs li:hover { background: rgba(126, 90, 42, 0.06); }
+.jobs__ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: var(--c, var(--blue)); color: #fff; font-weight: 500; }
+.jobs__ico svg { width: 20px; height: 20px; }
+.jobs b { display: block; font-weight: 500; }
+.jobs small { display: block; font-size: var(--t-small); color: var(--ink-3); }
+.jobs em { font-style: normal; font-size: var(--t-small); color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 900px) {
+  .encontros__grid { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 760px) {
+  .stats { gap: 14px; }
+  .jobs li { grid-template-columns: 36px minmax(0, 1fr); }
+  .jobs__ico { width: 36px; height: 36px; }
+  .jobs em { grid-column: 2; white-space: normal; }
+}

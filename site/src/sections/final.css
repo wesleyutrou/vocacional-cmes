@@ -1,0 +1,4 @@
+.final { min-height: 100svh; display: grid; place-items: center; padding: 18vh 0 12vh; text-align: center; }
+.final__in { display: grid; gap: 26px; justify-items: center; }
+.final .title { font-size: clamp(3rem, 6vw, 6.25rem); letter-spacing: var(--track-hero); line-height: 0.96; }
+.final__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

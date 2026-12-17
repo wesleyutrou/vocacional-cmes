@@ -1,0 +1,48 @@
+/* Cenário fixo atrás do conteúdo */
+.world { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #8db6e6; }
+.world__layer { position: absolute; inset: 0; }
+.world__layer img { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; user-select: none; }
+.world__sky img { transform-origin: 50% 0; }
+.strip { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.strip .seg { position: absolute; left: 0; width: 1672px; height: 941px; will-change: auto; }
+/* emenda: cada faixa entra por cima da anterior com um degradê dentro da sobreposição */
+.strip .seg--emenda {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--band));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--band));
+}
+.world__decor img {
+  will-change: transform;
+  /* o pé do elemento some num degradê: nunca aparece a base recortada */
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+}
+/* sombra suave que cresce depois do hero: dá contraste ao texto branco sobre a grama clara */
+.world__shade { background: radial-gradient(120% 90% at 50% 45%, rgba(14, 30, 12, 0.18), rgba(14, 30, 12, 0.42)); opacity: 0; }
+
+/* trilha vetorial: o caminho da caneta por cima da terra */
+.trail { position: absolute; left: 0; top: 0; overflow: visible; }
+.trail path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* CMES: a trilha marrom sumia sobre a terra; vai em creme com contorno marrom (vela acesa no caminho) */
+.trail__line { stroke: #fff6e4; filter: drop-shadow(0 0 1px rgba(70, 40, 10, 0.95)) drop-shadow(0 1px 4px rgba(70, 40, 10, 0.55)); }
+.trail__ghost { stroke: rgba(255, 246, 228, 0.6); }
+
+.world__marks > * { position: absolute; left: 0; top: 0; will-change: transform; }
+.mk-node {
+  width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+  background: #fff; border: 1.5px solid var(--blue); border-radius: 2px;
+  opacity: 0; scale: 0.3; transition: opacity 0.35s var(--ease-out), scale 0.5s var(--ease-out);
+}
+.mk-node.is-on { opacity: 1; scale: 1; }
+.mk-pen { width: 22px; height: 22px; margin: -21px 0 0 -3px; opacity: 0; transition: opacity 0.3s var(--ease-out); }
+.mk-pen svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+.mk-pen.is-on { opacity: 1; }
+.mk-pin { width: 0; height: 0; }
+.mk-pin span {
+  position: absolute; left: 0; top: 0; translate: -50% -50%;
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  font: 500 12px/1 var(--font); letter-spacing: 0.02em; color: #fff;
+  background: linear-gradient(180deg, var(--blue-top), var(--blue));
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 10px 24px -8px var(--blue-shadow);
+  opacity: 0; scale: 0.4; transition: opacity 0.4s var(--ease-out), scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mk-pin.is-on span { opacity: 1; scale: 1; }

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR" class="is-loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Vocacional CMES · Subir o monte</title>
+    <meta name="description" content="Pastoral Vocacional dos Carmelitas Mensageiros do Espírito Santo. Inscreva-se para o discernimento vocacional: encontro no sítio dos freis, em São Paulo, e acompanhamento com um frei." />
+    <meta name="theme-color" content="#7e5a2a" />
+    <link rel="icon" href="/escudo.png" />
+    <link rel="preload" href="/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/satoshi-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/img/ceu.webp" as="image" />
+    <link rel="preload" href="/img/cordilheira.webp" as="image" />
+    <link rel="preload" href="/img/colina.webp" as="image" />
+    <!-- sem tela de carregamento (o guia pede desligar com outro logo); a entrada do hero começa quando a fonte e as primeiras imagens chegam -->
+    <style>.is-loading main, .is-loading .nav { opacity: 0.001; } .is-loading .world__layer { opacity: 0.001; }</style>
+  </head>
+  <body>
+    <div class="world" aria-hidden="true">
+      <div class="world__layer world__sky"><img src="/img/ceu.webp" alt="" /></div>
+      <div class="world__layer world__ridges"><img src="/img/cordilheira.webp" alt="" /></div>
+      <div class="world__layer world__strip"><div class="strip" data-strip></div></div>
+      <div class="world__layer world__decor"></div>
+      <div class="world__layer world__shade"></div>
+      <div class="world__layer world__marks"></div>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="nav" data-nav>
+      <a class="nav__brand" href="#topo" aria-label="Vocacional CMES, voltar ao topo">
+        <img class="nav__mark" src="/escudo.png" alt="" width="166" height="220" />
+        <span>Vocacional CMES<small>Carmelitas Mensageiros do Espírito Santo</small></span>
+      </a>
+      <div class="nav__right">
+        <nav class="nav__links" aria-label="Seções">
+          <a href="#como">O caminho</a>
+          <a href="#comunidade">A comunidade</a>
+          <a href="#encontros">Encontros</a>
+          <a href="#perguntas">Como participar</a>
+        </nav>
+        <a class="btn btn--white btn--sm" href="../#/inscricao">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Inscrição
+        </a>
+      </div>
+    </header>
+
+    <main id="topo">
+      <!-- HERO -->
+      <section class="hero" data-scene="hero">
+        <h1 class="hero__title">
+          <span class="ln ln--1"><span class="ln__in">Se Deus chama,</span></span>
+          <span class="ln ln--2"><span class="ln__in"><span class="sel" data-sel><span class="sel__box" data-sel-box><i class="sel__h sel__h--tl"></i><i class="sel__h sel__h--tr"></i><i class="sel__h sel__h--bl"></i><i class="sel__h sel__h--br"></i><b class="sel__size" data-sel-size></b></span><span class="sel__txt">suba o monte</span><span class="sel__ink" data-sel-ink aria-hidden="true">suba o monte</span></span><br class="so-celular" /> com a gente.</span></span>
+        </h1>
+        <div class="cursor" data-cursor aria-hidden="true">
+          <svg class="cursor__arrow" viewBox="0 0 26 26"><path d="M4.5 3 21 11.2l-7.1 1.9-3.6 6.6z" fill="#0f1420" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span class="cursor__tag">Equipe vocacional</span>
+        </div>
+        <div class="hero__foot">
+          <p class="hero__lead">Discernimento vocacional com os Carmelitas Mensageiros do Espírito Santo.<br />A inscrição leva uns 3 minutos, pelo celular.</p>
+          <div class="hero__ctas">
+            <a class="btn btn--primary" href="../#/inscricao">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 3.2 1.6 4.4 4.8 4.8-3.2.4-4.4 1.6-4.8 4.8-.4-3.2-1.6-4.4-4.8-4.8 3.2-.4 4.4-1.6 4.8-4.8z" fill="currentColor"/></svg>
+              Quero fazer o discernimento
+            </a>
+            <a class="btn btn--white" href="#como">Ver o caminho</a>
+          </div>
+        </div>
+        <a class="hero__scroll" href="#como"><i></i>Desça pelo caminho</a>
+      </section>
+
+      <!-- O CAMINHO -->
+      <section class="como" id="como" data-scene="como">
+        <div class="wrap como__grid">
+          <div class="como__head">
+            <span class="eyebrow">O caminho</span>
+            <h2 class="title veil" data-lines>Do primeiro sinal<br />ao discernimento,<br />um passo por vez.</h2>
+          </div>
+          <ol class="steps">
+            <li class="step frame" data-step="1" data-reveal>
+              <span class="frame__name">Passo 01 <em>· 3 minutos</em></span>
+              <div class="panel">
+                <span class="step__n">01</span>
+                <h3>Faça a inscrição</h3>
+                <p>Você conta quem é, onde mora e como está a sua caminhada. Um frei da equipe vocacional fala com você pelo WhatsApp.</p>
+              </div>
+            </li>
+            <li class="step frame" data-step="2" data-reveal>
+              <span class="frame__name">Passo 02 <em>· no sítio dos freis</em></span>
+              <div class="panel">
+                <span class="step__n">02</span>
+                <h3>Venha ao encontro vocacional</h3>
+                <p>Com a inscrição aprovada, você recebe um link para confirmar presença e ver o vídeo de como chegar ao sítio, em Parelheiros (SP).</p>
+              </div>
+            </li>
+            <li class="step frame" data-step="3" data-reveal>
+              <span class="frame__name">Passo 03 <em>· com um frei</em></span>
+              <div class="panel">
+                <span class="step__n">03</span>
+                <h3>Caminhe acompanhado</h3>
+                <p>Um frei acompanhador conversa com você sobre família, fé, oração e motivações. O discernimento é feito junto, sem pressa.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- A COMUNIDADE (na demo: portfólios) -->
+      <section class="comunidade" id="comunidade" data-scene="portfolios">
+        <div class="wrap">
+          <div class="comunidade__head">
+            <span class="eyebrow">A comunidade</span>
+            <h2 class="title veil" data-lines>Uma vida inteira<br />subindo o monte.</h2>
+            <p class="lead">[preencher: duas frases sobre o carisma dos Carmelitas Mensageiros do Espírito Santo.]</p>
+          </div>
+          <ul class="pf-grid">
+            <li class="pf frame" data-reveal><span class="frame__name">Oração</span><div class="panel"><div class="pf__img"><div class="pf__ph"><img src="/escudo.png" alt="" />Foto 1 · [preencher]</div></div><div class="pf__meta"><b>Oração</b><span>[preencher]</span></div></div></li>
+            <li class="pf frame" data-reveal><span class="frame__name">Vida fraterna</span><div class="panel"><div class="pf__img"><div class="pf__ph"><img src="/escudo.png" alt="" />Foto 2 · [preencher]</div></div><div class="pf__meta"><b>Vida fraterna</b><span>[preencher]</span></div></div></li>
+            <li class="pf frame" data-reveal><span class="frame__name">Missão</span><div class="panel"><div class="pf__img"><div class="pf__ph"><img src="/escudo.png" alt="" />Foto 3 · [preencher]</div></div><div class="pf__meta"><b>Missão</b><span>[preencher]</span></div></div></li>
+            <li class="pf frame" data-reveal><span class="frame__name">Formação</span><div class="panel"><div class="pf__img"><div class="pf__ph"><img src="/escudo.png" alt="" />Foto 4 · [preencher]</div></div><div class="pf__meta"><b>Formação</b><span>[preencher]</span></div></div></li>
+            <li class="pf frame" data-reveal><span class="frame__name">Liturgia</span><div class="panel"><div class="pf__img"><div class="pf__ph"><img src="/escudo.png" alt="" />Foto 5 · [preencher]</div></div><div class="pf__meta"><b>Liturgia</b><span>[preencher]</span></div></div></li>
+            <li class="pf frame" data-reveal><span class="frame__name">O sítio</span><div class="panel"><div class="pf__img"><div class="pf__ph"><img src="/escudo.png" alt="" />Foto 6 · [preencher]</div></div><div class="pf__meta"><b>O sítio</b><span>Parelheiros, São Paulo</span></div></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ENCONTROS (na demo: vagas) -->
+      <section class="encontros" id="encontros" data-scene="vagas">
+        <div class="wrap encontros__grid">
+          <div class="encontros__head">
+            <span class="eyebrow">No vale, o encontro</span>
+            <h2 class="title veil" data-lines>Venha conhecer<br />o sítio dos freis.</h2>
+            <p class="lead">Os encontros vocacionais acontecem no sítio dos Carmelitas Mensageiros, na Zona Sul de São Paulo: oração, conversa e convivência com a comunidade.</p>
+            <div class="stats" data-reveal>
+              <div><b>17–32</b><span>anos, a idade para se inscrever</span></div>
+              <div><b>3 min</b><span>para fazer a inscrição pelo celular</span></div>
+              <div><b>1 frei</b><span>acompanha você em todo o processo</span></div>
+            </div>
+          </div>
+          <div class="jobs frame" data-reveal>
+            <span class="frame__name">Próximos encontros <em>· [preencher: atualizado em]</em></span>
+            <div class="panel">
+              <ul>
+                <li><span class="jobs__ico" style="--c:#7e5a2a">1</span><div><b>Encontro vocacional</b><small>[preencher: datas] · Sítio dos freis</small></div><em>[preencher]</em></li>
+                <li><span class="jobs__ico" style="--c:#9a6b2f">2</span><div><b>Encontro vocacional</b><small>[preencher: datas] · Sítio dos freis</small></div><em>[preencher]</em></li>
+                <li><span class="jobs__ico" style="--c:#5c3f17">3</span><div><b>Experiência vocacional</b><small>[preencher: datas] · com a comunidade</small></div><em>[preencher]</em></li>
+                <li><span class="jobs__ico" style="--c:#3d5a2a"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="8" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg></span><div><b>Onde</b><small>Rua Tadao Inoue, 1863 · Colônia (Zona Sul) · São Paulo/SP</small></div><em>CEP 04875-005</em></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEPOIMENTOS -->
+      <section class="depo" data-scene="depoimentos">
+        <div class="wrap">
+          <div class="depo__head">
+            <span class="eyebrow">Quem já subiu</span>
+            <h2 class="title veil" data-lines>Gente que ouviu<br />e respondeu.</h2>
+          </div>
+          <div class="depo__grid">
+            <figure class="quote frame" style="--cc:#7e5a2a" data-reveal>
+              <div class="panel">
+                <blockquote><p>“[preencher: depoimento de um frei ou vocacionado, com autorização.]”</p></blockquote>
+                <figcaption><cite>[Nome]<small>[preencher: quem é]</small></cite></figcaption>
+                <span class="mp" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 2l13 6.5-5.6 1.5-2.8 5.2z" fill="var(--cc)" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><i>[Nome]</i></span>
+              </div>
+            </figure>
+            <figure class="quote frame" style="--cc:#3d6b35" data-reveal>
+              <div class="panel">
+                <blockquote><p>“[preencher: depoimento de um frei ou vocacionado, com autorização.]”</p></blockquote>
+                <figcaption><cite>[Nome]<small>[preencher: quem é]</small></cite></figcaption>
+                <span class="mp" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 2l13 6.5-5.6 1.5-2.8 5.2z" fill="var(--cc)" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><i>[Nome]</i></span>
+              </div>
+            </figure>
+            <figure class="quote frame" style="--cc:#b4632a" data-reveal>
+              <div class="panel">
+                <blockquote><p>“[preencher: depoimento de um frei ou vocacionado, com autorização.]”</p></blockquote>
+                <figcaption><cite>[Nome]<small>[preencher: quem é]</small></cite></figcaption>
+                <span class="mp" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 2l13 6.5-5.6 1.5-2.8 5.2z" fill="var(--cc)" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><i>[Nome]</i></span>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMO PARTICIPAR (na demo: preço) -->
+      <section class="preco" id="perguntas" data-scene="preco">
+        <div class="wrap">
+          <div class="preco__head">
+            <span class="eyebrow">Como participar</span>
+            <h2 class="title veil" data-lines>Comece pela inscrição.<br />O resto, a gente caminha junto.</h2>
+            <p class="lead">A inscrição não tem custo. No encontro, a contribuição cobre hospedagem e alimentação.</p>
+          </div>
+          <div class="plans">
+            <div class="plan frame" data-reveal>
+              <span class="frame__name">Primeiro passo · Inscrição</span>
+              <div class="panel">
+                <h3>Inscrição</h3>
+                <div class="plan__price"><b>R$ 0</b><span>sem custo</span></div>
+                <ul>
+                  <li><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.5l3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Ficha pelo celular, em uns 3 minutos</li>
+                  <li><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.5l3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Jovens de 17 a 32 anos</li>
+                  <li><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.5l3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Resposta da equipe pelo WhatsApp</li>
+                </ul>
+                <a class="btn btn--white btn--block" href="../#/inscricao">Fazer a inscrição</a>
+              </div>
+            </div>
+            <div class="plan plan--top frame" data-reveal>
+              <span class="frame__name">Segundo passo · Encontro vocacional</span>
+              <div class="panel">
+                <h3>Encontro vocacional</h3>
+                <div class="plan__price"><b>R$ [—]</b><span>[preencher] de contribuição</span></div>
+                <ul>
+                  <li><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.5l3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Hospedagem e alimentação no sítio</li>
+                  <li><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.5l3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Conversa com um frei acompanhador</li>
+                  <li><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.5l3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Vídeo-guia de como chegar (aeroportos, rodoviárias ou carro)</li>
+                  <li><svg viewBox="0 0 14 14" fill="none"><path d="M2 7.5l3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Oração e convivência com a comunidade</li>
+                </ul>
+                <a class="btn btn--primary btn--block" href="../#/inscricao">Quero participar</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL -->
+      <section class="final" data-scene="final">
+        <div class="final__in">
+          <h2 class="title veil" data-lines>Toda subida<br />começa com um<br />primeiro sim.</h2>
+          <p class="lead">Faça a inscrição hoje. Um frei da equipe vocacional responde pelo WhatsApp.</p>
+          <div class="final__ctas" data-reveal>
+            <a class="btn btn--primary" href="../#/inscricao">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 3.2 1.6 4.4 4.8 4.8-3.2.4-4.4 1.6-4.8 4.8-.4-3.2-1.6-4.4-4.8-4.8 3.2-.4 4.4-1.6 4.8-4.8z" fill="currentColor"/></svg>
+              Quero fazer o discernimento
+            </a>
+            <!-- [preencher] número oficial do WhatsApp vocacional, só dígitos com 55 e DDD -->
+            <a class="btn btn--white" href="https://wa.me/550000000000">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 13.5l.9-2.8A5.6 5.6 0 1 1 5.6 13l-3.1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              Falar no WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- RODAPÉ -->
+      <footer class="foot" data-scene="foot">
+        <div class="island">
+          <div class="island__top">
+            <div class="island__claim">
+              <p>“Para chegar ao que não sabes, hás de ir por onde não sabes.”<small>São João da Cruz, Subida do Monte Carmelo</small></p>
+              <a class="btn btn--primary" href="../#/inscricao">Fazer a inscrição</a>
+            </div>
+            <div class="island__cols">
+              <div><h4>O caminho</h4><ul><li><a href="#como">Passo a passo</a></li><li><a href="#encontros">Encontros</a></li><li><a href="#perguntas">Como participar</a></li></ul></div>
+              <div><h4>Comunidade</h4><ul><li><a href="#comunidade">Quem somos</a></li><li><a href="#">Instagram [preencher]</a></li><li><a href="#">YouTube [preencher]</a></li></ul></div>
+              <div><h4>Equipe</h4><ul><li><a href="../#/login">Entrar no sistema</a></li><li><a href="https://wa.me/550000000000">WhatsApp</a></li></ul></div>
+            </div>
+          </div>
+          <div class="island__bot">
+            <span>© 2026 Carmelitas Mensageiros do Espírito Santo · Pastoral Vocacional</span>
+            <span>Sítio dos freis · Parelheiros, São Paulo</span>
+            <a href="#topo">Voltar ao topo ↑</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

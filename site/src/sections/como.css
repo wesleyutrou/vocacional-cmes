@@ -1,0 +1,24 @@
+.como { padding: 18vh 0 16vh; }
+.como__grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 40px; align-items: start; }
+.como__head { position: sticky; top: 24vh; display: grid; gap: 22px; justify-items: start; }
+.steps { display: grid; gap: 7vh; padding-top: 4vh; }
+.step { width: min(100%, 420px); }
+.step:nth-child(1) { margin-left: 4%; }
+.step:nth-child(2) { margin-left: 12%; }
+.step:nth-child(3) { margin-left: 20%; }
+.step .panel { padding: 26px 28px 28px; }
+.step__n {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; margin-bottom: 22px;
+  font-size: 12px; font-weight: 500; color: var(--blue); border: 1.5px solid var(--blue);
+  transition: background-color 0.5s var(--ease-out), color 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+.step.is-lit .step__n { background: var(--blue); color: #fff; box-shadow: 0 6px 16px -6px var(--blue-shadow); }
+.step h3 { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 10px; }
+.step p { color: var(--ink-2); line-height: 1.6; }
+@media (max-width: 760px) {
+  .como { padding: 14vh 0 10vh; }
+  .como__grid { grid-template-columns: 1fr; gap: 36px; }
+  .como__head { position: relative; top: 0; }
+  .steps { gap: 28px; padding-top: 0; }
+  .step:nth-child(n) { margin-left: 0; width: 100%; }
+}

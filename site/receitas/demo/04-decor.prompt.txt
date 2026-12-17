@@ -1,0 +1,14 @@
+The attached image is the hero concept image (00-conceito); match its light, grass colors and grain. Ignore its text and UI.
+
+SHARED STYLE (identical across the whole series): soft cinematic surreal-real landscape photography, late-morning sun from the upper right, hazy pale blue sky (#9EC3EC to #5E95DA) with soft cumulus clouds, distant mountain ridges in layered atmospheric blues (#6F93C4, #8EAED6) with silver lakes, bright fresh grass greens (#7FA83A, #A9C25A, #5C7F2A) with warm sunlit highlights, warm sandy dirt footpath (#C9A27A), grey granite rocks, fine analog film grain and a subtle paper texture, gentle contrast, airy and optimistic. Photographic, not illustrated. No text, no letters, no logos, no UI, no watermark.
+
+Subject: a SPRITE SHEET of six separate, isolated foreground nature elements for parallax layering, arranged in a loose 3 x 2 grid, each fully visible, well separated (no element touches another or the frame edge), on a perfectly flat, solid, uniform magenta #FF00FF background (for chroma keying; no shadow or gradient on it, do not tint the elements magenta). Photographed close to the camera, sun from the upper right:
+1) a lush clump of tall wild grass with small white and lavender wildflowers;
+2) a rounded fresh green shrub;
+3) two grey granite boulders with grass tufts at their base;
+4) a small young pine tree;
+5) a clump of ferns and grass;
+6) a low, wide horizontal band of meadow grass with tiny yellow flowers.
+Clean natural edges, no colored halo, no ground plane, no cast shadow outside the objects.
+
+Keep the flat magenta background exactly as generated; do not remove it and do not ask questions.

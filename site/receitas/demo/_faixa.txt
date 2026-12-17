@@ -1,0 +1,11 @@
+This frame belongs to ONE TALL CONTINUOUS VERTICAL LANDSCAPE that a website scrolls through from top to bottom: moving down the frames means walking down the mountain along the same footpath. The series is seen from a high vantage point looking down the mountainside at about 50 degrees, like a drone tilted down: no sky and no horizon in this frame, the ground fills the whole frame.
+
+FIRST ATTACHED IMAGE = the canvas to complete. Its top band (about the top __BAND__ px) is already final: keep that band exactly as it is (same content, same positions, same colors). The flat grey area below it is empty: paint the continuation of the landscape there, continuing the top band seamlessly, with no visible line, no change of light, scale or color at the boundary. The warm sandy dirt footpath must continue from where it leaves the top band.
+The other attached images are style references only (light, palette, grain, grass and rock scale); do not copy their composition.
+
+SHARED STYLE (identical across the whole series): soft cinematic surreal-real landscape photography, late-morning sun from the upper right, bright fresh grass greens (#7FA83A, #A9C25A, #5C7F2A) with warm sunlit highlights and soft cool shadows, warm sandy dirt footpath (#C9A27A), grey granite rocks, fine analog film grain and a subtle paper texture, gentle contrast, airy and optimistic. Photographic, not illustrated. No text, no letters, no signs with writing, no logos, no UI, no people, no animals, no watermark.
+
+WHAT THIS FRAME SHOWS (below the top band): __CENA__
+
+Keep the footpath inside the central 45% of the width for the whole frame, and make it leave the bottom edge at about __SAIDA__% of the width.
+Landscape 16:9, 1672 x 941.

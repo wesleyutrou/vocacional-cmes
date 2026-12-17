@@ -1,0 +1,8 @@
+Subject: a contact sheet of SIX portfolio project cover images by fictional Brazilian designers, arranged in a strict 3 columns x 2 rows grid of equal near-square tiles, separated by straight 28px gutters of plain flat off-white (#F4F2EC), with the same 28px off-white margin around the outside. Each tile is a high-end studio photograph of a design project, soft natural daylight, refined art direction:
+1) brand identity for a fictional bakery: stationery and a paper bag on kraft paper with an abstract round mark;
+2) three mobile app screens floating on a soft sky-blue background;
+3) an open editorial magazine spread with a large landscape photograph;
+4) a series of three posters with bold geometric shapes in red and cream on a concrete wall;
+5) packaging for a specialty coffee: a matte bag and a cup on warm stone;
+6) a 3D motion design still: soft glossy abstract shapes in lilac and green.
+No readable text anywhere (only abstract glyph-like marks and grey placeholder lines), no real brands, no real logos, no watermark.

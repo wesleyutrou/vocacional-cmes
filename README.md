@@ -46,6 +46,12 @@ Edite `src/lib/config.js`: WhatsApp vocacional, chave PIX, links dos vídeos de 
   <iframe src="https://SEU-ENDERECO/#/inscricao" style="width:100%;min-height:1600px;border:0" title="Inscrição vocacional"></iframe>
   ```
 
+## Site de apresentação (`site/`)
+Landing page da Pastoral Vocacional com a montanha e a trilha animadas (feita sobre o kit Trilha). É publicada junto com o app em `https://SEU-ENDERECO/site/` e todos os botões levam à inscrição.
+- Textos: `site/index.html`. O que ainda falta da pastoral está marcado como `[preencher]`.
+- Testar: `cd site && npm install && npm run dev`.
+- Cenário novo inspirado na Subida do Monte Carmelo: `site/receitas/LEIA.md`.
+
 ## Privacidade (LGPD)
 - As regras de acesso ficam no próprio banco: cada acompanhador vê só os seus vocacionados; superior e secretário veem todos; o administrador não lê as fichas.
 - Fotos, comprovantes e folhas ficam em armazenamento privado.
