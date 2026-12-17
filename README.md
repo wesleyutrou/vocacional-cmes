@@ -16,6 +16,7 @@ Gratuito: Supabase (banco e login) + GitHub Pages (hospedagem).
 ### 1. Supabase
 1. Crie um projeto na região **South America (São Paulo)**.
 2. Abra **SQL Editor › New query**, cole todo o arquivo `supabase/schema.sql` e clique em **Run**.
+   Depois, numa nova consulta, cole `supabase/trilha.sql` e clique em **Run** (a trilha de vídeos; pode rodar de novo sem estragar nada).
 3. Em **Authentication › Sign In / Providers**, desligue **Allow new users to sign up** (só o administrador convida pessoas).
 4. Em **Authentication › URL Configuration**, coloque em **Site URL** o endereço do app, por exemplo `https://wesleyutrou.github.io/vocacional-cmes/`, e adicione o mesmo endereço em **Redirect URLs**.
 
@@ -63,3 +64,13 @@ cp .env.example .env.local   # preencha a URL e a chave anon
 npm install
 npm run dev
 ```
+
+## Trilha de vídeos
+
+Depois da aprovação e do primeiro encontro, o vocacionado recebe vídeos curtos, um de cada vez, liberados pelo acompanhador.
+
+- **O jovem** abre o link pessoal dele (`#/trilha/<token>`, o mesmo token da pré-ficha), sem login. Vê o vídeo liberado agora, os anteriores para rever e os próximos só como "ainda fechado", sem título. Marca "Assisti" e, se quiser, escreve "O que ficou para você?".
+- **O acompanhador**, na ficha do vocacionado, aba **Trilha**: estado de cada vídeo (bloqueado, liberado, assistido, com data), **Liberar próximo vídeo** com confirmação, liberar um específico fora da ordem, desfazer, e a mensagem de WhatsApp pronta (copiar ou abrir no WhatsApp; nada é enviado sozinho). A resposta do jovem aparece na aba e no Início.
+- **Lembrete gentil:** depois de N dias sem assistir (a gestão define N), o acompanhador vê um aviso e decide se manda o lembrete pronto ou espera.
+- **A gestão** (Frei Douglas e Frei Alex) edita a lista em **Trilha**: título, link do vídeo (YouTube não listado ou .mp4), frase de contexto, pergunta de reflexão, ordem, "na trilha" e "exemplo". Quantidade e ordem ficam no banco, não no código. Os três vídeos que vêm com o `trilha.sql` são **exemplos** e estão marcados como exemplo.
+- **Quem vê o quê:** cada acompanhador só a trilha dos seus vocacionados; a gestão, todas.

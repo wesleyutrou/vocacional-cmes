@@ -4,6 +4,7 @@ import { useAuth } from './lib/auth.jsx';
 import Layout from './components/Layout.jsx';
 import Inscricao from './pages/publico/Inscricao.jsx';
 import PreFicha from './pages/publico/PreFicha.jsx';
+import Trilha from './pages/publico/Trilha.jsx';
 import Login from './pages/Login.jsx';
 import NovaSenha from './pages/NovaSenha.jsx';
 import Inicio from './pages/acomp/Inicio.jsx';
@@ -16,6 +17,7 @@ import Numeros from './pages/gestao/Numeros.jsx';
 import Equipe from './pages/gestao/Equipe.jsx';
 import ImprimirFolha from './pages/gestao/ImprimirFolha.jsx';
 import Cadastrar from './pages/gestao/Cadastrar.jsx';
+import TrilhaGestao from './pages/gestao/TrilhaGestao.jsx';
 
 function Protegido({ children, so }) {
   const { sessao, perfil, carregando, gestor, admin } = useAuth();
@@ -51,12 +53,14 @@ function Rotas() {
     <Routes>
       <Route path="/inscricao" element={<Inscricao />} />
       <Route path="/pre-ficha/:token" element={<PreFicha />} />
+      <Route path="/trilha/:token" element={<Trilha />} />
       <Route path="/login" element={<Login />} />
       <Route path="/" element={<Protegido><Inicio /></Protegido>} />
       <Route path="/vocacionados" element={<Protegido so="equipe"><Vocacionados /></Protegido>} />
       <Route path="/vocacionado/:id" element={<Protegido so="equipe"><Vocacionado /></Protegido>} />
       <Route path="/atendimento/:vocId" element={<Protegido so="equipe"><Atendimento /></Protegido>} />
       <Route path="/fichas" element={<Protegido so="gestor"><Fichas /></Protegido>} />
+      <Route path="/trilha" element={<Protegido so="gestor"><TrilhaGestao /></Protegido>} />
       <Route path="/cadastrar" element={<Protegido so="gestor"><Cadastrar /></Protegido>} />
       <Route path="/imprimir/:id" element={<Protegido so="gestor"><ImprimirFolha /></Protegido>} />
       <Route path="/encontros" element={<Protegido so="gestor-admin"><Encontros /></Protegido>} />

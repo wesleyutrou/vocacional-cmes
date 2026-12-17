@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase.js';
 import { useAuth } from '../../lib/auth.jsx';
 import { encontroAtual, proximasDatas } from '../../lib/encontros.js';
 import { dt } from '../../lib/config.js';
+import { diasDesde, data } from '../../lib/trilha.js';
 
 export default function Inicio() {
   const { perfil, gestor, admin } = useAuth();
@@ -13,6 +14,7 @@ export default function Inicio() {
   const [alertas, setAlertas] = useState([]);
   const [obs, setObs] = useState([]);
   const [novas, setNovas] = useState(0);
+  const [trilha, setTrilha] = useState({ respostas: [], parados: [] });
 
   useEffect(() => {
     encontroAtual().then(setEnc);
@@ -22,6 +24,22 @@ export default function Inicio() {
       .then(({ data }) => setAlertas(data || []));
     supabase.from('observacoes').select('id, texto, vocacionado_id, vocacionados(nome)').eq('tratada', false).order('criado_em', { ascending: false }).limit(30)
       .then(({ data }) => setObs(data || []));
+    // trilha: o que os jovens assistiram e escreveram, e o que está parado há tempo (cada um vê só os seus; a gestão, todos)
+    Promise.all([
+      supabase.from('trilha_liberacoes').select('id,vocacionado_id,video_id,liberado_em,assistido_em,resposta,respondido_em').order('liberado_em', { ascending: false }).limit(300),
+      supabase.from('trilha_videos').select('id,titulo'),
+      supabase.from('vocacionados').select('id,nome').in('status', ['ativo', 'espera']),
+      supabase.from('trilha_config').select('lembrete_dias').eq('id', 1).maybeSingle(),
+    ]).then(([l, t, v, c]) => {
+      const dias = c.data?.lembrete_dias || 7;
+      const titulo = Object.fromEntries((t.data || []).map((x) => [x.id, x.titulo]));
+      const nome = Object.fromEntries((v.data || []).map((x) => [x.id, x.nome]));
+      const ls = (l.data || []).filter((x) => nome[x.vocacionado_id]).map((x) => ({ ...x, titulo: titulo[x.video_id], nome: nome[x.vocacionado_id] }));
+      setTrilha({
+        respostas: ls.filter((x) => x.resposta && diasDesde(x.respondido_em) <= 30).sort((a, b) => b.respondido_em.localeCompare(a.respondido_em)).slice(0, 8),
+        parados: ls.filter((x) => !x.assistido_em && diasDesde(x.liberado_em) >= dias),
+      });
+    });
     if (gestor) supabase.from('inscricoes').select('id', { count: 'exact', head: true }).eq('status', 'nova')
       .then(({ count }) => setNovas(count || 0));
   }, [admin, gestor]);
@@ -66,6 +84,22 @@ export default function Inicio() {
           {Object.entries(porVoc).map(([vid, v]) => (
             <Link key={vid} to={`/vocacionado/${vid}`} className="note warn" style={{ textDecoration: 'none' }}>
               <b>Assuntos não conversados · {v.nome}</b><br />{v.blocos.join(', ')}
+            </Link>
+          ))}
+        </section>
+      )}
+
+      {!admin && (trilha.respostas.length > 0 || trilha.parados.length > 0) && (
+        <section className="stack">
+          <h3>Trilha · para ler antes do encontro</h3>
+          {trilha.respostas.map((r) => (
+            <Link key={r.id} to={`/vocacionado/${r.vocacionado_id}?aba=trilha`} className="note ok" style={{ textDecoration: 'none' }}>
+              <b>{r.nome}</b> · {r.titulo} · {data(r.respondido_em)}<br /><i>“{r.resposta}”</i>
+            </Link>
+          ))}
+          {trilha.parados.map((r) => (
+            <Link key={r.id} to={`/vocacionado/${r.vocacionado_id}?aba=trilha`} className="note info" style={{ textDecoration: 'none' }}>
+              <b>{r.nome}</b> ainda não assistiu {r.titulo} (liberado há {diasDesde(r.liberado_em)} dias). Você decide se lembra ou espera.
             </Link>
           ))}
         </section>

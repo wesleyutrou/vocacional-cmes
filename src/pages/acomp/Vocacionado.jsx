@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { supabase, idade, urlArquivo } from '../../lib/supabase.js';
 import { useAuth } from '../../lib/auth.jsx';
 import { encontroAtual } from '../../lib/encontros.js';
 import { BLOCOS, CHEGADAS, MOTIVOS_SAIDA, TIPOS_ATENDIMENTO, dt, linkWhatsApp, mensagemAprovacao } from '../../lib/config.js';
 import Avatar from '../../components/Avatar.jsx';
+import TrilhaAba from '../../components/TrilhaAba.jsx';
 
 const ROTULOS = {
   ens_fundamental: 'Ensino fundamental', ens_medio: 'Ensino médio', ens_superior: 'Ensino superior', graduacao: 'Graduação', cursos: 'Cursos',
@@ -24,7 +25,8 @@ export default function Vocacionado() {
   const [enc, setEnc] = useState(null);
   const [dados, setDados] = useState({ presencas: [], atendimentos: [], experiencias: [], observacoes: [], alertas: [] });
   const [equipe, setEquipe] = useState([]);
-  const [tab, setTab] = useState('historico');
+  const [busca] = useSearchParams();
+  const [tab, setTab] = useState(busca.get('aba') || 'historico');
   const [extra, setExtra] = useState(false);
   const [novaObs, setNovaObs] = useState('');
   const [exp, setExp] = useState({ inicio: '', fim: '' });
@@ -146,7 +148,7 @@ export default function Vocacionado() {
       )}
 
       <div id="abas" className="tabs" role="tablist">
-        {[['historico', 'Histórico'], ['ficha', 'Pré-ficha'], ['exp', 'Experiência vocacional']].map(([k, r]) => (
+        {[['historico', 'Histórico'], ['trilha', 'Trilha'], ['ficha', 'Pré-ficha'], ['exp', 'Experiência vocacional']].map(([k, r]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{r}</button>
         ))}
       </div>
@@ -183,6 +185,8 @@ export default function Vocacionado() {
           </div>
         </div>
       )}
+
+      {tab === 'trilha' && <TrilhaAba v={v} equipe={equipe} />}
 
       {tab === 'ficha' && (
         <div className="card stack">
