@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase, idade, urlArquivo } from '../../lib/supabase.js';
 import { encontroAtual } from '../../lib/encontros.js';
-import { BLOCOS, dt } from '../../lib/config.js';
+import { BLOCOS, ROTEIRO_LIVRE, dt } from '../../lib/config.js';
+import { jaPassaramDoPrimeiro } from '../../lib/seguimento.js';
 import { Link } from 'react-router-dom';
 import Voltar from '../../components/Voltar.jsx';
 
@@ -16,6 +17,8 @@ export const css = `
 .folha .bl{margin-bottom:1.4mm}.folha .bl p{margin:.5mm 0 0 8mm;font-size:8.5pt;color:#6b5a45}
 .folha .ln{margin-left:8mm;height:5.9mm;border-bottom:.6pt solid #b9a98f}
 .folha .n{display:inline-flex;width:5.5mm;height:5.5mm;border-radius:50%;background:#7e5a2a;color:#fff;font-size:8.5pt;align-items:center;justify-content:center;margin-right:2.5mm}
+.folha .roteiro{margin:0 0 1mm;font-size:9pt;color:#6b5a45}.folha ul.roteiro{padding-left:5mm;margin-bottom:3mm}
+.folha .ln--livre{margin-left:0;height:6.6mm}
 .folha .foot{margin-top:auto;font-size:8pt;color:#6b5a45;border-top:.5pt solid #e2d6c3;padding-top:2mm}
 /* Impressão: cada folha ocupa só a sua página, com folga para a margem que a impressora ou o navegador puser
    (Safari e alguns drivers ignoram margem zero; uma folha de 297mm exatos vazava e saía página em branco). */
@@ -23,7 +26,7 @@ export const css = `
 .folha{display:block;box-shadow:none;margin:0;width:auto;min-height:0;height:auto;padding:0 1mm;break-inside:avoid;page-break-inside:avoid;break-after:auto;page-break-after:auto}
 .folha + .folha{break-before:page;page-break-before:always}
 .folha{font-size:9.5pt}.folha .kv div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.folha .ln{height:4.5mm}.folha .bl{margin-bottom:.8mm}.folha .bl p{font-size:8pt}.folha .top{margin-bottom:3mm}.folha .foot{margin-top:3mm}}
+.folha .ln{height:4.5mm}.folha .ln--livre{height:6.2mm}.folha .bl{margin-bottom:.8mm}.folha .bl p{font-size:8pt}.folha .top{margin-bottom:3mm}.folha .foot{margin-top:3mm}}
 @media screen and (max-width:820px){.folha{transform-origin:top left;width:210mm;zoom:.45}}
 `;
 
@@ -33,16 +36,20 @@ export default function ImprimirFolha() {
   const [enc, setEnc] = useState(null);
   const [ac, setAc] = useState('');
   const [foto, setFoto] = useState(null);
+  const [livre, setLivre] = useState(null);
 
   useEffect(() => {
     supabase.from('vocacionados').select('*, profiles:acompanhador_id(nome)').eq('id', id).single().then(async ({ data }) => {
       setV(data); setAc(data?.profiles?.nome || '');
       if (data?.foto_path) setFoto(await urlArquivo('fotos', data.foto_path));
     });
-    encontroAtual().then(setEnc);
+    encontroAtual({ incluirFechado: true }).then(async (e) => {
+      setEnc(e);
+      setLivre((await jaPassaramDoPrimeiro([id], e)).has(id));
+    });
   }, [id]);
 
-  if (!v) return <p className="muted">Carregando…</p>;
+  if (!v || livre === null) return <p className="muted">Carregando…</p>;
   return (
     <div>
       <style>{css}</style>
@@ -50,18 +57,25 @@ export default function ImprimirFolha() {
         <Voltar para={`/vocacionado/${id}`} />
         <h1>Folha de acompanhamento</h1>
         {!v.pre_ficha_em && <div className="note warn">O jovem ainda não enviou a pré-ficha: a frente sairá só com os dados da inscrição.</div>}
+        <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+          <span className="small muted">Verso:</span>
+          <div className="seg" role="group" aria-label="Verso da folha">
+            <button className={!livre ? 'on' : ''} onClick={() => setLivre(false)}>9 blocos (1º encontro)</button>
+            <button className={livre ? 'on' : ''} onClick={() => setLivre(true)}>Resumo livre</button>
+          </div>
+        </div>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn primary" onClick={() => window.print()}>Imprimir (frente e verso)</button>
           <Link className="btn" to={`/vocacionado/${id}?editar=1`}>✎ Editar a ficha</Link>
         </div>
       </div>
-      <Folhas v={v} ac={ac} foto={foto} enc={enc} />
+      <Folhas v={v} ac={ac} foto={foto} enc={enc} livre={livre} />
     </div>
   );
 }
 
 // Frente (dados do jovem) e verso (perguntas da conversa) de uma folha. Usada também na impressão do encontro inteiro.
-export function Folhas({ v, ac, foto, enc }) {
+export function Folhas({ v, ac, foto, enc, livre = false }) {
   const p = v.pre_ficha || {};
   const kv = (rot, val, full) => <div className={full ? 'full' : ''}><span>{rot}: </span><b>{val || '—'}</b></div>;
   const titulo = enc ? `${enc.numero ? `${enc.numero}º ` : ''}${enc.titulo.replace(/^\d+º\s*/, '')} · ${dt(enc.data_inicio)}` : '';
@@ -103,17 +117,27 @@ export function Folhas({ v, ac, foto, enc }) {
         <div className="foot">Dados pessoais tratados conforme a LGPD (Lei 13.709/18). Uso restrito ao acompanhador, ao Frei Douglas e ao Frei Alex. Não deixar esta folha em local aberto.</div>
       </section>
 
-      <section className="folha">
-        {topo('Perguntas da conversa', `${v.nome} · ${titulo} · ${ac}`)}
-        {BLOCOS.map((b, i) => (
-          <div key={b.nome} className="bl">
-            <div><span className="n">{i + 1}</span><b>{b.nome}</b></div>
-            <p>{b.pergunta}</p>
-            <div className="ln" /><div className="ln" /><div className="ln" />
-          </div>
-        ))}
-        <div className="foot">Escreva por bloco, dentro das linhas. Se não conversou sobre um bloco, deixe em branco: o aplicativo vai perguntar antes de finalizar. Depois, fotografe esta página no aplicativo.</div>
-      </section>
+      {livre ? (
+        <section className="folha folha--livre">
+          {topo('Resumo do encontro', `${v.nome} · ${titulo} · ${ac}`)}
+          <p className="roteiro">Conversa livre. Pode anotar sobre:</p>
+          <ul className="roteiro">{ROTEIRO_LIVRE.map((r) => <li key={r}>{r}</li>)}</ul>
+          {Array.from({ length: 34 }, (_, i) => <div key={i} className="ln ln--livre" />)}
+          <div className="foot">Escreva o resumo do encontro nas linhas. Depois, fotografe esta página no aplicativo ou grave o seu áudio-resumo.</div>
+        </section>
+      ) : (
+        <section className="folha">
+          {topo('Perguntas da conversa', `${v.nome} · ${titulo} · ${ac}`)}
+          {BLOCOS.map((b, i) => (
+            <div key={b.nome} className="bl">
+              <div><span className="n">{i + 1}</span><b>{b.nome}</b></div>
+              <p>{b.pergunta}</p>
+              <div className="ln" /><div className="ln" /><div className="ln" />
+            </div>
+          ))}
+          <div className="foot">Escreva por bloco, dentro das linhas. Se não conversou sobre um bloco, deixe em branco: o aplicativo vai perguntar antes de finalizar. Depois, fotografe esta página no aplicativo.</div>
+        </section>
+      )}
     </>
   );
 }

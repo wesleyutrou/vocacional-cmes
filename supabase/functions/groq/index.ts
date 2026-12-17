@@ -29,6 +29,16 @@ const BLOCOS = [
   ['Saúde', 'Física, mental, tratamentos, saúde na família'],
 ];
 
+const REGRAS_FREI = `Quem fala no áudio é sempre o frei, contando o atendimento. O jovem não está falando.
+- Quando o frei se corrige ("não, me confundi", "errei", "quer dizer", "na verdade", "não é isso", "corrigindo", "deixa eu falar de novo"), o engano foi DO FREI ao gravar, não do jovem.
+  Escreva só a versão final e correta, como se o frei tivesse falado certo desde o início. Não registre o que foi corrigido e não diga que houve correção.
+  Exemplo. Áudio: "Ele trabalha como pedreiro... não, me confundi, quem é pedreiro é o pai dele; ele trabalha numa padaria."
+  Certo: Trabalho e estudos: "Trabalha numa padaria." / Família: "O pai é pedreiro."
+  Errado: "Disse que era pedreiro, depois corrigiu e disse que trabalha numa padaria."
+- Só registre que o JOVEM mudou de ideia ou se corrigiu quando o frei disser isso claramente (por exemplo: "ele primeiro disse X, depois voltou atrás").
+- Ignore hesitações, repetições e frases cortadas do frei ("é...", "como é que fala", "deixa eu ver").
+- Escreva sobre o jovem em terceira pessoa ("Mora com a mãe."), sem "o frei disse" nem "o jovem relatou que".`;
+
 const INSTRUCOES = `Você ajuda um frei da Pastoral Vocacional a passar a limpo o áudio-resumo que ELE gravou sozinho, depois de um atendimento com um jovem.
 Organize o que o frei disse nos 9 blocos da ficha:
 ${BLOCOS.map(([n, p], i) => `${i + 1}. ${n}: ${p}`).join('\n')}
@@ -39,16 +49,23 @@ Regras:
 - Português do Brasil, frases curtas, no tom de anotação do próprio frei.
 - Não dê opinião, nota nem conclusão sobre a vocação do jovem e não recomende decisões: quem discerne é o frei e a equipe.
 
-Quem fala no áudio é sempre o frei, contando o atendimento. O jovem não está falando.
-- Quando o frei se corrige ("não, me confundi", "errei", "quer dizer", "na verdade", "não é isso", "corrigindo", "deixa eu falar de novo"), o engano foi DO FREI ao gravar, não do jovem.
-  Escreva só a versão final e correta, como se o frei tivesse falado certo desde o início. Não registre o que foi corrigido e não diga que houve correção.
-  Exemplo. Áudio: "Ele trabalha como pedreiro... não, me confundi, quem é pedreiro é o pai dele; ele trabalha numa padaria."
-  Certo: Trabalho e estudos: "Trabalha numa padaria." / Família: "O pai é pedreiro."
-  Errado: "Disse que era pedreiro, depois corrigiu e disse que trabalha numa padaria."
-- Só registre que o JOVEM mudou de ideia ou se corrigiu quando o frei disser isso claramente (por exemplo: "ele primeiro disse X, depois voltou atrás").
-- Ignore hesitações, repetições e frases cortadas do frei ("é...", "como é que fala", "deixa eu ver").
-- Escreva sobre o jovem em terceira pessoa ("Mora com a mãe."), sem "o frei disse" nem "o jovem relatou que".
+${REGRAS_FREI}
 Responda só com JSON neste formato: {"blocos": {"Família": "...", "Trabalho e estudos": "...", ...}} usando exatamente os 9 nomes acima.`;
+
+// Do 2º encontro em diante a conversa é livre: um resumo só, sem os 9 blocos.
+const INSTRUCOES_LIVRE = `Você ajuda um frei da Pastoral Vocacional a passar a limpo o áudio-resumo que ELE gravou sozinho, depois de um encontro de acompanhamento com um jovem que já está no processo (não é o primeiro encontro).
+Escreva um único "Resumo do encontro", em parágrafos curtos, seguindo a ordem em que os assuntos aparecerem. Costumam aparecer:
+- as trilhas (vídeos que o jovem assistiu, o que tocou nele, o que ficou);
+- como o jovem está, como foi e como está sendo o processo;
+- observações que o frei achou importantes.
+
+Regras:
+- Use só o que está na transcrição. Não invente, não deduza, não complete. Assunto que não apareceu fica de fora (não escreva "não falou de…").
+- Português do Brasil, frases curtas, no tom de anotação do próprio frei.
+- Não dê opinião, nota nem conclusão sobre a vocação do jovem e não recomende decisões: quem discerne é o frei e a equipe.
+
+${REGRAS_FREI}
+Responda só com JSON neste formato: {"resumo": "..."}`;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -95,7 +112,7 @@ async function testar() {
   return { conectado: !erro, erro };
 }
 
-async function resumir(audio: File) {
+async function resumir(audio: File, livre = false) {
   const chave = await rpc('ler_chave_integracao', { p_nome: 'groq' });
   if (!chave) return resp({ erro: 'A integração com a Groq não está configurada.' }, 409);
 
@@ -119,14 +136,22 @@ async function resumir(audio: File) {
       model: MODELO_TEXTO,
       temperature: 0.2,
       response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: INSTRUCOES }, { role: 'user', content: `Transcrição do áudio-resumo do frei:\n\n${transcricao}` }],
+      messages: [{ role: 'system', content: livre ? INSTRUCOES_LIVRE : INSTRUCOES }, { role: 'user', content: `Transcrição do áudio-resumo do frei:\n\n${transcricao}` }],
     }),
   });
   // Se o resumo falhar, a transcrição ainda volta: o frei não perde o que falou.
   let organizado: Record<string, unknown> = {};
   if (c.ok) {
-    try { organizado = JSON.parse((await c.json()).choices?.[0]?.message?.content ?? '{}').blocos ?? {}; } catch { /* segue vazio */ }
+    try {
+      const j = JSON.parse((await c.json()).choices?.[0]?.message?.content ?? '{}');
+      if (livre) {
+        const r = typeof j.resumo === 'string' ? j.resumo.trim() : '';
+        return resp({ transcricao, blocos: [{ bloco: 'Resumo do encontro', texto: r }], resumo_ok: !!r });
+      }
+      organizado = j.blocos ?? {};
+    } catch { /* segue vazio */ }
   }
+  if (livre) return resp({ transcricao, blocos: [{ bloco: 'Resumo do encontro', texto: '' }], resumo_ok: false });
   const blocos = BLOCOS.map(([nome]) => ({ bloco: nome, texto: typeof organizado[nome] === 'string' ? (organizado[nome] as string).trim() : '' }));
   return resp({ transcricao, blocos, resumo_ok: c.ok });
 }
@@ -141,10 +166,12 @@ Deno.serve(async (req) => {
 
     if ((req.headers.get('Content-Type') ?? '').includes('multipart/form-data')) {
       if (!gestor && perfil.papel !== 'acompanhador') return resp({ erro: 'Sem permissão.' }, 403);
-      const audio = (await req.formData()).get('audio');
+      const form = await req.formData();
+      const audio = form.get('audio');
+      const livre = form.get('modo') === 'livre';
       if (!(audio instanceof File) || audio.size === 0) return resp({ erro: 'Nenhum áudio recebido.' }, 400);
       if (audio.size > LIMITE_AUDIO) return resp({ erro: 'Áudio grande demais (máximo 25 MB, uns 20 minutos).' }, 413);
-      return await resumir(audio);
+      return await resumir(audio, livre);
     }
 
     const { acao } = await req.json().catch(() => ({}));

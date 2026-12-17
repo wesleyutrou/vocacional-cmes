@@ -43,8 +43,10 @@ async function chamar(body) {
 export const testarGroq = () => chamar({ acao: 'testar' });
 
 // Envia o áudio-resumo do frei e recebe { transcricao, blocos: [{ bloco, texto }] }.
-export function resumirAudio(arquivo, nome) {
+// modo 'livre' (do 2º encontro em diante): volta um bloco só, "Resumo do encontro".
+export function resumirAudio(arquivo, nome, modo = 'blocos') {
   const fd = new FormData();
   fd.append('audio', arquivo, nome || arquivo.name || 'resumo.webm');
+  fd.append('modo', modo);
   return chamar(fd);
 }

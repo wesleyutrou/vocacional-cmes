@@ -3,14 +3,14 @@
 // "groq" (Whisper + organização nos 9 blocos) e devolve o texto para o frei revisar.
 // O áudio não é guardado em lugar nenhum.
 import { useEffect, useRef, useState } from 'react';
-import { BLOCOS } from '../lib/config.js';
+import { BLOCOS, ROTEIRO_LIVRE } from '../lib/config.js';
 import { resumirAudio } from '../lib/groq.js';
 
 const MAX_SEG = 15 * 60;
 const mm = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const tipoGravacao = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || '';
 
-export default function AudioResumo({ onPronto, onCancelar, faltam = null }) {
+export default function AudioResumo({ onPronto, onCancelar, faltam = null, livre = false }) {
   const extra = Array.isArray(faltam); // áudio para completar uma ficha que já tem texto
   const [ok, setOk] = useState(extra);
   const [fase, setFase] = useState('inicio'); // inicio | gravando | gravado | enviando
@@ -88,7 +88,7 @@ export default function AudioResumo({ onPronto, onCancelar, faltam = null }) {
     setFase('enviando'); setErro('');
     try {
       const limite = new Promise((_, nao) => setTimeout(() => nao(new Error('O servidor demorou demais para responder (mais de 2 minutos). Seu áudio continua aqui: tente de novo ou baixe o áudio para não perder.')), 120000));
-      const r = await Promise.race([resumirAudio(a.blob, a.nome), limite]);
+      const r = await Promise.race([resumirAudio(a.blob, a.nome, livre ? 'livre' : 'blocos'), limite]);
       if (!r || (!r.transcricao && !(r.blocos || []).some((b) => b.texto))) throw new Error('O servidor respondeu, mas sem texto. Tente de novo; se repetir, avise a secretaria (Integrações → Testar).');
       onPronto(r);
     } catch (e) { setErro(e.message); setFase('gravado'); }
@@ -98,11 +98,20 @@ export default function AudioResumo({ onPronto, onCancelar, faltam = null }) {
     <div className="ar stack">
       <div className="ar-capa">
         <span className="ar-sobre">{extra ? 'Completar a ficha' : 'Depois do atendimento'}</span>
-        <h2>{extra ? 'Mais um áudio' : 'Seu áudio-resumo'}</h2>
-        <p>{extra
-          ? (faltam.length ? 'Fale só do que faltou. O texto novo é somado ao que já está na ficha, nada é apagado. Os blocos em destaque ainda estão em branco.' : 'Todos os blocos já têm texto. O que você falar agora é somado ao fim de cada bloco.')
-          : 'Fale com calma o que ficou de cada bloco, como faria na folha. O texto chega escrito nos 9 blocos e você revisa tudo antes de salvar.'}</p>
-        <ol className="ar-blocos" aria-label="Os 9 blocos">{BLOCOS.map((b, i) => <li key={b.nome} className={extra && !faltam.includes(b.nome) ? 'ar-feito' : undefined}><span>{extra && !faltam.includes(b.nome) ? '✓' : i + 1}</span>{b.nome}</li>)}</ol>
+        <h2>{extra ? 'Mais um áudio' : livre ? 'Seu resumo do encontro' : 'Seu áudio-resumo'}</h2>
+        {livre ? (
+          <>
+            <p>{extra ? 'Fale o que quiser acrescentar. O texto novo entra no fim do resumo, nada é apagado.' : 'Conte com calma como foi o encontro. O texto chega escrito como um resumo só e você revisa antes de salvar. Pode falar de:'}</p>
+            {!extra && <ul className="ar-blocos ar-roteiro" aria-label="Do que falar">{ROTEIRO_LIVRE.map((r) => <li key={r}><span>•</span>{r}</li>)}</ul>}
+          </>
+        ) : (
+          <>
+            <p>{extra
+              ? (faltam.length ? 'Fale só do que faltou. O texto novo é somado ao que já está na ficha, nada é apagado. Os blocos em destaque ainda estão em branco.' : 'Todos os blocos já têm texto. O que você falar agora é somado ao fim de cada bloco.')
+              : 'Fale com calma o que ficou de cada bloco, como faria na folha. O texto chega escrito nos 9 blocos e você revisa tudo antes de salvar.'}</p>
+            <ol className="ar-blocos" aria-label="Os 9 blocos">{BLOCOS.map((b, i) => <li key={b.nome} className={extra && !faltam.includes(b.nome) ? 'ar-feito' : undefined}><span>{extra && !faltam.includes(b.nome) ? '✓' : i + 1}</span>{b.nome}</li>)}</ol>
+          </>
+        )}
       </div>
 
       <label className="check card ar-regra">
@@ -126,7 +135,7 @@ export default function AudioResumo({ onPronto, onCancelar, faltam = null }) {
             <span className="ar-ponto ar-ponto--vivo" aria-hidden="true" />
             <b style={{ fontSize: 28, fontVariantNumeric: 'tabular-nums' }}>{mm(seg)}</b>
           </div>
-          <p className="small muted" style={{ textAlign: 'center' }}>Gravando. Pode falar bloco por bloco.</p>
+          <p className="small muted" style={{ textAlign: 'center' }}>{livre ? 'Gravando. Fale do jeito que vier.' : 'Gravando. Pode falar bloco por bloco.'}</p>
           <button className="btn danger block" onClick={parar}>Parar e transcrever</button>
           <p className="small muted" style={{ textAlign: 'center' }}>Deixe a tela acesa enquanto fala.</p>
         </div>
@@ -137,7 +146,7 @@ export default function AudioResumo({ onPronto, onCancelar, faltam = null }) {
         <div className="card stack">
           <b>{fase === 'enviando' ? 'Seu áudio' : 'Ouça antes de mandar, se quiser'}</b>
           <audio controls src={audio.url} style={{ width: '100%' }} />
-          <button className="btn primary block" onClick={() => enviar()} disabled={fase === 'enviando'}>{fase === 'enviando' ? `Transcrevendo e organizando… ${mm(espera)}` : erro ? 'Tentar de novo' : 'Transcrever e preencher a ficha'}</button>
+          <button className="btn primary block" onClick={() => enviar()} disabled={fase === 'enviando'}>{fase === 'enviando' ? `Transcrevendo e organizando… ${mm(espera)}` : erro ? 'Tentar de novo' : (livre ? 'Transcrever e escrever o resumo' : 'Transcrever e preencher a ficha')}</button>
           {fase === 'enviando' && <p className="small muted">Costuma levar menos de 30 segundos. Não feche esta tela nem bloqueie o celular.</p>}
           {fase === 'gravado' && erro && <a className="btn block" href={audio.url} download={audio.nome}>Baixar o áudio (para não perder)</a>}
           {fase === 'gravado' && <button className="linkbtn" onClick={() => { setAudio(null); setFase('inicio'); }}>Descartar e gravar de novo</button>}

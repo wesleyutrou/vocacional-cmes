@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { supabase, enviarArquivo } from '../../lib/supabase.js';
-import { BLOCOS, MOTIVOS_AUSENCIA, TIPOS_ATENDIMENTO } from '../../lib/config.js';
+import { BLOCOS, BLOCO_LIVRE, ROTEIRO_LIVRE, MOTIVOS_AUSENCIA, TIPOS_ATENDIMENTO } from '../../lib/config.js';
+import { jaPassaramDoPrimeiro } from '../../lib/seguimento.js';
 import { useDitado } from '../../lib/ditado.js';
 import Avatar from '../../components/Avatar.jsx';
 import AudioResumo from '../../components/AudioResumo.jsx';
 import { groqPronta } from '../../lib/groq.js';
 
-const vazio = () => BLOCOS.map((b) => ({ bloco: b.nome, texto: '', conversado: null }));
+const vazio = (livre = false) => (livre ? [BLOCO_LIVRE] : BLOCOS).map((b) => ({ bloco: b.nome, texto: '', conversado: null }));
+const ehLivre = (bs) => bs.length === 1 && bs[0].bloco === BLOCO_LIVRE.nome;
 const temTexto = (b) => (b.texto || '').trim().length > 0;
 
 export default function Atendimento() {
@@ -27,7 +29,12 @@ export default function Atendimento() {
   const [presente, setPresente] = useState(null);
   const [presencaJa, setPresencaJa] = useState(false);
   const [motivo, setMotivo] = useState('');
-  const [blocos, setBlocos] = useState(() => { try { return JSON.parse(localStorage.getItem(chave)) || vazio(); } catch { return vazio(); } });
+  const [rascunho] = useState(() => { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } });
+  const [blocos, setBlocos] = useState(() => rascunho || vazio());
+  // 1º encontro: os 9 blocos. Depois dele: conversa livre, um "Resumo do encontro" só. (null enquanto descobre)
+  const [livre, setLivre] = useState(() => (rascunho?.some((b) => (b.texto || '').trim()) ? ehLivre(rascunho) : null));
+  const [pendentesTratados, setPendentesTratados] = useState(false);
+  const LISTA = livre ? [BLOCO_LIVRE] : BLOCOS;
   const [idx, setIdx] = useState(0);
   const [fotoPath, setFotoPath] = useState(null);
   const [obsTratada, setObsTratada] = useState(false);
@@ -46,6 +53,12 @@ export default function Atendimento() {
     supabase.from('vocacionados').select('id,nome,foto_path').eq('id', vocId).single().then(({ data }) => setV(data));
     supabase.from('observacoes').select('*').eq('vocacionado_id', vocId).eq('tratada', false).then(({ data }) => setObs(data || []));
     supabase.from('alertas').select('*').eq('vocacionado_id', vocId).eq('resolvido', false).then(({ data }) => setAlertasAbertos(data || []));
+    // já passou do 1º encontro? (se havia rascunho com texto, vale o formato do rascunho)
+    (async () => {
+      const e = encontroId ? (await supabase.from('encontros').select('*').eq('id', encontroId).single()).data : null;
+      const ja = (await jaPassaramDoPrimeiro([vocId], e)).has(vocId);
+      setLivre((l) => (l === null ? ja : l));
+    })();
     if (encontroId) {
       supabase.from('encontros').select('*').eq('id', encontroId).single().then(({ data }) => setEnc(data));
       supabase.from('presencas').select('*').eq('vocacionado_id', vocId).eq('encontro_id', encontroId).maybeSingle()
@@ -61,6 +74,13 @@ export default function Atendimento() {
   useEffect(() => { groqPronta().then(setAudioPronto); }, []);
 
   useEffect(() => { try { localStorage.setItem(chave, JSON.stringify(blocos)); } catch { /* sem armazenamento */ } }, [blocos, chave]);
+  // ajusta os blocos ao formato (9 blocos ou resumo livre) assim que ele é conhecido
+  useEffect(() => {
+    if (livre === null) return;
+    setBlocos((bs) => (ehLivre(bs) === livre ? bs : livre
+      ? [{ bloco: BLOCO_LIVRE.nome, texto: bs.filter(temTexto).map((b) => `${b.bloco}: ${b.texto.trim()}`).join('\n'), conversado: null }]
+      : (bs.some(temTexto) ? bs : vazio(false))));
+  }, [livre]);
 
   // avançar guarda a etapa atual; "Voltar" volta um passo (na leitura, um bloco de cada vez) e, no começo, sai para a ficha.
   // Nada se perde ao voltar: os blocos ficam no rascunho deste aparelho até finalizar.
@@ -72,7 +92,7 @@ export default function Atendimento() {
     if (!caminho.length) return temHistorico ? nav(-1) : nav(`/vocacionado/${vocId}`); // volta para onde veio (a lista ou a ficha)
     const anterior = caminho[caminho.length - 1];
     setCaminho((c) => c.slice(0, -1));
-    if (anterior === 'leitura') setIdx(BLOCOS.length - 1);
+    if (anterior === 'leitura') setIdx(LISTA.length - 1);
     setEtapa(anterior); window.scrollTo(0, 0);
   }
   const rotuloVoltar = etapa === 'leitura' && idx > 0 ? 'Bloco anterior'
@@ -101,6 +121,20 @@ export default function Atendimento() {
 
   // O texto do áudio-resumo entra nos blocos (somando ao que já estava escrito) e vai direto para a revisão.
   function aplicarAudio({ transcricao: t, blocos: bl }) {
+    if (livre) {
+      // resumo único; se a função do servidor ainda for a antiga (9 blocos), junta o que veio; sem nada, usa a transcrição
+      const doResumo = (bl || []).find((x) => x.bloco === BLOCO_LIVRE.nome)?.texto?.trim()
+        || (bl || []).filter((x) => x.texto?.trim()).map((x) => x.texto.trim()).join('\n') || (t || '').trim();
+      const antes = blocos[0]?.texto?.trim();
+      setBlocos([{ bloco: BLOCO_LIVRE.nome, texto: antes && doResumo ? `${antes}\n${doResumo}` : antes || doResumo, conversado: doResumo || antes ? true : null }]);
+      if (doResumo) setDoAudio([0]);
+      setAudios((n) => n + 1);
+      setTranscricao((ant) => (ant && t ? `${ant}\n\n— Áudio seguinte —\n${t}` : ant || t || ''));
+      setCompletou(null);
+      setCaminho((c) => c.filter((x) => x !== 'audio' && x !== 'revisao'));
+      setEtapa('revisao'); window.scrollTo(0, 0);
+      return;
+    }
     const novos = [];
     let antesVazios = 0;
     const atualizados = blocos.map((b, i) => {
@@ -129,14 +163,15 @@ export default function Atendimento() {
   function avancar(emBranco) {
     ditado.parar();
     if (emBranco) setBloco(idx, { texto: '', conversado: null });
-    if (idx >= BLOCOS.length - 1) ir('revisao'); else setIdx(idx + 1);
+    if (idx >= LISTA.length - 1) ir('revisao'); else setIdx(idx + 1);
   }
 
   const pendentes = blocos.map((b, i) => i).filter((i) => !temTexto(blocos[i]) && blocos[i].conversado !== false);
 
   async function finalizar() {
     setErro('');
-    if (pendentes.length) { setVerificar(true); return; }
+    if (livre && !temTexto(blocos[0] || {})) return setErro('Escreva o resumo do encontro antes de finalizar.');
+    if (!livre && pendentes.length) { setVerificar(true); return; }
     setSalvando(true);
     try {
       const final = blocos.map((b) => ({ bloco: b.bloco, texto: (b.texto || '').trim(), conversado: temTexto(b) ? true : false }));
@@ -144,11 +179,11 @@ export default function Atendimento() {
         vocacionado_id: vocId, encontro_id: encontroId || null, tipo, blocos: final, foto_folha_path: fotoPath, finalizado: true,
       }).select('id').single();
       if (error) throw error;
-      const naoConversados = final.filter((b) => !b.conversado).map((b) => b.bloco);
+      const naoConversados = livre ? [] : final.filter((b) => !b.conversado).map((b) => b.bloco);
       if (naoConversados.length) {
         await supabase.from('alertas').insert(naoConversados.map((bloco) => ({ vocacionado_id: vocId, atendimento_id: at.id, bloco })));
       }
-      const tratados = alertasAbertos.filter((a) => final.find((b) => b.bloco === a.bloco && b.conversado));
+      const tratados = livre ? (pendentesTratados ? alertasAbertos : []) : alertasAbertos.filter((a) => final.find((b) => b.bloco === a.bloco && b.conversado));
       if (tratados.length) await supabase.from('alertas').update({ resolvido: true, resolvido_em: new Date().toISOString() }).in('id', tratados.map((a) => a.id));
       if (obsTratada && obs.length) await supabase.from('observacoes').update({ tratada: true, tratada_em: new Date().toISOString() }).in('id', obs.map((o) => o.id));
       try { localStorage.removeItem(chave); } catch { /* ok */ }
@@ -158,7 +193,7 @@ export default function Atendimento() {
   }
 
   const titulo = enc ? enc.titulo : TIPOS_ATENDIMENTO[tipo];
-  const atual = blocos[idx];
+  const atual = blocos[idx] || blocos[0];
 
   return (
     <div className="stack narrow" style={{ margin: '0 auto', width: '100%' }}>
@@ -194,7 +229,8 @@ export default function Atendimento() {
 
       {etapa === null && <p className="muted">Carregando…</p>}
 
-      {etapa === 'escolha' && (
+      {etapa === 'escolha' && livre === null && <p className="muted">Carregando…</p>}
+      {etapa === 'escolha' && livre !== null && (
         <div className="stack">
           {encontroId && presencaJa && !caminho.includes('presenca') && (
             <div className="note ok row" style={{ justifyContent: 'space-between', gap: 8 }}>
@@ -202,6 +238,12 @@ export default function Atendimento() {
               <button className="linkbtn" onClick={() => ir('presenca')}>Corrigir</button>
             </div>
           )}
+          <div className={'note ' + (livre ? 'info' : 'ok')} style={{ display: 'grid', gap: 4 }}>
+            {livre
+              ? <><b>Conversa livre: resumo do encontro</b><span className="small">Ele já passou pelo 1º encontro. Em vez dos 9 blocos, a ficha é um resumo só: as trilhas, como ele está, como está sendo o processo e o que você achar importante.</span></>
+              : <><b>1º encontro: os 9 blocos</b><span className="small">Família, trabalho, fé, saúde… as perguntas básicas do verso da folha.</span></>}
+            {!blocos.some(temTexto) && <button className="linkbtn" style={{ justifySelf: 'start' }} onClick={() => setLivre(!livre)}>{livre ? 'Ele ainda não fez a ficha básica? Usar os 9 blocos' : 'Já não é o 1º encontro dele? Usar o resumo livre'}</button>}
+          </div>
           <p className="muted">Depois da conversa, registre o verso da folha de acompanhamento.</p>
           <label className="item" style={{ borderColor: 'var(--gold)', background: 'var(--gold-soft)' }}>
             <input type="file" accept="image/*" capture="environment" onChange={aoFotografar} style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} />
@@ -210,12 +252,12 @@ export default function Atendimento() {
           </label>
           <button className="item" onClick={() => { ir('leitura'); setIdx(0); }}>
             <span className="num" style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--info-mid)' }}>🎙</span>
-            <span><b>Ler a folha bloco a bloco</b><br /><span className="small muted">Você fala e o texto aparece escrito</span></span>
+            <span><b>{livre ? 'Ler ou escrever o resumo' : 'Ler a folha bloco a bloco'}</b><br /><span className="small muted">Você fala e o texto aparece escrito</span></span>
           </button>
           {audioPronto && (
             <button className="item" onClick={() => ir('audio')}>
               <span className="num" style={{ width: 44, height: 44, borderRadius: 12, background: '#2b1d10' }}><span className="ar-ponto" aria-hidden="true" /></span>
-              <span><b>Gravar o meu áudio-resumo</b><br /><span className="small muted">Você fala o resumo, o texto chega nos 9 blocos e você revisa</span></span>
+              <span><b>Gravar o meu áudio-resumo</b><br /><span className="small muted">{livre ? 'Você fala como foi o encontro, o texto chega escrito e você revisa' : 'Você fala o resumo, o texto chega nos 9 blocos e você revisa'}</span></span>
             </button>
           )}
           {salvando && <p className="muted">Enviando a foto…</p>}
@@ -223,18 +265,18 @@ export default function Atendimento() {
         </div>
       )}
 
-      {etapa === 'audio' && <AudioResumo onPronto={aplicarAudio} onCancelar={voltar} faltam={audios > 0 ? blocos.filter((b) => !temTexto(b)).map((b) => b.bloco) : null} />}
+      {etapa === 'audio' && <AudioResumo livre={!!livre} onPronto={aplicarAudio} onCancelar={voltar} faltam={audios > 0 ? blocos.filter((b) => !temTexto(b)).map((b) => b.bloco) : null} />}
 
       {etapa === 'leitura' && (
         <div className="stack">
           {fotoPath && idx === 0 && <div className="note ok">Foto da folha guardada. Agora leia em voz alta o que anotou em cada bloco.</div>}
-          <div className="dots" aria-hidden="true">{BLOCOS.map((_, i) => <i key={i} className={i < idx ? 'feito' : i === idx ? 'atual' : ''} />)}</div>
-          <span className="small muted">Bloco {idx + 1} de {BLOCOS.length}</span>
+          {!livre && <div className="dots" aria-hidden="true">{BLOCOS.map((_, i) => <i key={i} className={i < idx ? 'feito' : i === idx ? 'atual' : ''} />)}</div>}
+          {!livre && <span className="small muted">Bloco {idx + 1} de {BLOCOS.length}</span>}
           <div className="card stack">
-            <h2>{idx + 1}. {BLOCOS[idx].nome}</h2>
-            <p className="muted">{BLOCOS[idx].pergunta}</p>
-            <label className="f" htmlFor="bloco-txt">O que você anotou</label>
-            <textarea id="bloco-txt" ref={taRef} className="i" rows={5} value={atual.texto}
+            <h2>{livre ? BLOCO_LIVRE.nome : `${idx + 1}. ${BLOCOS[idx].nome}`}</h2>
+            {livre ? <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>{ROTEIRO_LIVRE.map((r) => <li key={r}>{r}</li>)}</ul> : <p className="muted">{BLOCOS[idx].pergunta}</p>}
+            <label className="f" htmlFor="bloco-txt">{livre ? 'O resumo' : 'O que você anotou'}</label>
+            <textarea id="bloco-txt" ref={taRef} className="i" rows={livre ? 10 : 5} value={atual.texto}
               onChange={(e) => setBloco(idx, { texto: e.target.value, conversado: e.target.value.trim() ? true : null })}
               placeholder="Leia suas anotações deste bloco" />
             {ditado.parcial && <p className="small muted">…{ditado.parcial}</p>}
@@ -244,8 +286,8 @@ export default function Atendimento() {
             {dica && <div className="note info">Este celular não permite o ditado direto. Toque no campo acima e use o microfone do teclado.</div>}
           </div>
           <div className="grid2" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
-            <button className="btn" onClick={() => avancar(true)}>Ficou em branco</button>
-            <button className="btn primary" onClick={() => avancar(false)}>{idx >= BLOCOS.length - 1 ? 'Revisar ficha' : 'Próximo bloco'}</button>
+            {!livre && <button className="btn" onClick={() => avancar(true)}>Ficou em branco</button>}
+            <button className="btn primary" style={livre ? { gridColumn: '1 / -1' } : undefined} onClick={() => avancar(false)}>{idx >= LISTA.length - 1 ? 'Revisar ficha' : 'Próximo bloco'}</button>
           </div>
           <button className="linkbtn" onClick={voltar}>{idx > 0 ? 'Voltar ao bloco anterior' : rotuloVoltar}</button>
         </div>
@@ -253,19 +295,26 @@ export default function Atendimento() {
 
       {etapa === 'revisao' && (
         <div className="stack">
-          <div className="card row" style={{ gap: 14 }}>
-            <span style={{ fontFamily: 'Lora,serif', fontSize: 30, fontWeight: 600, color: 'var(--ok)' }}>{blocos.filter(temTexto).length}<span className="muted" style={{ fontSize: 16 }}>/9</span></span>
-            <span className="muted small" style={{ flex: 1 }}>blocos preenchidos. Confira e corrija antes de finalizar.</span>
-          </div>
+          {!livre && <div className="card row" style={{ gap: 14 }}>
+            <span style={{ fontFamily: 'Lora,serif', fontSize: 30, fontWeight: 600, color: 'var(--ok)' }}>{blocos.filter(temTexto).length}<span className="muted" style={{ fontSize: 16 }}>/{LISTA.length}</span></span>
+            <span className="muted small" style={{ flex: 1 }}>{livre ? 'Resumo do encontro. Confira e corrija antes de finalizar.' : 'blocos preenchidos. Confira e corrija antes de finalizar.'}</span>
+          </div>}
           {transcricao && (
             <div className="ar-revisar stack" style={{ gap: 8 }}>
               <b>Preenchido a partir do seu áudio-resumo</b>
-              <span className="small">Leia cada bloco marcado “Do áudio” e corrija o que precisar. Nada fica salvo até você tocar em <b>Finalizar ficha</b>.</span>
+              <span className="small">{livre ? 'Leia o resumo e corrija o que precisar.' : 'Leia cada bloco marcado “Do áudio” e corrija o que precisar.'} Nada fica salvo até você tocar em <b>Finalizar ficha</b>.</span>
               {completou !== null && <span className="small"><b>O áudio extra {completou ? `completou ${completou} ${completou === 1 ? 'bloco' : 'blocos'}` : 'não trouxe nada novo para os blocos'}.</b> O texto novo entra no fim de cada bloco.</span>}
               <details><summary className="small">Ver a transcrição completa</summary><p className="small ar-transcricao" style={{ whiteSpace: 'pre-line' }}>{transcricao}</p></details>
             </div>
           )}
-          {audioPronto && blocos.some((b) => !temTexto(b)) && (
+          {audioPronto && livre && (
+            <div className="card stack" style={{ gap: 10 }}>
+              <b>Faltou contar alguma coisa?</b>
+              <span className="small muted">Grave mais um áudio: o texto novo entra no fim do resumo, nada é apagado.</span>
+              <button className="btn block" onClick={() => ir('audio')}>🎙 Gravar mais um áudio</button>
+            </div>
+          )}
+          {audioPronto && !livre && blocos.some((b) => !temTexto(b)) && (
             <div className="card stack" style={{ gap: 10 }}>
               <b>Faltou falar de algum bloco?</b>
               <span className="small muted">Ainda em branco: {blocos.filter((b) => !temTexto(b)).map((b) => b.bloco).join(', ')}. Grave mais um áudio só com o que faltou: o texto novo é somado ao que já está aqui, nada é apagado.</span>
@@ -281,7 +330,7 @@ export default function Atendimento() {
                   {doAudio.includes(i) && temTexto(b) && <span className="pill ar-pill">Do áudio</span>}
                   <span className={'pill ' + (temTexto(b) ? 'ok' : alerta ? 'warn' : 'gray')}>{temTexto(b) ? 'Preenchido' : alerta ? 'Não conversado' : 'Em branco'}</span>
                 </div>
-                <textarea className="i" rows={2} value={b.texto} aria-label={b.bloco}
+                <textarea className="i" rows={livre ? 12 : 2} value={b.texto} aria-label={b.bloco}
                   onChange={(e) => setBloco(i, { texto: e.target.value, conversado: e.target.value.trim() ? true : b.conversado === false ? false : null })}
                   placeholder={alerta ? 'Vai gerar alerta para o próximo atendimento' : 'Em branco na folha'} />
               </div>
@@ -304,6 +353,9 @@ export default function Atendimento() {
           )}
           {blocos.some((b) => !temTexto(b) && b.conversado === false) && (
             <div className="note warn small">Os assuntos não conversados viram alerta no próximo atendimento e aparecem para o Frei Douglas e o Frei Alex.</div>
+          )}
+          {livre && alertasAbertos.length > 0 && (
+            <label className="check card"><input type="checkbox" checked={pendentesTratados} onChange={(e) => setPendentesTratados(e.target.checked)} />Conversamos neste encontro sobre os assuntos pendentes: {[...new Set(alertasAbertos.map((a) => a.bloco))].join(', ')}</label>
           )}
           {obs.length > 0 && (
             <label className="check card"><input type="checkbox" checked={obsTratada} onChange={(e) => setObsTratada(e.target.checked)} />A observação do Frei Douglas foi tratada neste atendimento</label>

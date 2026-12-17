@@ -33,6 +33,14 @@ export const BLOCOS = [
   { nome: 'Saúde', pergunta: 'Física, mental, tratamentos, saúde na família' },
 ];
 
+// Do 2º encontro em diante a conversa é livre: um bloco só, com o resumo do encontro.
+export const BLOCO_LIVRE = { nome: 'Resumo do encontro', pergunta: 'As trilhas, como ele está, como está sendo o processo e o que o frei achar importante' };
+export const ROTEIRO_LIVRE = [
+  'As trilhas: o que assistiu, o que tocou nele, o que ficou',
+  'Como ele está; como foi e como está sendo o processo',
+  'Alguma observação que o frei ache importante',
+];
+
 // Como o jovem chega ao sítio → vídeo-guia (links não listados do YouTube)
 export const CHEGADAS = [
   // "partida": de onde o Google Maps traça a rota até o sítio (sem partida, usa a localização do celular)

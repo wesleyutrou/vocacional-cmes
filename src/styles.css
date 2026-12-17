@@ -300,6 +300,7 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .ar-blocos{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .ar-blocos li{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid rgba(217,183,122,.35);color:#efe2cb}
 .ar-blocos span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#d9b77a;color:#2a1b0c}
+.ar-roteiro{flex-direction:column;align-items:flex-start}.ar-roteiro li{border-radius:12px;font-size:13.5px}
 .ar-regra{display:flex;gap:12px;align-items:flex-start;border-color:var(--gold)}
 .ar-regra input{width:22px;height:22px;margin-top:2px;accent-color:var(--gold);flex-shrink:0}
 .ar-gravar{min-height:56px;font-size:17px}
