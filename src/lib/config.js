@@ -10,6 +10,7 @@ export const PASTORAL = {
   pixRecebedor: 'TROCAR: nome do recebedor do Pix',
   pixCidade: 'TROCAR: cidade do recebedor',
   enderecoSitio: 'Rua Tadao Inoue, 1863 · Colônia (Zona Sul) · São Paulo/SP · CEP 04875-005',
+  enderecoMapa: 'Rua Tadao Inoue, 1863 - Colônia, São Paulo - SP, 04875-005', // o mesmo, no formato que o Google Maps e o Waze entendem
   // Contribuição do encontro, como aparece na Ficha 2. O valor do encontro cadastrado em Encontros
   // tem prioridade; este é só o valor usado quando o encontro não tem valor. CONFIRMAR os R$ 90.
   contribuicao: {
@@ -34,11 +35,12 @@ export const BLOCOS = [
 
 // Como o jovem chega ao sítio → vídeo-guia (links não listados do YouTube)
 export const CHEGADAS = [
-  { id: 'congonhas', nome: 'Aeroporto de Congonhas', video: '' },
-  { id: 'guarulhos', nome: 'Aeroporto de Guarulhos', video: '' },
-  { id: 'tiete', nome: 'Rodoviária Tietê', video: '' },
-  { id: 'barrafunda', nome: 'Rodoviária Barra Funda', video: '' },
-  { id: 'jabaquara', nome: 'Rodoviária Jabaquara', video: '' },
+  // "partida": de onde o Google Maps traça a rota até o sítio (sem partida, usa a localização do celular)
+  { id: 'congonhas', nome: 'Aeroporto de Congonhas', partida: 'Aeroporto de Congonhas, São Paulo - SP', video: '' },
+  { id: 'guarulhos', nome: 'Aeroporto de Guarulhos', partida: 'Aeroporto Internacional de Guarulhos, Guarulhos - SP', video: '' },
+  { id: 'tiete', nome: 'Rodoviária Tietê', partida: 'Terminal Rodoviário Tietê, São Paulo - SP', video: '' },
+  { id: 'barrafunda', nome: 'Rodoviária Barra Funda', partida: 'Terminal Rodoviário Barra Funda, São Paulo - SP', video: '' },
+  { id: 'jabaquara', nome: 'Rodoviária Jabaquara', partida: 'Terminal Rodoviário Jabaquara, São Paulo - SP', video: '' },
   { id: 'carro', nome: 'Vou de carro ou carona', video: '' },
   { id: 'sp', nome: 'Moro em São Paulo (transporte público)', video: '' },
 ];

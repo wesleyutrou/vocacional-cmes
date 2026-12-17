@@ -14,6 +14,7 @@ const HORAS = ['7h', '8h', '9h', '10h', '11h', '12h', '13h', '14h', '15h', '16h'
 const digitos = (s) => (s || '').replace(/\D/g, '');
 // os marcadores de config.js só aparecem depois de trocados pelo valor de verdade
 const definido = (v) => v && !/TROCAR|0000-0000/.test(v);
+const TEMPO_LIVRE = ['Ler', 'Ouvir música', 'Tocar um instrumento', 'Cantar', 'Correr ou caminhar', 'Jogar bola', 'Academia', 'Filmes e séries', 'Videogame', 'Cozinhar', 'Desenhar ou pintar', 'Fotografar', 'Passear com os amigos', 'Natureza e trilhas', 'Outro'];
 const reais = (v) => `R$ ${Number(v).toFixed(2).replace('.', ',')}`;
 
 // CPF de verdade: os dois dígitos verificadores batem (e não é tudo igual, como 111.111.111-11)
@@ -23,7 +24,8 @@ export function cpfValido(v) {
   const dv = (n) => { let s = 0; for (let k = 0; k < n; k++) s += Number(d[k]) * (n + 1 - k); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
   return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
 }
-const mapa = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+// rota no Google Maps: com partida (aeroporto, rodoviária) ou, sem ela, a partir de onde o celular está
+const rota = (destino, partida, modo) => `https://www.google.com/maps/dir/?api=1${partida ? `&origin=${encodeURIComponent(partida)}` : ''}&destination=${encodeURIComponent(destino)}${modo ? `&travelmode=${modo}` : ''}`;
 const waze = (q) => `https://waze.com/ul?q=${encodeURIComponent(q)}&navigate=yes`;
 
 function mascaraCpf(v) {
@@ -156,9 +158,19 @@ export default function PreFicha() {
       corpo: (
         <>
           <p className="fx-texto fx-texto--leve">Endereço: {PASTORAL.enderecoSitio}</p>
+          {origem.partida && <p className="fx-texto fx-texto--leve">A rota já sai do {origem.nome.replace(/^Aeroporto/, 'aeroporto').replace(/^Rodoviária/, 'terminal')} até o sítio.</p>}
           <div className="fx-rotas">
-            <a className="fx-chip" href={mapa(PASTORAL.enderecoSitio)} target="_blank" rel="noreferrer">Abrir no Google Maps</a>
-            <a className="fx-chip" href={waze(PASTORAL.enderecoSitio)} target="_blank" rel="noreferrer">Abrir no Waze</a>
+            {origem.partida ? (
+              <>
+                <a className="fx-chip" href={rota(PASTORAL.enderecoMapa, origem.partida, 'transit')} target="_blank" rel="noreferrer">Rota de ônibus e metrô no Google Maps</a>
+                <a className="fx-chip" href={rota(PASTORAL.enderecoMapa, origem.partida, 'driving')} target="_blank" rel="noreferrer">Rota de carro ou aplicativo</a>
+              </>
+            ) : (
+              <>
+                <a className="fx-chip" href={rota(PASTORAL.enderecoMapa, '', origem.id === 'sp' ? 'transit' : 'driving')} target="_blank" rel="noreferrer">Abrir a rota no Google Maps</a>
+                <a className="fx-chip" href={waze(PASTORAL.enderecoMapa)} target="_blank" rel="noreferrer">Abrir no Waze</a>
+              </>
+            )}
           </div>
           {origem.video
             ? <a className="fx-seguir fx-link" href={origem.video} target="_blank" rel="noreferrer">▶ Ver o vídeo do caminho</a>
@@ -189,7 +201,8 @@ export default function PreFicha() {
     ['Completo', 'Cursando', 'Desistiu'].includes(f.ens_superior) && T('Estudos e trabalho', 'graduacao', 'Qual curso de graduação?'),
     T('Estudos e trabalho', 'cursos', 'Fez algum curso extracurricular?', { placeholder: 'Ex.: informática, música…' }),
     O('Estudos e trabalho', 'trabalha', 'Você trabalha ou já trabalhou com carteira assinada?', ['Sim', 'Não']),
-    f.trabalha === 'Sim' && T('Estudos e trabalho', 'trabalho', 'Qual profissão, e por quanto tempo?'),
+    f.trabalha === 'Sim' && T('Estudos e trabalho', 'trabalho_profissao', 'Em qual profissão?', { placeholder: 'Ex.: auxiliar administrativo' }),
+    f.trabalha === 'Sim' && T('Estudos e trabalho', 'trabalho_tempo', 'Por quanto tempo?', { placeholder: 'Ex.: 2 anos' }),
 
     T('Família', 'pai_nome', 'Qual o nome do seu pai?', { autoCapitalize: 'words' }),
     T('Família', 'pai_idade', 'Qual a idade dele?', { inputMode: 'numeric' }),
@@ -200,7 +213,8 @@ export default function PreFicha() {
     T('Família', 'irmaos', 'Quantos irmãos você tem?', { inputMode: 'numeric', placeholder: '0 se for filho único' }),
     digitos(f.irmaos) && f.irmaos !== '0' && T('Família', 'posicao', 'Qual a sua posição entre os irmãos?', { placeholder: 'Ex.: 1º, o mais velho' }),
     O('Família', 'familia_igreja', 'Sua família frequenta a Igreja?', ['Sim', 'Às vezes', 'Não']),
-    ['Sim', 'Às vezes'].includes(f.familia_igreja) && T('Família', 'familia_pastorais', 'Participam de alguma pastoral ou movimento? Quais?', { placeholder: 'Ex.: catequese, ECC, RCC…' }),
+    ['Sim', 'Às vezes'].includes(f.familia_igreja) && O('Família', 'familia_participa', 'Eles participam de alguma pastoral ou movimento?', ['Sim', 'Não']),
+    ['Sim', 'Às vezes'].includes(f.familia_igreja) && f.familia_participa === 'Sim' && T('Família', 'familia_pastorais', 'Qual pastoral ou movimento?', { placeholder: 'Ex.: catequese, ECC, RCC…' }),
     f.familia_igreja === 'Não' && O('Família', 'familia_fe', 'Sua família tem outra fé, ou nenhuma?', ['Outra religião', 'Nenhuma religião', 'Não sei dizer']),
     f.familia_igreja === 'Não' && f.familia_fe === 'Outra religião' && T('Família', 'familia_fe_qual', 'Qual religião?'),
 
@@ -210,7 +224,8 @@ export default function PreFicha() {
     O('Vida cristã', 'sacr_comunhao', 'Já fez a Primeira Comunhão?', ['Sim', 'Não']),
     O('Vida cristã', 'sacr_crisma', 'Já é crismado?', ['Sim', 'Não']),
     T('Vida cristã', 'caminhada_anos', 'Há quantos anos você caminha na Igreja?', { inputMode: 'numeric', placeholder: 'Ex.: 5', mascara: (v) => digitos(v).slice(0, 2), ajuda: 'Só o número de anos, mais ou menos.' }),
-    T('Vida cristã', 'pastoral', 'Participa de alguma pastoral ou movimento?'),
+    O('Vida cristã', 'participa_pastoral', 'Você participa de alguma pastoral ou movimento?', ['Sim', 'Não']),
+    f.participa_pastoral === 'Sim' && T('Vida cristã', 'pastoral_qual', 'Qual pastoral ou movimento?', { placeholder: 'Ex.: grupo de jovens, coroinhas, RCC…' }),
     O('Vida cristã', 'outra_religiao', 'Você já pertenceu a outra religião?', ['Não', 'Sim']),
     f.outra_religiao === 'Sim' && T('Vida cristã', 'outra_religiao_qual', 'Qual religião?'),
     O('Vida cristã', 'acomp_outra', 'Já fez acompanhamento vocacional em outra congregação?', ['Não', 'Sim']),
@@ -221,8 +236,11 @@ export default function PreFicha() {
     f.usa_medicamento === 'Sim' && T('Saúde', 'medicamento_qual', 'Qual medicamento?', { opcional: false, valida: () => (!(f.medicamento_qual || '').trim() ? 'Escreva qual medicamento, por favor.' : '') }),
     O('Saúde', 'tem_restricao', 'Tem alguma alergia ou restrição alimentar?', ['Não', 'Sim']),
     f.tem_restricao === 'Sim' && T('Saúde', 'restricao_qual', 'Quais?', { opcional: false, placeholder: 'Ex.: lactose, amendoim…', valida: () => (!(f.restricao_qual || '').trim() ? 'Escreva quais, por favor.' : '') }),
-    T('Esporte e lazer', 'esporte', 'Pratica algum esporte? Qual?'),
-    T('Esporte e lazer', 'hobby', 'E algum hobby? O que gosta de fazer no tempo livre?'),
+    O('Esporte e lazer', 'pratica_esporte', 'Você pratica algum esporte?', ['Sim', 'Não']),
+    f.pratica_esporte === 'Sim' && T('Esporte e lazer', 'esporte', 'Qual esporte?', { placeholder: 'Ex.: futebol, vôlei, corrida…' }),
+    { sec: 'Esporte e lazer', k: 'tempo_livre', pergunta: 'O que você gosta de fazer no seu tempo livre?', tipo: 'multi', opcional: true, ops: TEMPO_LIVRE,
+      ajuda: 'Pode marcar quantas quiser.' },
+    (f.tempo_livre || []).includes('Outro') && T('Esporte e lazer', 'tempo_livre_outro', 'O que mais você gosta de fazer?'),
 
     T('Termo', 'cpf', 'Qual o seu CPF?', { opcional: false, inputMode: 'numeric', autoComplete: 'off', placeholder: '000.000.000-00', mascara: mascaraCpf,
       valida: () => (digitos(f.cpf).length !== 11 ? 'Confira o CPF: são 11 números.' : !cpfValido(f.cpf) ? 'Esse CPF não existe. Confira os números, por favor.' : '') }),
@@ -246,6 +264,7 @@ export default function PreFicha() {
       const pagaAgora = vem && f.pagar_agora === 'sim';
       const arquivo = !pagaAgora ? null : comp?.arquivo || (comp?.url ? paraArquivo(comp.url, /pdf/.test(comp.url.slice(0, 40)) ? 'comprovante.pdf' : 'comprovante.jpg') : null);
       const comprovante_path = arquivo ? await enviarArquivo('comprovantes', arquivo, 'pre-ficha/') : null;
+      const tempoLivre = [...(f.tempo_livre || []).filter((x) => x !== 'Outro'), (f.tempo_livre || []).includes('Outro') && (f.tempo_livre_outro || '').trim()].filter(Boolean).join(', ') || f.hobby || '';
       const quando = (d, h) => (d ? `${diaCurto(d)}${h && h !== 'Ainda não sei' ? `, por volta das ${h}` : ', horário a confirmar'}` : null);
       const dados = {
         ...f,
@@ -256,12 +275,16 @@ export default function PreFicha() {
         comprovante_path,
         fora_periodo: vem ? fora : false,
         // resumos nos nomes de sempre (ficha do acompanhador e folha impressa)
-        pratica_familia: [f.familia_igreja, f.familia_pastorais, f.familia_igreja === 'Não' && f.familia_fe, f.familia_fe === 'Outra religião' && f.familia_fe_qual].filter(Boolean).join(' · ') || null,
+        pratica_familia: [f.familia_igreja, f.familia_participa === 'Sim' ? f.familia_pastorais && `Pastoral: ${f.familia_pastorais}` : f.familia_participa === 'Não' && 'Sem pastoral ou movimento', f.familia_igreja === 'Não' && f.familia_fe, f.familia_fe === 'Outra religião' && f.familia_fe_qual].filter(Boolean).join(' · ') || null,
         sacramentos: [['Batismo', f.sacr_batismo], ['1ª Comunhão', f.sacr_comunhao], ['Crisma', f.sacr_crisma]].filter(([, r]) => r === 'Sim').map(([s]) => s),
         caminhada: f.caminhada_anos ? `${f.caminhada_anos} ${f.caminhada_anos === '1' ? 'ano' : 'anos'}` : null,
         medicamento: f.usa_medicamento === 'Sim' ? f.medicamento_qual : f.usa_medicamento || null,
         alergias: f.tem_restricao === 'Sim' ? f.restricao_qual : f.tem_restricao || null,
-        hobbies: [f.esporte && `Esporte: ${f.esporte}`, f.hobby && `Hobby: ${f.hobby}`].filter(Boolean).join(' · ') || null,
+        trabalho: f.trabalha === 'Sim' ? [f.trabalho_profissao, f.trabalho_tempo && `por ${f.trabalho_tempo}`].filter(Boolean).join(', ') || f.trabalho || null : null,
+        pastoral: f.participa_pastoral === 'Sim' ? f.pastoral_qual || 'Sim' : f.participa_pastoral === 'Não' ? 'Não' : f.pastoral || null,
+        esporte: f.pratica_esporte === 'Sim' ? f.esporte || 'Sim' : f.pratica_esporte === 'Não' ? null : f.esporte || null,
+        hobby: tempoLivre || null,
+        hobbies: [f.pratica_esporte === 'Sim' && `Esporte: ${f.esporte || 'sim'}`, tempoLivre && `Tempo livre: ${tempoLivre}`].filter(Boolean).join(' · ') || null,
       };
       const { data, error } = await supabase.rpc('enviar_pre_ficha', { p_token: token, p_dados: dados });
       if (error || !data) throw error || new Error('link');
