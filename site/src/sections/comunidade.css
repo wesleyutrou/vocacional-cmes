@@ -22,3 +22,14 @@
   .pf { flex: 0 0 82%; scroll-snap-align: start; }
   .pf:nth-child(3n + 2) { margin-top: 0; }
 }
+
+/* Vocacional CMES: cada etapa tem um texto curto; a última peça lista as casas */
+.pf .panel { display: flex; flex-direction: column; height: 100%; }
+.pf__ph { padding: 0 16px; text-align: center; }
+.pf__txt { padding: 0 10px 12px; font-size: var(--t-small); line-height: 1.55; color: var(--ink-2); }
+.pf__casas { padding: 22px 22px 20px; }
+.pf__casas ul { display: grid; gap: 12px; }
+.pf__casas li { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.pf__casas li:last-child { border-bottom: 0; padding-bottom: 0; }
+.pf__casas b { font-weight: 500; font-size: 0.9375rem; }
+.pf__casas span { font-size: var(--t-small); color: var(--ink-3); line-height: 1.45; }
