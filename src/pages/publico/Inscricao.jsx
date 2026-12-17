@@ -284,10 +284,11 @@ export default function Inscricao() {
     <div className="fx fx--fim">
       <Topo />
       <main className="fx-palco">
-        <img className="fx-logo-fim" src="./escudo.png" alt="Escudo dos Carmelitas Mensageiros do Espírito Santo" width="166" height="220" />
-        <h1 className="fx-titulo">Recebemos{nome1 ? `, ${nome1}` : ''}.</h1>
-        <p className="fx-texto">Um frei vai ler com calma e responder pessoalmente pelo WhatsApp <b>{f.whatsapp}</b>.</p>
-        <p className="fx-texto fx-texto--leve">Enquanto isso, estamos rezando por você.</p>
+        <div className="fx-fim">
+          <img className="fx-fim__logo" src="./logo-desenhado.svg" alt="Logo do Instituto Carmelitas Mensageiros do Espírito Santo" width="200" height="440" />
+          <h1 className="fx-fim__titulo">Recebemos{nome1 ? `, ${nome1}` : ''}.</h1>
+          <p className="fx-fim__texto">Um frei vai ler com calma e responder pessoalmente pelo WhatsApp <b style={{ whiteSpace: 'nowrap' }}>{f.whatsapp}</b>.<br /><span className="fx-fim__oracao">Enquanto isso, estamos rezando por você.</span></p>
+        </div>
       </main>
     </div>
   );

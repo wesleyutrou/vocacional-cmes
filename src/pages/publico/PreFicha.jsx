@@ -304,14 +304,19 @@ export default function PreFicha() {
 
   if (ok) return (
     <Moldura>
-      <img className="fx-logo-fim" src="./escudo.png" alt="Escudo dos Carmelitas Mensageiros do Espírito Santo" width="166" height="220" />
-      {vem && <p className="fx-selo">✓ Presença confirmada</p>}
-      <h1 className="fx-titulo">{vem ? 'Esperamos você' : 'Obrigado'}{nome ? `, ${nome}` : ''}.</h1>
-      <p className="fx-texto">{vem ? (e ? `Até ${diaCurto(e.inicio)}, no sítio dos freis, em São Paulo. Estamos rezando por você!` : 'Estamos rezando por você!') : 'Recebemos sua resposta. A equipe vocacional vai falar com você.'}</p>
-      {vem && f.pagar_agora === 'nao' && <p className="fx-texto fx-texto--leve">Lembre de enviar o comprovante da contribuição pelo WhatsApp do vocacional.</p>}
-      {vem && f.pagar_agora === 'nao' && pix && <PixBox valor={valor} />}
-      {vem && f.sabe_chegar === 'nao' && origem?.video && <a className="fx-seguir fx-link" href={origem.video} target="_blank" rel="noreferrer">Ver o vídeo do caminho</a>}
-      {vem && <p className="fx-texto fx-texto--leve">Endereço: {PASTORAL.enderecoSitio}</p>}
+      <div className="fx-fim">
+        <img className="fx-fim__logo" src="./logo-desenhado.svg" alt="Logo do Instituto Carmelitas Mensageiros do Espírito Santo" width="200" height="440" />
+        {vem && <p className="fx-selo">✓ Presença confirmada</p>}
+        <h1 className="fx-fim__titulo">{vem ? 'Esperamos você' : 'Obrigado'}{nome ? `, ${nome}` : ''}.</h1>
+        <p className="fx-fim__texto">{vem ? (e ? `Até ${diaCurto(e.inicio)}, no sítio dos freis, em São Paulo.` : 'Até o encontro, no sítio dos freis, em São Paulo.') : 'Recebemos sua resposta. A equipe vocacional vai falar com você.'}<br /><span className="fx-fim__oracao">Estamos rezando por você!</span></p>
+        {vem && (f.pagar_agora === 'nao' || (f.sabe_chegar === 'nao' && origem?.video)) && (
+          <div className="fx-fim__rodape">
+            {f.sabe_chegar === 'nao' && origem?.video && <a className="fx-link" href={origem.video} target="_blank" rel="noreferrer">▶ Ver o vídeo do caminho</a>}
+            {f.pagar_agora === 'nao' && <p className="fx-fim__lembrete">Lembrete: envie o comprovante da contribuição pelo WhatsApp do vocacional.</p>}
+            {f.pagar_agora === 'nao' && pix && <PixBox valor={valor} />}
+          </div>
+        )}
+      </div>
     </Moldura>
   );
 
