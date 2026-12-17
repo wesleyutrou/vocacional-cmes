@@ -499,3 +499,8 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .pres-faixa .faltou b{background:var(--fire-soft);border-color:var(--fire-mid);color:var(--fire)}
 .progresso{height:10px;background:#f4ede2;border-radius:4px;overflow:hidden}
 .progresso i{display:block;height:100%;background:var(--gold);border-radius:0 4px 4px 0}
+.reuniao__topo{display:flex;gap:12px;align-items:center;border-bottom:1.5px solid var(--gold);padding-bottom:10px}
+.reuniao__frei{break-inside:avoid;border-top:1px solid var(--line);padding-top:10px}
+.reuniao__frei h3{margin:0 0 8px}
+.reuniao .tbl{width:100%;font-size:13.5px}
+@media print{.reuniao{font-size:11pt}.reuniao .tbl{font-size:10pt}.reuniao__frei{page-break-inside:avoid}@page{size:A4;margin:14mm}}

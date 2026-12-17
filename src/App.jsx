@@ -21,6 +21,7 @@ import TrilhaGestao from './pages/gestao/TrilhaGestao.jsx';
 import Integracoes from './pages/gestao/Integracoes.jsx';
 import Presenca from './pages/gestao/Presenca.jsx';
 import Acompanhadores from './pages/gestao/Acompanhadores.jsx';
+import Reuniao from './pages/gestao/Reuniao.jsx';
 import ImprimirEncontro from './pages/gestao/ImprimirEncontro.jsx';
 
 function Protegido({ children, so }) {
@@ -68,6 +69,7 @@ function Rotas() {
       <Route path="/fichas" element={<Protegido so="gestor"><Fichas key="fichas" modo="fichas" /></Protegido>} />
       <Route path="/acompanhadores" element={<Protegido so="gestor"><Acompanhadores /></Protegido>} />
       <Route path="/acompanhadores/:id" element={<Protegido so="gestor"><Acompanhadores /></Protegido>} />
+      <Route path="/reuniao" element={<Protegido so="gestor"><Reuniao /></Protegido>} />
       <Route path="/presenca" element={<Protegido so="gestor"><Presenca /></Protegido>} />
       <Route path="/trilha" element={<Protegido so="gestor"><TrilhaGestao /></Protegido>} />
       <Route path="/integracoes" element={<Protegido so="gestor"><Integracoes /></Protegido>} />

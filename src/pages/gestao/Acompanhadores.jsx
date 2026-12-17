@@ -1,8 +1,9 @@
 // Visão da coordenação: cada acompanhador, os jovens sob sua responsabilidade e o que está pendente.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { dt } from '../../lib/config.js';
 import { idade } from '../../lib/supabase.js';
-import { carregarPainel, quando, SEM_ATENDIMENTO_DIAS } from '../../lib/painel.js';
+import { carregarPainel, quando, META_TRILHAS, SEM_CONTATO_DIAS } from '../../lib/painel.js';
 import Avatar from '../../components/Avatar.jsx';
 import Voltar from '../../components/Voltar.jsx';
 
@@ -21,8 +22,9 @@ function Lista({ d }) {
     <div className="stack">
       <div>
         <h1>Acompanhadores</h1>
-        <p className="muted small">Quem acompanha quem e o que está pendente. Toque num acompanhador para ver os jovens dele.</p>
+        <p className="muted small">Quem acompanha quem e o que está pendente. Contato = trilha enviada ou atendimento (no encontro, online, WhatsApp ou extra). Pendência: {SEM_CONTATO_DIAS} dias sem contato, ou menos de {META_TRILHAS} trilhas entre um encontro e outro.</p>
       </div>
+      <Link className="btn sm" style={{ alignSelf: 'flex-start' }} to="/reuniao">🖨 Imprimir o resumo para a reunião geral</Link>
       <div className="stats">
         <div className="stat"><b>{total}</b><span className="small muted">vocacionados ativos ou em espera</span></div>
         <div className="stat"><b>{d.acompanhadores.length}</b><span className="small muted">acompanhadores</span></div>
@@ -39,7 +41,7 @@ function Lista({ d }) {
           <Avatar nome={a.nome} />
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <b>{a.nome}</b>
-            <span className="small muted">{a.jovens.length} {a.jovens.length === 1 ? 'jovem' : 'jovens'} · último atendimento {quando(a.ultimoAtendimento)} · última trilha enviada {quando(a.ultimaTrilha)}</span>
+            <span className="small muted">{a.jovens.length} {a.jovens.length === 1 ? 'jovem' : 'jovens'} · último atendimento {quando(a.ultimoAtendimento)} · última trilha enviada {quando(a.ultimaTrilha)} · {a.trilhasNoCiclo} {a.trilhasNoCiclo === 1 ? 'trilha enviada' : 'trilhas enviadas'} desde o último encontro</span>
             <span className="row" style={{ gap: 6 }}>
               {a.comPendencia > 0
                 ? <span className="pill warn">⚠ {a.comPendencia} {a.comPendencia === 1 ? 'jovem com pendência' : 'jovens com pendência'}</span>
@@ -70,11 +72,12 @@ function Detalhe({ d, id }) {
       <div className="stats">
         <div className="stat"><b>{quando(a.ultimoAtendimento)}</b><span className="small muted">último atendimento registrado</span></div>
         <div className="stat"><b>{quando(a.ultimaTrilha)}</b><span className="small muted">última trilha enviada</span></div>
+        <div className="stat"><b>{a.jovens.filter((j) => j.trilha.noCiclo >= META_TRILHAS).length}/{a.jovens.length}</b><span className="small muted">jovens com as {META_TRILHAS} trilhas desde o último encontro{d.ultimoEnc ? ` (${dt(d.ultimoEnc.data_inicio)})` : ''}</span></div>
         <div className="stat"><b>{possiveis ? `${Math.round((presentes / possiveis) * 100)}%` : '—'}</b><span className="small muted">presença nos encontros ({presentes} de {possiveis})</span></div>
         <div className="stat"><b>{a.comPendencia}</b><span className="small muted">jovens com pendência</span></div>
       </div>
 
-      {a.jovens.length > 0 && <DiasSemAtendimento jovens={a.jovens} />}
+      {a.jovens.length > 0 && <DiasSemContato jovens={a.jovens} />}
 
       <h3>Jovens</h3>
       {js.length === 0 && <div className="card muted">Nenhum jovem com este acompanhador.</div>}
@@ -84,7 +87,7 @@ function Detalhe({ d, id }) {
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <b>{j.nome}</b>
             <span className="small muted">{[idade(j.nascimento) != null && `${idade(j.nascimento)} anos`, j.cidade && `${j.cidade}/${j.uf}`, j.status === 'espera' && 'em espera'].filter(Boolean).join(' · ')}</span>
-            <span className="small">Último atendimento {quando(j.ultimoAtendimento)} · presença {j.presentes}/{j.encontros.length} · trilha {j.trilha.assistidos}/{j.trilha.liberados} assistidos</span>
+            <span className="small">Último contato {quando(j.ultimoContato)} · último atendimento {quando(j.ultimoAtendimento)} · trilhas desde o último encontro: {j.trilha.noCiclo} de {META_TRILHAS} · presença {j.presentes}/{j.encontros.length} · vídeos assistidos {j.trilha.assistidos}/{j.trilha.liberados}</span>
             {j.pendencias.length > 0
               ? <span className="row" style={{ gap: 6 }}>{j.pendencias.map((p) => <span key={p} className="pill warn">⚠ {p}</span>)}</span>
               : <span className="row"><span className="pill ok">✓ Em dia</span></span>}
@@ -96,26 +99,26 @@ function Detalhe({ d, id }) {
   );
 }
 
-// Barras: dias desde o último atendimento de cada jovem (uma cor só; "nunca" em cinza listrado, com o texto).
-function DiasSemAtendimento({ jovens }) {
-  const linhas = [...jovens].sort((x, y) => (y.diasSemAtendimento ?? 1e9) - (x.diasSemAtendimento ?? 1e9));
-  const max = Math.max(SEM_ATENDIMENTO_DIAS * 1.5, ...linhas.map((j) => j.diasSemAtendimento || 0));
-  const limite = (SEM_ATENDIMENTO_DIAS / max) * 100;
+// Barras: dias desde o último contato (trilha ou atendimento) de cada jovem (uma cor só; "nunca" em cinza listrado, com o texto).
+function DiasSemContato({ jovens }) {
+  const linhas = [...jovens].sort((x, y) => (y.diasSemContato ?? 1e9) - (x.diasSemContato ?? 1e9));
+  const max = Math.max(SEM_CONTATO_DIAS * 2, ...linhas.map((j) => j.diasSemContato || 0));
+  const limite = (SEM_CONTATO_DIAS / max) * 100;
   return (
     <div className="card stack" style={{ gap: 10 }}>
       <div>
-        <h3 style={{ margin: 0 }}>Dias desde o último atendimento</h3>
-        <span className="small muted">A linha tracejada marca {SEM_ATENDIMENTO_DIAS} dias: passou dela, vira pendência.</span>
+        <h3 style={{ margin: 0 }}>Dias desde o último contato</h3>
+        <span className="small muted">Trilha enviada ou atendimento. A linha tracejada marca {SEM_CONTATO_DIAS} dias: passou dela, vira pendência.</span>
       </div>
-      <div className="barras" role="table" aria-label="Dias desde o último atendimento, por jovem">
+      <div className="barras" role="table" aria-label="Dias desde o último contato, por jovem">
         {linhas.map((j) => {
-          const nunca = j.diasSemAtendimento === null;
-          const rotulo = nunca ? 'nunca atendido' : `${j.diasSemAtendimento} ${j.diasSemAtendimento === 1 ? 'dia' : 'dias'}`;
+          const nunca = j.diasSemContato === null;
+          const rotulo = nunca ? 'sem contato' : `${j.diasSemContato} ${j.diasSemContato === 1 ? 'dia' : 'dias'}`;
           return (
             <div key={j.id} className="barras__linha" role="row" title={`${j.nome}: ${rotulo}`}>
               <span className="barras__nome" role="cell">{j.nome.split(' ').slice(0, 2).join(' ')}</span>
               <span className="barras__trilho" role="cell" aria-label={rotulo}>
-                <i className={nunca ? 'nunca' : ''} style={{ width: `${nunca ? 100 : Math.max(1.5, ((j.diasSemAtendimento || 0) / max) * 100)}%` }} />
+                <i className={nunca ? 'nunca' : ''} style={{ width: `${nunca ? 100 : Math.max(1.5, ((j.diasSemContato || 0) / max) * 100)}%` }} />
                 <em style={{ left: `${limite}%` }} aria-hidden="true" />
               </span>
               <span className="barras__valor" role="cell">{rotulo}</span>
