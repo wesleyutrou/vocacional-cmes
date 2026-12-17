@@ -43,19 +43,21 @@ create table if not exists public.trilha_config (
 );
 insert into public.trilha_config (id) values (1) on conflict (id) do nothing;
 
--- Trilha oficial de teste: 7 temas aprovados por Frei Wesley em 17/12/2026, nesta ordem. Os vídeos serão produzidos
--- depois: o link de cada um entra na tela Trilha (campo "Link do vídeo"); até lá o jovem vê "O vídeo ainda vai ser
--- colocado aqui".
-insert into public.trilha_videos (ordem, titulo, contexto, pergunta, exemplo)
+-- Trilha oficial de teste: 7 temas aprovados por Frei Wesley em 17/12/2026, nesta ordem.
+-- Enquanto os vídeos próprios não ficam prontos, cada tema usa como exemplo um vídeo da playlist "Série | Vocacional"
+-- do canal Freis Carmelitas Mensageiros (youtube.com/playlist?list=PLnu-MFYAPkfLdUIVlE5sOZ_I0tE1oVkx7), escolhido pelo
+-- título. Por isso vêm marcados como exemplo (selo que só a equipe vê). Para trocar, é só colar o novo link na tela
+-- Trilha e desmarcar "Exemplo".
+insert into public.trilha_videos (ordem, titulo, contexto, pergunta, video_url, exemplo)
 select * from (values
-  (1, 'O amor de Deus', 'Ele te amou primeiro, antes de qualquer resposta sua.', 'Onde você já percebeu esse amor na sua história?', false),
-  (2, 'A inquietação', 'Por que esse pensamento não vai embora.', 'O que exatamente te inquieta quando pensa em vocação?', false),
-  (3, 'O chamado', 'Deus chama pelo nome, jovens comuns, não os prontos.', 'O que você sente que Deus está te pedindo hoje?', false),
-  (4, 'Escutar e discernir', 'Oração, direção e tempo, sem pressa.', 'Como está sua vida de oração neste momento?', false),
-  (5, 'O Carmelo e o CMES', 'Contemplar para evangelizar: a casa onde esse chamado pode morar.', 'O que mais te atraiu no carisma?', false),
-  (6, 'O custo e a liberdade', 'O que se deixa, o que se ganha. Ninguém é obrigado.', 'O que seria mais difícil de deixar?', false),
-  (7, 'O sim', 'Do primeiro passo ao sim definitivo, um de cada vez.', 'Qual é o seu próximo passo concreto?', false)
-) as x(ordem, titulo, contexto, pergunta, exemplo)
+  (1, 'O amor de Deus', 'Ele te amou primeiro, antes de qualquer resposta sua.', 'Onde você já percebeu esse amor na sua história?', 'https://www.youtube.com/watch?v=t3S77eGsbno', true), -- Série Vocacional #01 O que é?
+  (2, 'A inquietação', 'Por que esse pensamento não vai embora.', 'O que exatamente te inquieta quando pensa em vocação?', 'https://www.youtube.com/watch?v=edZMBB2X3UM', true), -- Série Vocacional #10 Qual a sua vontade?
+  (3, 'O chamado', 'Deus chama pelo nome, jovens comuns, não os prontos.', 'O que você sente que Deus está te pedindo hoje?', 'https://www.youtube.com/watch?v=X0ZWf0zC9x0', true), -- Série Vocacional #03 Chamado
+  (4, 'Escutar e discernir', 'Oração, direção e tempo, sem pressa.', 'Como está sua vida de oração neste momento?', 'https://www.youtube.com/watch?v=LYhwBN5yuzU', true), -- Série Vocacional #04 Ouvir
+  (5, 'O Carmelo e o CMES', 'Contemplar para evangelizar: a casa onde esse chamado pode morar.', 'O que mais te atraiu no carisma?', 'https://www.youtube.com/watch?v=8Wpso75zi08', true), -- Série Vocacional #13 O Nosso Carisma
+  (6, 'O custo e a liberdade', 'O que se deixa, o que se ganha. Ninguém é obrigado.', 'O que seria mais difícil de deixar?', 'https://www.youtube.com/watch?v=n6gNQJ7jPco', true), -- Série Vocacional #02 O que é a vida religiosa?
+  (7, 'O sim', 'Do primeiro passo ao sim definitivo, um de cada vez.', 'Qual é o seu próximo passo concreto?', 'https://www.youtube.com/watch?v=8JPo8bEHsjQ', true) -- Série Vocacional #08 O sim de Maria
+) as x(ordem, titulo, contexto, pergunta, video_url, exemplo)
 where not exists (select 1 from public.trilha_videos);
 
 -- ---------------------------------------------------------------------
