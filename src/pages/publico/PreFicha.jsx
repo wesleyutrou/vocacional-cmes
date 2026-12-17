@@ -2,6 +2,7 @@
 // Respostas de escolha avançam sozinhas; as de escrever são opcionais (Pular), menos CPF e termo.
 // Chegada: contribuição (pagar agora ou depois), "sabe chegar?", de onde vem, calendário de chegada e saída
 // e o horário previsto de cada um. O rascunho fica só nesta aba (sessionStorage) e some ao enviar.
+import PixBox from '../../components/PixBox.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase, enviarArquivo } from '../../lib/supabase.js';
@@ -50,7 +51,6 @@ export default function PreFicha() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
   const [ok, setOk] = useState(false);
-  const [copiado, setCopiado] = useState(false);
   const indo = useRef(false);
 
   useEffect(() => {
@@ -109,6 +109,11 @@ export default function PreFicha() {
     { abertura: true },
     O('Seu encontro', 'presenca', 'Você vem ao encontro?', [['sim', 'Vou participar'], ['nao', 'Não poderei ir']],
       { ajuda: e ? `${e.titulo} · ${dt(e.inicio)} a ${dt(e.fim)}` : '' }),
+    f.presenca === 'nao' && O('Seu encontro', 'motivo_ausencia', 'Que pena! O que impede você de vir desta vez?', ['Trabalho', 'Estudos', 'Saúde', 'Família', 'Custo da viagem', 'Outro']),
+    f.presenca === 'nao' && f.motivo_ausencia && T('Seu encontro', 'motivo_ausencia_detalhe', f.motivo_ausencia === 'Outro' ? 'Conte o motivo, por favor.' : 'Quer contar um pouco mais?', {
+      opcional: f.motivo_ausencia !== 'Outro',
+      valida: () => (f.motivo_ausencia === 'Outro' && !(f.motivo_ausencia_detalhe || '').trim() ? 'Escreva o motivo, mesmo que em poucas palavras.' : ''),
+      ajuda: 'Assim a equipe entende e pode pensar com você no próximo encontro.' }),
 
     vem && O('Contribuição', 'pagar_agora', 'Você gostaria de fazer o pagamento agora?', [['sim', 'Sim, quero pagar agora'], ['nao', 'Vou pagar depois']], {
       antes: (
@@ -124,13 +129,7 @@ export default function PreFicha() {
       sec: 'Contribuição', pergunta: pix ? 'Faça o PIX e anexe o comprovante.' : 'Anexe o comprovante do PIX.', tipo: 'livre', opcional: !comp, rotuloPular: 'Envio depois',
       corpo: (
         <>
-          {pix ? (
-            <div className="fx-pix">
-              <span className="fx-valor__rot">Chave PIX · {reais(valor)}</span>
-              <code>{pix}</code>
-              <button type="button" className="fx-chip" onClick={() => navigator.clipboard?.writeText(pix).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 2000); })}>{copiado ? 'Copiada ✓' : 'Copiar a chave'}</button>
-            </div>
-          ) : <p className="fx-texto fx-texto--leve">Se ainda não tem a chave PIX, peça no mesmo WhatsApp que te enviou este link.</p>}
+          {pix ? <PixBox valor={valor} /> : <p className="fx-texto fx-texto--leve">Se ainda não tem a chave PIX, peça no mesmo WhatsApp que te enviou este link.</p>}
           <label className="fx-arquivo">
             <input type="file" accept="image/*,application/pdf" onChange={escolherComprovante} />
             <span>{comp ? `✓ ${comp.nome} · toque para trocar` : 'Toque para anexar o comprovante (foto ou PDF)'}</span>
@@ -140,7 +139,12 @@ export default function PreFicha() {
     },
     vem && f.pagar_agora === 'nao' && {
       sec: 'Contribuição', pergunta: 'Tudo bem.', tipo: 'livre',
-      corpo: <p className="fx-texto">Quando fizer o pagamento, envie o comprovante para o <b>mesmo WhatsApp do vocacional</b> que te mandou este link. A equipe confirma o recebimento.</p>,
+      corpo: (
+        <>
+          <p className="fx-texto">Quando fizer o pagamento, envie o comprovante para o <b>mesmo WhatsApp do vocacional</b> que te mandou este link. A equipe confirma o recebimento.</p>
+          {pix ? <><p className="fx-texto fx-texto--leve">Guarde os dados do Pix (a equipe também vai te mandar pelo WhatsApp):</p><PixBox valor={valor} /></> : <p className="fx-texto fx-texto--leve">A equipe vai te mandar a chave Pix pelo WhatsApp.</p>}
+        </>
+      ),
     },
 
     vem && O('Como chegar', 'sabe_chegar', 'Você sabe chegar ao nosso sítio?', [['sim', 'Sei, sim'], ['nao', 'Não, preciso de ajuda']],
@@ -282,6 +286,7 @@ export default function PreFicha() {
       <h1 className="fx-titulo">{vem ? 'Esperamos você' : 'Obrigado'}{nome ? `, ${nome}` : ''}.</h1>
       <p className="fx-texto">{vem ? (e ? `Até ${diaCurto(e.inicio)}, no sítio dos freis, em São Paulo. Estamos rezando por você!` : 'Estamos rezando por você!') : 'Recebemos sua resposta. A equipe vocacional vai falar com você.'}</p>
       {vem && f.pagar_agora === 'nao' && <p className="fx-texto fx-texto--leve">Lembre de enviar o comprovante da contribuição pelo WhatsApp do vocacional.</p>}
+      {vem && f.pagar_agora === 'nao' && pix && <PixBox valor={valor} />}
       {vem && f.sabe_chegar === 'nao' && origem?.video && <a className="fx-seguir fx-link" href={origem.video} target="_blank" rel="noreferrer">Ver o vídeo do caminho</a>}
       {vem && <p className="fx-texto fx-texto--leve">Endereço: {PASTORAL.enderecoSitio}</p>}
     </Moldura>
@@ -300,7 +305,7 @@ export default function PreFicha() {
             <p className="fx-bloco">Ficha 2 · antes do encontro</p>
             <h1 className="fx-pergunta">A Paz de Jesus{nome ? `, ${nome}` : ''}!</h1>
             <p className="fx-texto">Sua inscrição foi aprovada. Agora, algumas perguntas rápidas, uma de cada vez, para cuidarmos da sua chegada e o frei conhecer você melhor.</p>
-            <div className="fx-nota">O encontro vocacional é em <b>São Paulo, capital</b>, no sítio dos freis (Zona Sul).</div>
+            <div className="fx-nota fx-nota--aviso"><b>Lembre-se:</b> nossos encontros acontecem no <b>sítio dos freis, em São Paulo, capital</b> (Zona Sul). Esteja ciente disso antes de confirmar a sua presença.</div>
             {info.ja_enviou && <div className="fx-nota">Você já enviou esta ficha. Se enviar de novo, as respostas serão atualizadas.</div>}
           </>
         ) : (

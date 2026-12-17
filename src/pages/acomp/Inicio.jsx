@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 import { useAuth } from '../../lib/auth.jsx';
 import { encontroAtual, proximasDatas } from '../../lib/encontros.js';
-import { dt } from '../../lib/config.js';
+import { dt, precisaPix, valorContribuicao } from '../../lib/config.js';
+import BotaoPix from '../../components/BotaoPix.jsx';
 import { diasDesde, data } from '../../lib/trilha.js';
 
 export default function Inicio() {
@@ -15,6 +16,8 @@ export default function Inicio() {
   const [obs, setObs] = useState([]);
   const [novas, setNovas] = useState(0);
   const [trilha, setTrilha] = useState({ respostas: [], parados: [] });
+  const [semPix, setSemPix] = useState([]); // vão pagar depois e ainda não receberam a chave Pix
+  const [pixVez, setPixVez] = useState(0);
 
   useEffect(() => {
     encontroAtual().then(setEnc);
@@ -43,6 +46,12 @@ export default function Inicio() {
     if (gestor) supabase.from('inscricoes').select('id', { count: 'exact', head: true }).eq('status', 'nova')
       .then(({ count }) => setNovas(count || 0));
   }, [admin, gestor]);
+
+  useEffect(() => {
+    if (admin) return;
+    supabase.from('vocacionados').select('id,nome,whatsapp,presenca_confirmada,pre_ficha,comprovante_path').eq('presenca_confirmada', true).in('status', ['ativo', 'espera'])
+      .then(({ data }) => setSemPix((data || []).filter(precisaPix)));
+  }, [admin, pixVez]);
 
   // agrupa alertas por vocacionado
   const porVoc = {};
@@ -76,9 +85,18 @@ export default function Inicio() {
         <Link to="/triagem" className="note warn" style={{ textDecoration: 'none' }}><b>{novas} {novas === 1 ? 'ficha nova' : 'fichas novas'}</b> aguardando triagem.</Link>
       )}
 
-      {!admin && (Object.keys(porVoc).length > 0 || obs.length > 0) && (
+      {!admin && (Object.keys(porVoc).length > 0 || obs.length > 0 || semPix.length > 0) && (
         <section className="stack">
           <h3>Pendências{gestor ? ' da equipe' : ''}</h3>
+          {semPix.map((v) => (
+            <div key={v.id} className="note warn stack" style={{ gap: 8 }}>
+              <span><b>Pagamento pendente · {v.nome}</b><br />Escolheu “Vou pagar depois” na Ficha 2 e ainda não pagou. Envie a chave Pix para ele.</span>
+              <span className="row" style={{ gap: 10 }}>
+                <BotaoPix v={v} valor={valorContribuicao(enc)} quem={perfil?.nome} aoEnviar={() => setPixVez((n) => n + 1)} />
+                <Link to={`/vocacionado/${v.id}`} className="small">Ver ficha</Link>
+              </span>
+            </div>
+          ))}
           {obs.map((o) => (
             <Link key={o.id} to={`/vocacionado/${o.vocacionado_id}`} className="note warn" style={{ textDecoration: 'none' }}>
               <b>Observação do Frei Douglas · {o.vocacionados?.nome}</b><br />{o.texto}

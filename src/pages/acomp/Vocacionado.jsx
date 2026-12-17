@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase, idade, urlArquivo } from '../../lib/supabase.js';
 import { useAuth } from '../../lib/auth.jsx';
 import { encontroAtual } from '../../lib/encontros.js';
-import { BLOCOS, CHEGADAS, MOTIVOS_SAIDA, TIPOS_ATENDIMENTO, dt, linkWhatsApp, mensagemAprovacao } from '../../lib/config.js';
+import { BLOCOS, CHEGADAS, MOTIVOS_SAIDA, TIPOS_ATENDIMENTO, dt, linkWhatsApp, mensagemAprovacao, valorContribuicao } from '../../lib/config.js';
 import Voltar from '../../components/Voltar.jsx';
 import EditarFicha from '../../components/EditarFicha.jsx';
+import BotaoPix from '../../components/BotaoPix.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import TrilhaAba from '../../components/TrilhaAba.jsx';
 
@@ -17,7 +18,7 @@ const ROTULOS = {
   pastoral: 'Pastoral/movimento', outra_religiao: 'Outra religião', outra_religiao_qual: 'Qual religião', acomp_outra: 'Acompanhamento em outra congregação',
   acomp_outra_qual: 'Qual congregação', deseja_padre: 'Deseja ser padre', medicamento: 'Medicamento contínuo', alergias: 'Alergias/alimentação',
   hobbies: 'Esportes e hobbies', autoriza_imagem: 'Autoriza uso de imagem',
-  pagar_agora: 'Pagar pela ficha', sabe_chegar: 'Sabe chegar ao sítio', fora_periodo: 'Chega ou sai fora do período',
+  motivo_ausencia: 'Motivo de não vir', motivo_ausencia_detalhe: 'Sobre o motivo', pagar_agora: 'Pagar pela ficha', sabe_chegar: 'Sabe chegar ao sítio', fora_periodo: 'Chega ou sai fora do período',
 };
 
 export default function Vocacionado() {
@@ -155,7 +156,8 @@ export default function Vocacionado() {
               <span><b>Contribuição</b><br /><span className="small muted">{pf.pagamento_confirmado
                 ? `Pagamento confirmado em ${dt(pf.pagamento_confirmado.em.slice(0, 10))}${pf.pagamento_confirmado.por ? ` por ${pf.pagamento_confirmado.por}` : ''}`
                 : v.comprovante_path ? 'O jovem anexou o comprovante na ficha: confira e confirme.'
-                  : pf.pagar_agora === 'nao' ? 'Vai enviar o comprovante pelo WhatsApp do vocacional.' : 'Ainda sem comprovante.'}</span></span>
+                  : pf.pagar_agora === 'nao' ? `Vai pagar depois e enviar o comprovante pelo WhatsApp.${pf.pix_enviado_em ? ` Chave Pix enviada em ${dt(pf.pix_enviado_em.slice(0, 10))}${pf.pix_enviado_por ? ` por ${pf.pix_enviado_por}` : ''}.` : ' Ainda não recebeu a chave Pix.'}` : 'Ainda sem comprovante.'}</span>
+                {!pf.pagamento_confirmado && !v.comprovante_path && <span className="row" style={{ gap: 8, marginTop: 6 }}><BotaoPix v={v} valor={valorContribuicao(enc)} quem={perfil?.nome} aoEnviar={carregar} rotulo={pf.pix_enviado_em ? 'Enviar a chave Pix de novo' : 'Enviar a chave Pix pelo WhatsApp'} className={pf.pix_enviado_em ? 'btn sm' : 'btn sm primary'} /></span>}</span>
               {pf.pagamento_confirmado
                 ? <button className="linkbtn" onClick={() => atualizar({ pre_ficha: { ...pf, pagamento_confirmado: null } })}>Desfazer</button>
                 : <button className="btn sm primary" onClick={() => atualizar({ pre_ficha: { ...pf, pagamento_confirmado: { em: new Date().toISOString(), por: perfil?.nome || '' } } })}>Confirmar pagamento</button>}
@@ -213,7 +215,7 @@ export default function Vocacionado() {
         <div className="card stack">
           {!v.pre_ficha_em ? <span className="muted">O jovem ainda não enviou a pré-ficha.</span> : <>
             <span className="small muted">Enviada em {dt(v.pre_ficha_em.slice(0, 10))}{pf.editado ? ` · editada por ${pf.editado.por || 'equipe'} em ${dt(pf.editado.em.slice(0, 10))}` : ''}</span>
-            <div className="note info">Presença: {v.presenca_confirmada ? 'confirmada' : 'não virá'}{v.chegada ? ` · chegada: ${v.chegada}` : ''}{v.saida_retiro ? ` · saída: ${v.saida_retiro}` : ''}{chegada ? ` · ${chegada.nome}` : ''}</div>
+            <div className="note info">Presença: {v.presenca_confirmada ? 'confirmada' : `não virá${pf.motivo_ausencia ? ` (${pf.motivo_ausencia}${pf.motivo_ausencia_detalhe ? `: ${pf.motivo_ausencia_detalhe}` : ''})` : ''}`}{v.chegada ? ` · chegada: ${v.chegada}` : ''}{v.saida_retiro ? ` · saída: ${v.saida_retiro}` : ''}{chegada ? ` · ${chegada.nome}` : ''}</div>
             {pf.fora_periodo && <div className="note warn"><b>Chega ou sai fora do período do encontro.</b> Combine com ele os horários (o ideal é chegar até a noite da véspera e ficar até o fim).</div>}
             <div className="scroll"><table className="tbl"><tbody>
               {Object.keys(ROTULOS).filter((k) => pf[k] !== undefined && pf[k] !== '' && !(Array.isArray(pf[k]) && !pf[k].length)).map((k) => (

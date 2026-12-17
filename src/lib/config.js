@@ -6,6 +6,9 @@ export const PASTORAL = {
   nome: 'Pastoral Vocacional · Carmelitas Mensageiros do Espírito Santo',
   whatsappVocacional: '(11) 00000-0000', // TROCAR pelo número oficial
   pix: 'TROCAR: chave PIX da Associação',
+  // para o QR Code do Pix: o nome e a cidade de quem recebe, como estão cadastrados no banco
+  pixRecebedor: 'TROCAR: nome do recebedor do Pix',
+  pixCidade: 'TROCAR: cidade do recebedor',
   enderecoSitio: 'Rua Tadao Inoue, 1863 · Colônia (Zona Sul) · São Paulo/SP · CEP 04875-005',
   // Contribuição do encontro, como aparece na Ficha 2. O valor do encontro cadastrado em Encontros
   // tem prioridade; este é só o valor usado quando o encontro não tem valor. CONFIRMAR os R$ 90.
@@ -121,6 +124,24 @@ Se quiser, um frei pode conversar com você e indicar outros caminhos para viver
 Rezamos por você.
 Pastoral Vocacional – CMES`;
 }
+
+// Mensagem com a chave Pix para quem escolheu "Vou pagar depois" na Ficha 2
+export function mensagemPix({ nome, valor, copiaECola }) {
+  return `${cumprimento(nome)}
+
+Para a contribuição do encontro vocacional (${reais(valor)}), aqui está a chave Pix:
+
+${PASTORAL.pix}
+${copiaECola ? `
+Se preferir, use o Pix copia e cola (o valor já vem preenchido):
+${copiaECola}
+` : ''}
+Depois de pagar, mande o comprovante aqui mesmo. Obrigado!
+Pastoral Vocacional – CMES`;
+}
+
+// quem disse "Vou pagar depois" e ainda não recebeu a chave Pix nem pagou
+export const precisaPix = (v) => !!(v?.presenca_confirmada && v.pre_ficha?.pagar_agora === 'nao' && !v.pre_ficha?.pagamento_confirmado && !v.comprovante_path && !v.pre_ficha?.pix_enviado_em);
 
 export function linkWhatsApp(numero, texto) {
   let n = String(numero || '').replace(/\D/g, '');

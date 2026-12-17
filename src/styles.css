@@ -465,3 +465,6 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 @media (max-width:420px){.pres-item{flex-wrap:wrap}.pres-acoes:not(.so){width:100%;justify-content:flex-end}}
 .secao-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px}
 .ar-blocos li.ar-feito{opacity:.45}
+.fx-pix__qr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.fx-pix__qr img{background:#fff;border-radius:10px;padding:6px;width:180px;height:180px}
+.fx-pix__qr .fx-ajuda{flex:1 1 160px}
