@@ -13,14 +13,14 @@ I'm making a scroll-driven website for a Catholic vocations ministry (Carmelite 
 ATTACHED FILES
 - k0-capela.png: the first frame of the film (a dark chapel with a lit painting, seen from behind young people in pews). Already done.
 - k1-dentro.png: the world inside that painting (a young man with full curly hair, t-shirt and jeans, at the foot of a mountain with a tiny chapel on the summit, the sea on the left). Already done. This is the STYLE MASTER: every image and every video frame must look like this painting.
-- 1-aspirante.png, 2-postulante.png, 3-novico.png, 4-frei.png: clothing and face references for the SAME young man in each stage of formation. Use only his face, short hair and clothes; ignore their dark background and glow, and always paint him in the oil painting style of k1.
+- 1-aspirante.png, 2-postulante.png, 3-novico.png, 4-frei.png: clothing and face references for the SAME young man in each stage of formation. Use only his face and clothes (from the aspirant on, his head is shaved, unlike the figures); ignore their dark background and glow, and always paint him in the oil painting style of k1.
 
-THE STORY: the same young man climbs the mountain, and his clothes change at each stage.
+THE STORY: the same young man climbs the mountain, and his clothes change at each stage. Only the vocacionado keeps his full hair; from the aspirant on, his head is shaved.
 - k1 Vocacionado: t-shirt and jeans, full natural curly hair.
-- Aspirante: short-cropped hair, beige polo shirt, dark brown trousers, brown leather belt, small wooden cross on a leather cord.
-- Postulante: short hair, simple knee-length brown hooded tunic over brown trousers, sandals, metal cross on a black cord.
-- Novice: short hair, long beige habit with wide sleeves, dark brown scapular hanging down the front and back, brown hood, sandals, crucifix.
-- Friar: short hair, dark brown habit with a cream-white hooded cape over the shoulders, sandals, crucifix.
+- Aspirante: head shaved (buzz cut, almost to the scalp), beige polo shirt, dark brown trousers, brown leather belt, small wooden cross on a leather cord.
+- Postulante: head shaved (buzz cut), simple knee-length brown hooded tunic over brown trousers, sandals, metal cross on a black cord.
+- Novice: head shaved (buzz cut), long beige habit with wide sleeves, dark brown scapular hanging down the front and back, brown hood, sandals, crucifix.
+- Friar: head shaved (buzz cut), dark brown habit with a cream-white hooded cape over the shoulders, sandals, crucifix.
 
 RULES FOR ALL IMAGES
 - 16:9 landscape, 1920x1080.

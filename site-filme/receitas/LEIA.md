@@ -16,10 +16,10 @@ São **8 imagens** (k0 a k7) e **7 vídeos de 5 segundos** (c1 a c7). Cada víde
 | fase | roupa | cabelo | figura |
 |---|---|---|---|
 | Vocacionado | roupa comum do dia a dia (camiseta, calça jeans) | **inteiro** | (não precisa) |
-| Aspirantado | camisa polo bege, calça marrom-escura, cinto de couro, cruz de madeira num cordão de couro | curto, raspado nas laterais | `1-aspirante.png` |
-| Postulantado | túnica marrom simples com capuz, até abaixo do joelho, sobre calça marrom; sandálias; cruz de metal no cordão | curto | `2-postulante.png` |
-| Noviciado | hábito bege comprido de mangas largas, escapulário marrom na frente e capuz marrom; sandálias; crucifixo | curto | `3-novico.png` |
-| Frei | hábito marrom com a capa creme com capuz sobre os ombros; sandálias; crucifixo | curto | `4-frei.png` |
+| Aspirantado | camisa polo bege, calça marrom-escura, cinto de couro, cruz de madeira num cordão de couro | **raspado** | `1-aspirante.png` |
+| Postulantado | túnica marrom simples com capuz, até abaixo do joelho, sobre calça marrom; sandálias; cruz de metal no cordão | **raspado** | `2-postulante.png` |
+| Noviciado | hábito bege comprido de mangas largas, escapulário marrom na frente e capuz marrom; sandálias; crucifixo | **raspado** | `3-novico.png` |
+| Frei | hábito marrom com a capa creme com capuz sobre os ombros; sandálias; crucifixo | **raspado** | `4-frei.png` |
 
 Nas imagens k3 a k6, **anexe também a figura da fase**, além da imagem anterior. O prompt já diz qual é a "Image 2".
 O fundo escuro e o brilho das figuras não devem ir para a pintura: o prompt pede só a roupa e o rosto.
