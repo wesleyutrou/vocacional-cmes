@@ -77,6 +77,7 @@ create table if not exists public.inscricoes (
   ensino_medio text not null check (ensino_medio in ('completo','cursando','incompleto')),
   vocacao_regressa boolean not null,
   regressa_detalhe text,
+  ensino_medio_detalhe text,            -- cursando: quando conclui; não concluiu: o motivo de ter parado
   como_conheceu text,
   ciente_sao_paulo boolean not null default false,
   consentimento boolean not null check (consentimento),
@@ -145,6 +146,7 @@ create table if not exists public.vocacionados (
   comprovante_path text
 );
 
+alter table public.inscricoes add column if not exists ensino_medio_detalhe text; -- bancos criados antes da coluna
 alter table public.inscricoes drop constraint if exists inscricoes_vocacionado_fk;
 alter table public.inscricoes add constraint inscricoes_vocacionado_fk
   foreign key (vocacionado_id) references public.vocacionados(id) on delete set null;

@@ -29,11 +29,6 @@ const semana = (s) => deIso(s).toLocaleDateString('pt-BR', { weekday: 'long' }).
 const diaCurto = (s) => `${semana(s)}, ${deIso(s).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
 const noDia = (s) => (deIso(s).getDay() % 6 === 0 ? 'no ' : 'na ') + diaCurto(s); // no sábado / na sexta
 
-const CASAS = {
-  postulantado: { src: './img/casas/postulantado.webp', leg: 'Convento Santa Teresa · Barretos, SP', alt: 'Convento Santa Teresa, casa do postulantado, em Barretos, São Paulo' },
-  noviciado: { src: './img/casas/noviciado.webp', leg: 'Casa do noviciado · Parelheiros, SP', alt: 'Casa do noviciado, com alpendre em arcos de pedra, em Parelheiros, São Paulo' },
-};
-
 export default function PreFicha() {
   const { token } = useParams();
   const chave = `cmes-ficha2b-${token}`;
@@ -161,7 +156,6 @@ export default function PreFicha() {
       { grade: true, ajuda: 'É só uma previsão, para os freis se organizarem.' }),
     vem && f.saida_data && O('Datas', 'hora_saida', `E que horas, mais ou menos, você sai ${noDia(f.saida_data)}?`, [...HORAS, 'Ainda não sei'], { grade: true }),
 
-    { pausa: 'postulantado', frase: 'Agora, um pouco de quem você é: estudos, família e fé.' },
     O('Estudos e trabalho', 'ens_fundamental', 'Ensino fundamental', ESC),
     O('Estudos e trabalho', 'ens_medio', 'Ensino médio', ESC),
     O('Estudos e trabalho', 'ens_superior', 'Ensino superior', ESC),
@@ -191,7 +185,6 @@ export default function PreFicha() {
     f.acomp_outra === 'Sim' && T('Vida cristã', 'acomp_outra_qual', 'Em qual congregação?'),
     O('Vida cristã', 'deseja_padre', 'Você deseja ser padre?', ['Sim', 'Não', 'Ainda não sei']),
 
-    { pausa: 'noviciado', frase: 'Quase lá. Só o que precisamos para cuidar bem de você no retiro.' },
     T('Para o retiro', 'medicamento', 'Usa algum medicamento contínuo? Qual?'),
     T('Para o retiro', 'alergias', 'Tem alguma alergia ou restrição alimentar?'),
     T('Para o retiro', 'hobbies', 'Quais são seus esportes e hobbies?'),
@@ -245,7 +238,7 @@ export default function PreFicha() {
 
   if (ok) return (
     <Moldura>
-      <figure className="fx-casa fx-casa--fim"><img src={CASAS.noviciado.src} alt={CASAS.noviciado.alt} /></figure>
+      <img className="fx-logo-fim" src="./escudo.png" alt="Escudo dos Carmelitas Mensageiros do Espírito Santo" width="166" height="220" />
       <h1 className="fx-titulo">Obrigado, {info.nome}.</h1>
       <p className="fx-texto">{vem ? 'Sua presença está confirmada. Esperamos você com alegria!' : 'Recebemos sua resposta. A equipe vocacional vai falar com você.'}</p>
       {vem && f.pagar_agora === 'nao' && <p className="fx-texto fx-texto--leve">Lembre de enviar o comprovante da contribuição pelo WhatsApp do vocacional.</p>}
@@ -254,7 +247,6 @@ export default function PreFicha() {
     </Moldura>
   );
 
-  const casa = p.pausa && CASAS[p.pausa];
   const vazio = p.tipo === 'texto' ? !(f[p.k] || '').trim() : p.tipo === 'multi' ? !(f[p.k] || []).length : !!p.opcional;
   const temPular = p.opcional && vazio;
   // escolha única sem resposta ainda: sem botão "Seguir" (tocar na opção já avança)
@@ -262,18 +254,13 @@ export default function PreFicha() {
 
   return (
     <Moldura progresso={n / (passos.length - 1)}>
-      <form key={n} className={'fx-passo' + (casa ? ' fx-passo--pausa' : '')} onSubmit={seguir} noValidate>
+      <form key={n} className="fx-passo" onSubmit={seguir} noValidate>
         {p.abertura ? (
           <>
             <p className="fx-bloco">Ficha 2 · antes do encontro</p>
             <h1 className="fx-pergunta">Olá, {info.nome}.</h1>
             <p className="fx-texto">Sua inscrição foi aprovada. Agora, algumas perguntas rápidas, uma de cada vez, para cuidarmos da sua chegada e o frei conhecer você melhor.</p>
             {info.ja_enviou && <div className="fx-nota">Você já enviou esta ficha. Se enviar de novo, as respostas serão atualizadas.</div>}
-          </>
-        ) : casa ? (
-          <>
-            <figure className="fx-casa"><img src={casa.src} alt={casa.alt} /><figcaption><b>A casa de verdade</b> {casa.leg}</figcaption></figure>
-            <p className="fx-pergunta">{p.frase}</p>
           </>
         ) : (
           <>

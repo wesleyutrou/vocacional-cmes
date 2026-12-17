@@ -5,6 +5,37 @@ import { encontroAtual } from '../../lib/encontros.js';
 import { dt, linkWhatsApp, mensagemAcolhimento, mensagemAprovacao } from '../../lib/config.js';
 import Avatar from '../../components/Avatar.jsx';
 
+const ENSINO = { completo: 'Concluído', cursando: 'Cursando', incompleto: 'Não concluído' };
+const dataBr = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
+
+// Tudo o que o jovem respondeu na Ficha 1, na ordem das perguntas, para a equipe ler antes de decidir
+function FichaCompleta({ i }) {
+  const linhas = [
+    ['Ciente de que o vocacional é em São Paulo, capital', i.ciente_sao_paulo ? 'Sim' : 'Não'],
+    ['Nome completo', i.nome],
+    ['Nascimento', `${dataBr(i.nascimento)} (${idade(i.nascimento)} anos)`],
+    ['Cidade', `${i.cidade}/${i.uf}`],
+    ['E-mail', i.email || 'Não tem e-mail'],
+    ['Foto', i.foto_path ? 'Enviou, com autorização de uso' : 'Não enviou'],
+    ['Redes sociais', i.redes_sociais || '—'],
+    ['Já esteve em seminário, instituto, nova comunidade ou ordem', i.vocacao_regressa ? `Sim · ${i.regressa_detalhe || 'sem detalhe'}` : 'Não'],
+    ['Ensino médio', (ENSINO[i.ensino_medio] || i.ensino_medio) + (i.ensino_medio_detalhe ? ` · ${i.ensino_medio_detalhe}` : '')],
+    ['WhatsApp', i.whatsapp],
+    ['Como conheceu', i.como_conheceu || '—'],
+    ['Consentimento (LGPD)', i.consentimento ? 'Sim' : 'Não'],
+    ['Enviada em', dt(i.criado_em.slice(0, 10))],
+  ];
+  return (
+    <details className="ficha-completa">
+      <summary>Ver ficha completa</summary>
+      <div className="ficha-completa__corpo">
+        {i.foto_path && <Avatar nome={i.nome} foto={i.foto_path} lg />}
+        <dl>{linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+    </details>
+  );
+}
+
 const ABAS = [['pre_aprovada', 'Pré-aprovadas'], ['outras', 'Reprovadas pela triagem / em espera'], ['decididas', 'Já decididas']];
 
 export default function Fichas() {
@@ -85,9 +116,10 @@ export default function Fichas() {
           </div>
           <div className="small">
             WhatsApp {i.whatsapp}{i.email ? ` · ${i.email}` : ''}<br />
-            Ensino médio: {i.ensino_medio} · Conheceu por: {i.como_conheceu || '—'}
+            Ensino médio: {ENSINO[i.ensino_medio] || i.ensino_medio}{i.ensino_medio_detalhe ? ` (${i.ensino_medio_detalhe})` : ''} · Conheceu por: {i.como_conheceu || '—'}
             {i.vocacao_regressa && <><br /><span style={{ color: 'var(--fire)' }}>Vocação regressa: {i.regressa_detalhe || 'sem detalhe'}</span></>}
           </div>
+          <FichaCompleta i={i} />
 
           {i.status === 'nova' ? (
             <div className="stack" style={{ gap: 8 }}>

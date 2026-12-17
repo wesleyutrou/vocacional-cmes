@@ -355,3 +355,33 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .fx-cal__dia.meio.sab{border-radius:0 22px 22px 0}
 .fx-cal__dia.ini.sab{border-radius:22px}
 .fx-cal__dia.fim.dom{border-radius:22px}
+
+/* Ficha 1: enquadrar o rosto, sugestões de cidade, redes e o escudo no fim */
+.fx-rosto-caixa{display:flex;flex-direction:column;align-items:center;gap:10px}
+.fx-rosto{position:relative;width:220px;height:220px;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;border:2px solid var(--fx-ouro);background:rgba(244,234,217,.04);user-select:none}
+.fx-rosto:active{cursor:grabbing}
+.fx-rosto img{position:absolute;max-width:none;pointer-events:none}
+.fx-zoom{display:flex;align-items:center;gap:10px;color:var(--fx-dim);font-size:14px}
+.fx-zoom input{width:160px;accent-color:var(--fx-ouro)}
+.fx-rosto-caixa .fx-ajuda{text-align:center;margin:0}
+.fx-foto:has(.fx-rosto-caixa){grid-template-columns:1fr}
+.fx-foto:has(.fx-rosto-caixa) .fx-foto__txt{text-align:center}
+.fx-foto__trocar{position:relative;display:inline-block;margin-top:8px;color:var(--fx-ouro);font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fx-foto__trocar input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.fx-foto__trocar:focus-within{outline:2px solid var(--fx-ouro);outline-offset:3px}
+.fx-sugestoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fx-passo > .fx-campo{margin-top:14px}
+.fx-i--area{resize:vertical;min-height:96px;font-size:20px;line-height:1.4}
+.fx-logo-fim{display:block;width:120px;height:auto;margin:0 auto 8px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.5))}
+
+/* Pré-triagem: a ficha completa, aberta sob demanda */
+.ficha-completa summary{cursor:pointer;font-weight:600;color:var(--gold);min-height:40px;display:flex;align-items:center}
+.ficha-completa__corpo{display:flex;gap:16px;align-items:flex-start;padding-top:8px;flex-wrap:wrap}
+.ficha-completa dl{margin:0;flex:1;min-width:240px;display:grid;gap:8px}
+.ficha-completa dl div{display:grid;grid-template-columns:minmax(140px,40%) 1fr;gap:12px;border-bottom:1px solid var(--line, rgba(0,0,0,.08));padding-bottom:6px}
+.ficha-completa dt{color:var(--muted, #6b6258);font-size:14px}
+.ficha-completa dd{margin:0;font-size:15px;overflow-wrap:anywhere}
+@media (max-width:560px){.ficha-completa dl div{grid-template-columns:1fr;gap:2px}}
+.fx-voltar{white-space:nowrap}
+.fx-acoes__dir .fx-pular{white-space:nowrap}
+@media (max-width:420px){.fx-acoes__dir:has(.fx-pular + .fx-seguir){flex-wrap:wrap-reverse;justify-content:flex-end;gap:2px 6px}}
