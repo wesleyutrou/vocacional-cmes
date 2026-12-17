@@ -23,6 +23,7 @@ export default function Atendimento() {
   const [obs, setObs] = useState([]);
   const [alertasAbertos, setAlertasAbertos] = useState([]);
   const [etapa, setEtapa] = useState(encontroId ? 'presenca' : 'escolha');
+  const [caminho, setCaminho] = useState([]); // as etapas por onde passou, para o "Voltar" desfazer um passo de cada vez
   const [presente, setPresente] = useState(null);
   const [motivo, setMotivo] = useState('');
   const [blocos, setBlocos] = useState(() => { try { return JSON.parse(localStorage.getItem(chave)) || vazio(); } catch { return vazio(); } });
@@ -53,6 +54,22 @@ export default function Atendimento() {
 
   useEffect(() => { try { localStorage.setItem(chave, JSON.stringify(blocos)); } catch { /* sem armazenamento */ } }, [blocos, chave]);
 
+  // avançar guarda a etapa atual; "Voltar" volta um passo (na leitura, um bloco de cada vez) e, no começo, sai para a ficha.
+  // Nada se perde ao voltar: os blocos ficam no rascunho deste aparelho até finalizar.
+  const ir = (nova) => { setCaminho((c) => [...c, etapa]); setEtapa(nova); setErro(''); window.scrollTo(0, 0); };
+  function voltar() {
+    ditado.parar?.(); setErro(''); setVerificar(false);
+    if (etapa === 'leitura' && idx > 0) return setIdx(idx - 1);
+    if (!caminho.length) return nav(`/vocacionado/${vocId}`);
+    const anterior = caminho[caminho.length - 1];
+    setCaminho((c) => c.slice(0, -1));
+    if (anterior === 'leitura') setIdx(BLOCOS.length - 1);
+    setEtapa(anterior); window.scrollTo(0, 0);
+  }
+  const rotuloVoltar = etapa === 'leitura' && idx > 0 ? 'Bloco anterior'
+    : !caminho.length ? 'Voltar para a ficha'
+      : { presenca: 'Voltar para a presença', escolha: 'Voltar para a escolha', leitura: 'Voltar para a leitura', audio: 'Voltar para a escolha' }[caminho[caminho.length - 1]] || 'Voltar';
+
   const setBloco = (i, patch) => setBlocos((bs) => bs.map((b, j) => (j === i ? { ...b, ...patch } : b)));
   const ditado = useDitado((t) => setBlocos((bs) => bs.map((b, j) => (j === idx ? { ...b, texto: (b.texto ? b.texto.trim() + ' ' : '') + t, conversado: true } : b))));
 
@@ -61,14 +78,14 @@ export default function Atendimento() {
     if (presente === null) return setErro('Marque se o vocacionado esteve presente.');
     const { error } = await supabase.from('presencas').upsert({ vocacionado_id: vocId, encontro_id: encontroId, presente, motivo: presente ? null : motivo || null }, { onConflict: 'vocacionado_id,encontro_id' });
     if (error) return setErro('Não foi possível salvar a presença.');
-    if (presente) setEtapa('escolha'); else nav(-1);
+    if (presente) ir('escolha'); else nav(`/vocacionado/${vocId}`, { replace: true });
   }
 
   async function aoFotografar(e) {
     const file = e.target.files?.[0];
     if (!file) return;
     setSalvando(true); setErro('');
-    try { setFotoPath(await enviarArquivo('folhas', file, `${vocId}/`)); setEtapa('leitura'); setIdx(0); }
+    try { setFotoPath(await enviarArquivo('folhas', file, `${vocId}/`)); ir('leitura'); setIdx(0); }
     catch { setErro('Não foi possível enviar a foto. Tente de novo ou leia bloco a bloco.'); }
     finally { setSalvando(false); }
   }
@@ -84,7 +101,8 @@ export default function Atendimento() {
     }));
     setDoAudio(novos);
     setTranscricao(t || '');
-    setEtapa('revisao');
+    setCaminho((c) => [...c.filter((x) => x !== 'audio')]); // voltar da revisão leva à escolha, não a gravar de novo
+    setEtapa('revisao'); window.scrollTo(0, 0);
   }
 
   function tocarMicrofone() {
@@ -96,7 +114,7 @@ export default function Atendimento() {
   function avancar(emBranco) {
     ditado.parar();
     if (emBranco) setBloco(idx, { texto: '', conversado: null });
-    if (idx >= BLOCOS.length - 1) setEtapa('revisao'); else setIdx(idx + 1);
+    if (idx >= BLOCOS.length - 1) ir('revisao'); else setIdx(idx + 1);
   }
 
   const pendentes = blocos.map((b, i) => i).filter((i) => !temTexto(blocos[i]) && blocos[i].conversado !== false);
@@ -129,6 +147,10 @@ export default function Atendimento() {
 
   return (
     <div className="stack narrow" style={{ margin: '0 auto', width: '100%' }}>
+      <button type="button" className="voltar" onClick={voltar} disabled={salvando}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        {rotuloVoltar}
+      </button>
       <div className="row" style={{ gap: 12 }}>
         <Avatar nome={v?.nome || ''} foto={v?.foto_path} />
         <div><b>{v?.nome || '…'}</b><div className="small muted">{titulo}</div></div>
@@ -163,12 +185,12 @@ export default function Atendimento() {
             <span className="num" style={{ width: 44, height: 44, borderRadius: 12 }}>📷</span>
             <span><b>Fotografar o verso da folha</b><br /><span className="small muted">A foto fica guardada junto do atendimento</span></span>
           </label>
-          <button className="item" onClick={() => { setEtapa('leitura'); setIdx(0); }}>
+          <button className="item" onClick={() => { ir('leitura'); setIdx(0); }}>
             <span className="num" style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--info-mid)' }}>🎙</span>
             <span><b>Ler a folha bloco a bloco</b><br /><span className="small muted">Você fala e o texto aparece escrito</span></span>
           </button>
           {audioPronto && (
-            <button className="item" onClick={() => setEtapa('audio')}>
+            <button className="item" onClick={() => ir('audio')}>
               <span className="num" style={{ width: 44, height: 44, borderRadius: 12, background: '#2b1d10' }}><span className="ar-ponto" aria-hidden="true" /></span>
               <span><b>Gravar o meu áudio-resumo</b><br /><span className="small muted">Você fala o resumo, o texto chega nos 9 blocos e você revisa</span></span>
             </button>
@@ -178,7 +200,7 @@ export default function Atendimento() {
         </div>
       )}
 
-      {etapa === 'audio' && <AudioResumo onPronto={aplicarAudio} onCancelar={() => setEtapa('escolha')} />}
+      {etapa === 'audio' && <AudioResumo onPronto={aplicarAudio} onCancelar={voltar} />}
 
       {etapa === 'leitura' && (
         <div className="stack">
@@ -202,7 +224,7 @@ export default function Atendimento() {
             <button className="btn" onClick={() => avancar(true)}>Ficou em branco</button>
             <button className="btn primary" onClick={() => avancar(false)}>{idx >= BLOCOS.length - 1 ? 'Revisar ficha' : 'Próximo bloco'}</button>
           </div>
-          {idx > 0 && <button className="linkbtn" onClick={() => { ditado.parar(); setIdx(idx - 1); }}>Voltar ao bloco anterior</button>}
+          <button className="linkbtn" onClick={voltar}>{idx > 0 ? 'Voltar ao bloco anterior' : rotuloVoltar}</button>
         </div>
       )}
 
@@ -242,7 +264,7 @@ export default function Atendimento() {
                 <div key={i} className="stack" style={{ gap: 8, paddingTop: 10, borderTop: '1px solid var(--fire-line)' }}>
                   <span>Faltou o bloco <b>{blocos[i].bloco}</b>. Você conversou sobre isso com o jovem?</span>
                   <div className="grid2" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
-                    <button className="btn sm" onClick={() => { setIdx(i); setEtapa('leitura'); setVerificar(false); }}>Conversei, vou completar</button>
+                    <button className="btn sm" onClick={() => { setIdx(i); ir('leitura'); setVerificar(false); }}>Conversei, vou completar</button>
                     <button className="btn sm danger" onClick={() => setBloco(i, { conversado: false })}>Não conversei</button>
                   </div>
                 </div>
@@ -257,7 +279,7 @@ export default function Atendimento() {
           )}
           {erro && <div className="note warn" role="alert">{erro}</div>}
           <button className="btn primary block" style={{ minHeight: 52 }} onClick={finalizar} disabled={salvando}>{salvando ? 'Salvando…' : 'Finalizar ficha'}</button>
-          <button className="linkbtn" onClick={() => { setIdx(0); setEtapa('leitura'); }}>Voltar para a leitura</button>
+          <button className="linkbtn" onClick={voltar}>{rotuloVoltar}</button>
         </div>
       )}
     </div>
