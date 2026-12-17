@@ -52,10 +52,14 @@ for (const cap of clips) {
       { name: 'landscape', right: join(target, cap), w: 1440, h: 812, q: 78,
         make: (img) => img.resize(1440, 812, { fit: 'fill', kernel: 'lanczos3' }) },
       { name: 'upright', right: join(target, 'portrait', cap), w: 608, h: 1080, q: 70, make: (img, f) => {
-        const [a, b] = pans[cap] ?? [0, 0];
+        // the offsets are keys spread evenly over the clip ([a, b] or more), eased between each pair
+        const keys = pans[cap] ?? [0, 0];
         const t = pngs.length > 1 ? pngs.indexOf(f) / (pngs.length - 1) : 0;
-        const e = t * t * (3 - 2 * t);
-        const left = Math.max(0, Math.min(width - 608, Math.round(crop.left + (a + (b - a) * e) * (width / 1920))));
+        const seg = Math.min(keys.length - 2, Math.floor(t * (keys.length - 1)));
+        const u = t * (keys.length - 1) - seg;
+        const e = u * u * (3 - 2 * u);
+        const off = keys[seg] + (keys[seg + 1] - keys[seg]) * e;
+        const left = Math.max(0, Math.min(width - 608, Math.round(crop.left + off * (width / 1920))));
         return img.extract({ ...crop, left });
       } },
     ];

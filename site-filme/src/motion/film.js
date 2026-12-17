@@ -22,11 +22,12 @@ import { clamp, REDUCED } from './ease.js';
 const CHAPTERS = [
   { track: 0, base: 'c1', screens: 3.2 }, // a capela: a câmera passa entre os jovens e entra no quadro
   { track: 0, base: 'c2', screens: 3.2, seam: true }, // o primeiro passo: ele olha a capela e começa a subir a trilha
+  { track: 0, base: 'c3', screens: 5.6, seam: true }, // a oliveira: ele passa atrás do tronco e sai na horta do aspirantado (ida + volta ao contrário)
   { track: 1, base: 'c1', screens: 3.2, reverse: true }, // o c1 tocado de trás para a frente: do quadro de volta à capela, para o convite
 ];
 // screens still on the last frame of each rail before what comes next (the final gallery, before the footer). The engine
 // takes more than one rail, with page sections between them; Uvra uses just one, so the film runs without interruption.
-// trilho 1: a trilha parada no fim do c2, com "E chama passo a passo"; trilho 2: o convite final
+// trilho 1: a horta do aspirantado parada no fim do c3; trilho 2: o convite final
 const STOP = [1.6, 1.4];
 const BLEND = 0.15; // screens of blending at a seam
 const JUMP = 1.5; // a link farther than this (in screens) cuts through the veil
