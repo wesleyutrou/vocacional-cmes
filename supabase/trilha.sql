@@ -43,12 +43,20 @@ create table if not exists public.trilha_config (
 );
 insert into public.trilha_config (id) values (1) on conflict (id) do nothing;
 
--- Exemplos, só para a equipe ver como fica. NÃO são os vídeos reais: o Frei Douglas aprova a trilha de verdade.
+-- Temas genéricos de discernimento, para a trilha já ter forma. Vêm marcados como exemplo (selo só para a equipe; o
+-- jovem não vê): o Frei Douglas aprova, troca, tira ou reordena na tela Trilha, e cada vídeo ganha o seu link lá.
 insert into public.trilha_videos (ordem, titulo, contexto, pergunta, exemplo)
 select * from (values
-  (1, 'EXEMPLO · Vídeo 1 (tema a definir)', 'EXEMPLO: aqui vai uma frase curta que situa o vídeo.', 'EXEMPLO: uma pergunta simples para levar ao próximo encontro?', true),
-  (2, 'EXEMPLO · Vídeo 2 (tema a definir)', 'EXEMPLO: frase de contexto do segundo vídeo.', 'EXEMPLO: pergunta de reflexão do segundo vídeo?', true),
-  (3, 'EXEMPLO · Vídeo 3 (tema a definir)', 'EXEMPLO: frase de contexto do terceiro vídeo.', '', true)
+  (1, 'Toda vida é um chamado', 'Antes de qualquer caminho, Deus chama cada um pelo nome: à vida, à fé e a amar.', 'Quando você percebeu pela primeira vez essa inquietação?', true),
+  (2, 'Escutar no silêncio', 'Discernir começa por escutar. Sem oração, a vocação vira só uma ideia.', 'Como está hoje o seu tempo de oração pessoal?', true),
+  (3, 'Quem sou eu diante de Deus', 'A sua história, a sua família e os seus dons também falam do chamado.', 'Que dons você reconhece em você, e como gostaria de usá-los?', true),
+  (4, 'Os caminhos da vocação', 'Matrimônio, sacerdócio e vida consagrada: caminhos diferentes para a mesma santidade.', 'Qual desses caminhos mais mexe com você, e por quê?', true),
+  (5, 'A vida consagrada', 'Castidade, pobreza e obediência não são perdas: são um jeito de amar com o coração livre.', 'Qual dos três votos parece mais difícil para você hoje?', true),
+  (6, 'O Carmelo: contemplar para evangelizar', 'Oração, vida fraterna e missão: o jeito carmelita de seguir Jesus.', 'O que mais chamou a sua atenção nesse jeito de viver?', true),
+  (7, 'Medos e resistências', 'Quem é chamado também sente medo. Dar nome ao medo é o primeiro passo para atravessá-lo.', 'O que mais pesa quando você pensa em dar um passo?', true),
+  (8, 'Maria, o sim que confia', 'Maria não viu o caminho inteiro, e mesmo assim disse sim.', 'Que pequeno sim você pode dar nesta semana?', true),
+  (9, 'O Espírito Santo que guia', 'Discernir não é decidir sozinho: é deixar-se conduzir pelo Espírito, com quem acompanha você.', 'O que você precisa conversar com o seu acompanhador?', true),
+  (10, 'O próximo passo', 'Ninguém sobe vendo o caminho inteiro. Basta o próximo passo.', 'Qual seria, hoje, o seu próximo passo concreto?', true)
 ) as x(ordem, titulo, contexto, pergunta, exemplo)
 where not exists (select 1 from public.trilha_videos);
 

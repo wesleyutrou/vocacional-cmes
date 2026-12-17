@@ -30,12 +30,18 @@ export default function Trilha() {
       </header>
 
       <ol className="tr-caminho" aria-label="O caminho da trilha">
-        {Array.from({ length: info.fechados }, (_, k) => (
-          <li key={'f' + k} className="tr-ponto tr-ponto--fechado" aria-label="Próximo passo, ainda fechado">
+        {info.fechados > 1 && (
+          <li className="tr-ponto tr-ponto--fechado" aria-label={`Mais ${info.fechados - 1} passos adiante, ainda fechados`}>
             <span className="tr-marco" aria-hidden="true" />
-            <span className="tr-fechado">{k === info.fechados - 1 ? 'O próximo passo' : 'Mais adiante'} · ainda fechado</span>
+            <span className="tr-fechado">{info.fechados === 2 ? 'Mais 1 passo adiante' : `Mais ${info.fechados - 1} passos adiante`} · ainda fechados</span>
           </li>
-        )).reverse()}
+        )}
+        {info.fechados > 0 && (
+          <li className="tr-ponto tr-ponto--fechado" aria-label="O próximo passo, ainda fechado">
+            <span className="tr-marco" aria-hidden="true" />
+            <span className="tr-fechado">O próximo passo · ainda fechado</span>
+          </li>
+        )}
 
         {agora ? (
           <li className="tr-ponto tr-ponto--agora">

@@ -7,12 +7,12 @@ export const linkTrilha = (token) => `${window.location.origin}${window.location
 const primeiro = (nome) => (nome || '').trim().split(/\s+/)[0] || '';
 
 export function mensagemLiberacao({ nome, titulo, link }) {
-  return `Olá, ${primeiro(nome)}, paz e bem! Liberei o próximo vídeo da sua trilha: ${titulo}. Assista com calma e, se quiser, anote o que ficou para conversarmos no próximo encontro: ${link}`;
+  return `A Paz de Jesus, ${primeiro(nome)}! Liberei o próximo vídeo da sua trilha: ${titulo}. Assista com calma e, se quiser, anote o que ficou para conversarmos no próximo encontro: ${link}`;
 }
 
 // lembrete gentil: o frei decide se manda ou se espera
 export function mensagemLembrete({ nome, titulo, link }) {
-  return `Olá, ${primeiro(nome)}, paz e bem! Passando só para lembrar do vídeo da sua trilha, ${titulo}, quando você puder, com calma: ${link}`;
+  return `A Paz de Jesus, ${primeiro(nome)}! Passando só para lembrar do vídeo da sua trilha, ${titulo}, quando você puder, com calma: ${link}`;
 }
 
 // YouTube (watch, youtu.be, shorts, embed) → id; senão, um arquivo de vídeo direto
