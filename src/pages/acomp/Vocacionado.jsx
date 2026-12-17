@@ -15,11 +15,12 @@ const ROTULOS = {
   pastoral: 'Pastoral/movimento', outra_religiao: 'Outra religião', outra_religiao_qual: 'Qual religião', acomp_outra: 'Acompanhamento em outra congregação',
   acomp_outra_qual: 'Qual congregação', deseja_padre: 'Deseja ser padre', medicamento: 'Medicamento contínuo', alergias: 'Alergias/alimentação',
   hobbies: 'Esportes e hobbies', autoriza_imagem: 'Autoriza uso de imagem',
+  pagar_agora: 'Pagar pela ficha', sabe_chegar: 'Sabe chegar ao sítio',
 };
 
 export default function Vocacionado() {
   const { id } = useParams();
-  const { gestor } = useAuth();
+  const { gestor, perfil } = useAuth();
   const nav = useNavigate();
   const [v, setV] = useState(undefined);
   const [enc, setEnc] = useState(null);
@@ -140,6 +141,17 @@ export default function Vocacionado() {
             <a className="btn sm" href={linkWhatsApp(v.whatsapp, mensagemAprovacao({ nome: v.nome, encontro: enc, link: linkPre }))} target="_blank" rel="noreferrer">Reenviar link da pré-ficha</a>
             {v.comprovante_path && <button className="btn sm" onClick={verComprovante}>Ver comprovante</button>}
           </div>
+          {v.presenca_confirmada && (
+            <div className="row pag" style={{ justifyContent: 'space-between' }}>
+              <span><b>Contribuição</b><br /><span className="small muted">{pf.pagamento_confirmado
+                ? `Pagamento confirmado em ${dt(pf.pagamento_confirmado.em.slice(0, 10))}${pf.pagamento_confirmado.por ? ` por ${pf.pagamento_confirmado.por}` : ''}`
+                : v.comprovante_path ? 'O jovem anexou o comprovante na ficha: confira e confirme.'
+                  : pf.pagar_agora === 'nao' ? 'Vai enviar o comprovante pelo WhatsApp do vocacional.' : 'Ainda sem comprovante.'}</span></span>
+              {pf.pagamento_confirmado
+                ? <button className="linkbtn" onClick={() => atualizar({ pre_ficha: { ...pf, pagamento_confirmado: null } })}>Desfazer</button>
+                : <button className="btn sm primary" onClick={() => atualizar({ pre_ficha: { ...pf, pagamento_confirmado: { em: new Date().toISOString(), por: perfil?.nome || '' } } })}>Confirmar pagamento</button>}
+            </div>
+          )}
           <label className="f">Nova observação para o acompanhador
             <textarea className="i" value={novaObs} onChange={(e) => setNovaObs(e.target.value)} placeholder="Ex.: faltou entender a relação com a família." />
           </label>

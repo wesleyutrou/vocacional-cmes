@@ -18,7 +18,7 @@ export default function Vocacionados() {
   const [busca, setBusca] = useState('');
 
   useEffect(() => {
-    let q = supabase.from('vocacionados').select('id,nome,nascimento,cidade,uf,foto_path,status,acompanhador_id,pre_ficha_em,presenca_confirmada').order('nome');
+    let q = supabase.from('vocacionados').select('id,nome,nascimento,cidade,uf,foto_path,status,acompanhador_id,pre_ficha_em,presenca_confirmada,pre_ficha').order('nome');
     if (!gestor) q = q.eq('acompanhador_id', perfil.id);
     q.then(({ data }) => setLista(data || []));
     supabase.from('profiles').select('id,nome,papel').eq('ativo', true).order('nome').then(({ data }) => setEquipe(data || []));
@@ -74,6 +74,7 @@ export default function Vocacionados() {
               {v.status === 'ingressou' && <span className="pill ok">Ingressou</span>}
               {alertas[v.id] > 0 && <span className="pill warn">{alertas[v.id]} assunto(s) a tratar</span>}
               {!v.pre_ficha_em && v.status === 'ativo' && <span className="pill gray">Pré-ficha pendente</span>}
+              {gestor && v.presenca_confirmada && !v.pre_ficha?.pagamento_confirmado && <span className="pill info">Pagamento a confirmar</span>}
               {atender && presencas[v.id] === true && <span className="pill ok">Presente</span>}
               {atender && presencas[v.id] === false && <span className="pill warn">Faltou</span>}
             </span>

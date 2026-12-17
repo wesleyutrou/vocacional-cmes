@@ -7,6 +7,13 @@ export const PASTORAL = {
   whatsappVocacional: '(11) 00000-0000', // TROCAR pelo número oficial
   pix: 'TROCAR: chave PIX da Associação',
   enderecoSitio: 'Rua Tadao Inoue, 1863 · Colônia (Zona Sul) · São Paulo/SP · CEP 04875-005',
+  // Contribuição do encontro, como aparece na Ficha 2. O valor do encontro cadastrado em Encontros
+  // tem prioridade; este é só o valor usado quando o encontro não tem valor. CONFIRMAR os R$ 90.
+  contribuicao: {
+    valor: 90,
+    texto: 'Esse valor ajuda a cobrir os custos do encontro: a sua hospedagem e a alimentação nos dias em que você estiver no sítio.',
+    video: '', // link do vídeo que explica a contribuição (quando existir)
+  },
 };
 
 // Os 9 blocos do verso da folha (conversa com o acompanhador)
