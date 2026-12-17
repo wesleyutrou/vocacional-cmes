@@ -70,7 +70,7 @@ export default function Inicio() {
       )}
 
       {gestor && novas > 0 && (
-        <Link to="/fichas" className="note warn" style={{ textDecoration: 'none' }}><b>{novas} {novas === 1 ? 'ficha nova' : 'fichas novas'}</b> aguardando triagem.</Link>
+        <Link to="/triagem" className="note warn" style={{ textDecoration: 'none' }}><b>{novas} {novas === 1 ? 'ficha nova' : 'fichas novas'}</b> aguardando triagem.</Link>
       )}
 
       {!admin && (Object.keys(porVoc).length > 0 || obs.length > 0) && (

@@ -277,8 +277,6 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .fx-link{display:inline-flex;align-items:center;align-self:flex-start;text-decoration:none;height:auto;min-height:52px;padding:12px 22px;line-height:1.3}
 
 /* Menu com 7 itens (gestão) */
-.nav--muitos a{font-size:11px;letter-spacing:-.01em}
-@media(max-width:420px){.nav--muitos{padding-left:2px;padding-right:2px}.nav--muitos a{font-size:10px}.nav--muitos svg{width:20px;height:20px}}
 
 /* Integrações */
 .in-card{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:0 20px 40px -28px rgba(40,24,8,.55)}
@@ -385,3 +383,68 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .fx-voltar{white-space:nowrap}
 .fx-acoes__dir .fx-pular{white-space:nowrap}
 @media (max-width:420px){.fx-acoes__dir:has(.fx-pular + .fx-seguir){flex-wrap:wrap-reverse;justify-content:flex-end;gap:2px 6px}}
+
+/* Ficha 2: véspera no calendário, botões de rota, selo do final */
+.fx-cal__dia.vesp:not(.ini):not(.fim):not(.meio){box-shadow:inset 0 0 0 1px rgba(217,183,122,.55)}
+.fx-cal__leg{flex-wrap:wrap;gap:6px 16px}
+.fx-cal__leg span{display:inline-flex;align-items:center;gap:8px}
+.fx-cal__leg i.vesp{width:12px;height:12px;border-radius:4px;background:none;box-shadow:inset 0 0 0 1px rgba(217,183,122,.7)}
+.fx-rotas{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.fx-rotas .fx-chip{text-decoration:none}
+.fx-selo{display:inline-block;margin:0 auto 4px;padding:6px 14px;border-radius:999px;background:rgba(217,183,122,.14);border:1px solid rgba(217,183,122,.5);color:var(--fx-ouro);font:600 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em}
+
+/* Encontros: abrir e fechar */
+.enc-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.enc-linha__acoes{display:flex;gap:8px}
+.enc-linha--off .enc-linha__txt b{color:var(--muted)}
+
+/* Fichas: selo da mensagem ao lado do nome */
+.ficha-nome{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.selo{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap}
+.selo--falta{background:var(--fire-soft);color:var(--fire);border:1px solid var(--fire-line)}
+.selo--ok{background:var(--ok-soft);color:var(--ok);border:1px solid #bfdcc7}
+
+/* Menu: topo escuro com a marca e, no computador, as abas; no celular, barra embaixo com "Mais" */
+.topbar{background:linear-gradient(180deg,#2b1d10,#3a2714);border-bottom:0;color:#f4ead9;padding:10px max(16px,env(safe-area-inset-left)) 10px;padding-top:max(10px,env(safe-area-inset-top));box-shadow:0 6px 20px -12px rgba(40,24,8,.6)}
+.topbar .in{gap:12px}
+.topbar .escudo{width:28px;height:38px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.topbar__marca{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.topbar__marca b{font:600 19px/1.15 Lora,serif;color:#f4ead9}
+.topbar__marca span{font-size:12px;color:#cdb68f;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__eu{display:flex;align-items:center;gap:10px}
+.topbar__avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#d9b77a;color:#2b1d10;font:700 13px/1 Inter,sans-serif;flex-shrink:0}
+.topbar__quem{display:flex;flex-direction:column;line-height:1.2;max-width:200px}
+.topbar__quem b{font-size:14px;color:#f4ead9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__quem span{font-size:12px;color:#cdb68f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__sair{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(217,183,122,.35);background:transparent;color:#f4ead9;font:600 14px/1 Inter,sans-serif;cursor:pointer}
+.topbar__sair:hover{background:rgba(217,183,122,.12)}
+.topbar__sair svg{width:18px;height:18px}
+.topbar__sair:focus-visible,.menu-topo a:focus-visible{outline:2px solid #d9b77a;outline-offset:2px}
+.menu-topo{display:none}
+.nav a,.nav-mais{position:relative}
+.nav-mais{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px/1.2 Inter,sans-serif;color:var(--muted);background:none;border:0;padding:6px 0;min-height:48px;justify-content:center;cursor:pointer}
+.nav-mais.active{color:var(--gold)}
+.nav-mais svg{width:22px;height:22px}
+.nav-badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fire-mid);color:#fff;font:700 11px/18px Inter,sans-serif;font-style:normal;text-align:center}
+.mais-fundo{position:fixed;inset:0;z-index:6;background:rgba(30,20,10,.35)}
+.mais-folha{position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));background:#fff;border-radius:16px;padding:8px;box-shadow:0 20px 50px -10px rgba(40,24,8,.45);display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mais-folha a{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none;position:relative}
+.mais-folha a.active{background:var(--gold-soft);color:var(--gold)}
+.mais-folha svg{width:22px;height:22px;color:var(--gold)}
+@media (max-width:560px){.topbar__quem{display:none}.topbar__sair span{display:none}.topbar__sair{padding:0 10px}}
+@media (min-width:900px){
+  .topbar{padding-bottom:0}
+  .menu-topo{display:block;margin-top:10px}
+  .menu-topo .in{max-width:980px;margin:0 auto;display:flex;gap:2px}
+  .menu-topo a{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 14px 12px;color:#cdb68f;font:600 14px/1 Inter,sans-serif;text-decoration:none;border-radius:10px 10px 0 0}
+  .menu-topo a:hover{color:#f4ead9;background:rgba(244,234,217,.06)}
+  .menu-topo a.active{color:#2b1d10;background:var(--bg)}
+  .menu-topo svg{width:17px;height:17px}
+  .menu-topo .nav-badge{position:static;margin-left:2px}
+  .nav{display:none}
+  .wrap{padding-bottom:40px}
+}
+.voltar{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px 0 6px;margin-left:-6px;border:0;border-radius:10px;background:none;color:var(--gold);font:600 15px/1 Inter,sans-serif;cursor:pointer}
+.voltar:hover{background:var(--gold-soft)}
+.voltar svg{width:20px;height:20px}
+.voltar:focus-visible{outline:2px solid var(--gold);outline-offset:2px}

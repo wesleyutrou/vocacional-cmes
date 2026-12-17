@@ -36,7 +36,8 @@ export const CHEGADAS = [
   { id: 'tiete', nome: 'Rodoviária Tietê', video: '' },
   { id: 'barrafunda', nome: 'Rodoviária Barra Funda', video: '' },
   { id: 'jabaquara', nome: 'Rodoviária Jabaquara', video: '' },
-  { id: 'carro', nome: 'Moro em São Paulo / vou de carro ou carona', video: '' },
+  { id: 'carro', nome: 'Vou de carro ou carona', video: '' },
+  { id: 'sp', nome: 'Moro em São Paulo (transporte público)', video: '' },
 ];
 
 export const COMO_CONHECEU = ['Instagram', 'YouTube', 'Site', 'Feira vocacional', 'Indicação de amigo ou parente', 'Paróquia ou padre', 'Outro'];
@@ -68,21 +69,39 @@ export const PAPEIS = {
   admin: 'Administrador',
 };
 
+// O primeiro nome para cumprimentar, sem título na frente ("Frei Fulano" → "Fulano"). Vazio se não sobrar nome.
+const TITULOS = /^(frei|fr|padre|pe|pr|dom|irm[aã]o|ir|di[aá]cono|sr|sra|seminarista|sem)\.?$/i;
+export function primeiroNome(nome) {
+  return (nome || '').trim().split(/\s+/).find((p) => p && !TITULOS.test(p)) || '';
+}
+
 const dt = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '');
+
+const cumprimento = (nome) => { const n = primeiroNome(nome); return `A Paz de Jesus${n ? `, ${n}` : ''}! 🙏`; };
+export const reais = (v) => `R$ ${Number(v).toFixed(2).replace('.', ',')}`;
+// o valor da contribuição: o do encontro, ou o padrão de PASTORAL.contribuicao (o mesmo que a Ficha 2 mostra)
+export const valorContribuicao = (encontro) => Number(encontro?.valor_contribuicao) || PASTORAL.contribuicao.valor;
+
+// O que falta antes de mandar a mensagem de aprovação (a equipe vê na Triagem, antes de aprovar)
+export function pendenciasMensagem(encontro) {
+  const p = [];
+  if (!encontro) p.push('A data do próximo encontro ainda não está definida: cadastre (ou abra) o encontro em Encontros. Sem ela, a mensagem vai com “data a confirmar”.');
+  else if (!encontro.valor_contribuicao) p.push(`A contribuição deste encontro não está definida em Encontros: a mensagem e a Ficha 2 vão usar o valor padrão, ${reais(PASTORAL.contribuicao.valor)}.`);
+  return p;
+}
 
 // Mensagem de aprovação enviada pelo WhatsApp (com o link único da pré-ficha)
 export function mensagemAprovacao({ nome, encontro, link }) {
   const quando = encontro ? `${encontro.titulo}: ${dt(encontro.data_inicio)} a ${dt(encontro.data_fim)}` : 'próximo encontro vocacional (data a confirmar)';
-  const valor = encontro?.valor_contribuicao ? `R$ ${Number(encontro.valor_contribuicao).toFixed(2).replace('.', ',')}` : '[valor]';
-  return `A Paz de Jesus, ${nome.split(' ')[0]}! 🙏
+  return `${cumprimento(nome)}
 
 Sua inscrição no Vocacional CMES foi aprovada. Ficamos muito felizes!
 
-📅 ${quando}
+📅 ${quando} · em São Paulo, capital
 📍 Sítio dos Freis Carmelitas Mensageiros do E.S. · ${PASTORAL.enderecoSitio}
-💰 Contribuição: ${valor} (hospedagem e alimentação)
+💰 Contribuição: ${reais(valorContribuicao(encontro))}. Ela ajuda a cobrir a sua hospedagem e a alimentação nos dias do encontro. Você pode pagar pelo PIX já na ficha, ou depois, mandando o comprovante aqui.
 
-👉 Agora complete sua ficha, confirme sua presença e veja o vídeo de como chegar ao sítio, neste link:
+👉 Agora complete sua ficha, confirme sua presença e veja como chegar ao sítio, neste link:
 ${link}
 
 Estamos rezando por você!
@@ -91,7 +110,7 @@ Pastoral Vocacional – CMES`;
 
 // Mensagem de acolhimento para quem não pode seguir agora
 export function mensagemAcolhimento({ nome, motivo }) {
-  return `A Paz de Jesus, ${nome.split(' ')[0]}! 🙏
+  return `${cumprimento(nome)}
 
 Agradecemos de coração o seu desejo de caminhar conosco. Recebemos sua inscrição com muito carinho.
 

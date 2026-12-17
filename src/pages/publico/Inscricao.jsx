@@ -5,13 +5,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConfettiSubmitButton } from '../../components/ui/confetti-submit-button.jsx';
 import { supabase, enviarArquivo, idade } from '../../lib/supabase.js';
-import { COMO_CONHECEU } from '../../lib/config.js';
+import { COMO_CONHECEU, primeiroNome } from '../../lib/config.js';
 import { reduzir, paraArquivo } from '../../lib/arquivo.js';
 import { carregarCidades, buscarCidades, cidadesComNome } from '../../lib/cidades.js';
 import FotoRosto, { recortarRosto } from '../../components/FotoRosto.jsx';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
-const primeiro = (n) => (n || '').trim().split(/\s+/)[0] || '';
 const digitos = (s) => (s || '').replace(/\D/g, '');
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const CONFETE = ['#7e5a2a', '#a07a45', '#d9b77a', '#5c4220', '#c2611f'];
@@ -63,7 +62,7 @@ export default function Inscricao() {
   const campo = useRef(null);
   const put = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErro(''); };
   const set = (k) => (e) => put(k, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
-  const nome1 = primeiro(f.nome);
+  const nome1 = primeiroNome(f.nome);
   const nascimento = dataIso(f.nasc_txt);
   const anos = nascimento ? idade(nascimento) : null;
   const sugestoes = useMemo(() => {
@@ -121,7 +120,7 @@ export default function Inscricao() {
     { bloco: 'Sobre você', pergunta: 'Que bom ter você aqui. Para começar, qual é o seu nome completo?',
       campo: <input ref={campo} className="fx-i" value={f.nome} onChange={set('nome')} autoComplete="name" autoCapitalize="words" enterKeyHint="next" placeholder="Nome e sobrenome" aria-label="Nome completo" />,
       checa: () => (!f.nome.trim() ? 'Escreva o seu nome, por favor.' : f.nome.trim().split(/\s+/).length < 2 ? 'Falta o sobrenome. Pode escrever o nome completo?' : '') },
-    { bloco: 'Sobre você', pergunta: `Prazer, ${nome1}. Quando você nasceu?`,
+    { bloco: 'Sobre você', pergunta: nome1 ? `Prazer, ${nome1}. Quando você nasceu?` : 'Prazer. Quando você nasceu?',
       campo: (
         <>
           <input ref={campo} className="fx-i" inputMode="numeric" autoComplete="bday" enterKeyHint="next" value={f.nasc_txt}
@@ -214,7 +213,7 @@ export default function Inscricao() {
       checa: () => (digitos(f.whatsapp).length < 10 ? 'Escreva o número com DDD, só os números.' : '') },
     { bloco: 'Para conversar', pergunta: 'Como você conheceu os Carmelitas Mensageiros?', opcional: true,
       opcoes: COMO_CONHECEU.map((c) => [c, c]), chave: 'como_conheceu', checa: () => '', pular: true },
-    { bloco: 'Para conversar', pergunta: `Falta só isto, ${nome1}.`,
+    { bloco: 'Para conversar', pergunta: nome1 ? `Falta só isto, ${nome1}.` : 'Falta só isto.',
       campo: (
         <label className="fx-check">
           <input ref={campo} type="checkbox" checked={f.consentimento} onChange={set('consentimento')} />
@@ -283,7 +282,7 @@ export default function Inscricao() {
       <Topo />
       <main className="fx-palco">
         <img className="fx-logo-fim" src="./escudo.png" alt="Escudo dos Carmelitas Mensageiros do Espírito Santo" width="166" height="220" />
-        <h1 className="fx-titulo">Recebemos, {nome1}.</h1>
+        <h1 className="fx-titulo">Recebemos{nome1 ? `, ${nome1}` : ''}.</h1>
         <p className="fx-texto">Um frei vai ler com calma e responder pessoalmente pelo WhatsApp <b>{f.whatsapp}</b>.</p>
         <p className="fx-texto fx-texto--leve">Enquanto isso, estamos rezando por você.</p>
       </main>

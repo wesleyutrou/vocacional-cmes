@@ -60,7 +60,8 @@ function Rotas() {
       <Route path="/vocacionados" element={<Protegido so="equipe"><Vocacionados /></Protegido>} />
       <Route path="/vocacionado/:id" element={<Protegido so="equipe"><Vocacionado /></Protegido>} />
       <Route path="/atendimento/:vocId" element={<Protegido so="equipe"><Atendimento /></Protegido>} />
-      <Route path="/fichas" element={<Protegido so="gestor"><Fichas /></Protegido>} />
+      <Route path="/triagem" element={<Protegido so="gestor"><Fichas key="triagem" modo="triagem" /></Protegido>} />
+      <Route path="/fichas" element={<Protegido so="gestor"><Fichas key="fichas" modo="fichas" /></Protegido>} />
       <Route path="/trilha" element={<Protegido so="gestor"><TrilhaGestao /></Protegido>} />
       <Route path="/integracoes" element={<Protegido so="gestor"><Integracoes /></Protegido>} />
       <Route path="/cadastrar" element={<Protegido so="gestor"><Cadastrar /></Protegido>} />

@@ -5,16 +5,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase, enviarArquivo } from '../../lib/supabase.js';
-import { CHEGADAS, PASTORAL, dt } from '../../lib/config.js';
+import { CHEGADAS, PASTORAL, dt, primeiroNome } from '../../lib/config.js';
 import { reduzir, lerComoUrl, paraArquivo } from '../../lib/arquivo.js';
 
 const ESC = ['Completo', 'Cursando', 'Desistiu', 'Não fez'];
-const SACR = ['Batismo', '1ª Comunhão', 'Crisma'];
 const HORAS = ['7h', '8h', '9h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h'];
 const digitos = (s) => (s || '').replace(/\D/g, '');
 // os marcadores de config.js só aparecem depois de trocados pelo valor de verdade
 const definido = (v) => v && !/TROCAR|0000-0000/.test(v);
 const reais = (v) => `R$ ${Number(v).toFixed(2).replace('.', ',')}`;
+
+// CPF de verdade: os dois dígitos verificadores batem (e não é tudo igual, como 111.111.111-11)
+export function cpfValido(v) {
+  const d = digitos(v);
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = (n) => { let s = 0; for (let k = 0; k < n; k++) s += Number(d[k]) * (n + 1 - k); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+}
+const mapa = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const waze = (q) => `https://waze.com/ul?q=${encodeURIComponent(q)}&navigate=yes`;
 
 function mascaraCpf(v) {
   const d = digitos(v).slice(0, 11);
@@ -83,7 +92,11 @@ export default function PreFicha() {
     </Moldura>
   );
 
+  const nome = primeiroNome(info.nome_completo || info.nome);
   const e = info.encontro;
+  const vespera = e ? somar(e.inicio, -1) : '';
+  // fora do período: chega depois da véspera (o ideal é chegar até a noite anterior) ou vai embora antes do fim
+  const fora = !!(e && f.chegada_data && f.saida_data && (f.chegada_data > vespera || f.saida_data < e.fim));
   const vem = f.presenca === 'sim';
   const valor = e?.valor || PASTORAL.contribuicao.valor;
   const origem = CHEGADAS.find((c) => c.id === f.como_chega);
@@ -135,22 +148,32 @@ export default function PreFicha() {
     vem && f.sabe_chegar === 'nao' && O('Como chegar', 'como_chega', 'De onde você está vindo?', CHEGADAS.map((c) => [c.id, c.nome]),
       { ajuda: 'Assim a gente te orienta certinho a partir daí.' }),
     vem && f.sabe_chegar === 'nao' && origem && {
-      sec: 'Como chegar', pergunta: `Vamos te orientar a partir de ${origem.id === 'carro' ? 'São Paulo' : origem.nome}.`, tipo: 'livre',
+      sec: 'Como chegar', pergunta: origem.id === 'carro' ? 'Vamos te orientar no caminho de carro.' : `Vamos te orientar a partir de ${origem.id === 'sp' ? 'São Paulo' : origem.nome}.`, tipo: 'livre',
       corpo: (
         <>
+          <p className="fx-texto fx-texto--leve">Endereço: {PASTORAL.enderecoSitio}</p>
+          <div className="fx-rotas">
+            <a className="fx-chip" href={mapa(PASTORAL.enderecoSitio)} target="_blank" rel="noreferrer">Abrir no Google Maps</a>
+            <a className="fx-chip" href={waze(PASTORAL.enderecoSitio)} target="_blank" rel="noreferrer">Abrir no Waze</a>
+          </div>
           {origem.video
             ? <a className="fx-seguir fx-link" href={origem.video} target="_blank" rel="noreferrer">▶ Ver o vídeo do caminho</a>
-            : <p className="fx-texto">O vídeo com o caminho a partir daí vai aparecer aqui em breve.</p>}
-          <p className="fx-texto fx-texto--leve">Endereço: {PASTORAL.enderecoSitio}</p>
-          {origem.id !== 'carro' && <div className="fx-nota fx-nota--aviso">Evite chegar à noite na rodoviária ou no aeroporto: pode não haver transporte até o sítio.</div>}
+            : <p className="fx-texto fx-texto--leve">Em breve, aqui também vai ter um vídeo mostrando o caminho a partir daí.</p>}
+          {!['carro', 'sp'].includes(origem.id) && <div className="fx-nota fx-nota--aviso">Evite chegar à noite na rodoviária ou no aeroporto: pode não haver transporte até o sítio.</div>}
         </>
       ),
     },
 
     vem && {
       sec: 'Datas', pergunta: 'Em que dia você chega e em que dia vai embora?', tipo: 'livre',
+      ajuda: e ? `O ideal é chegar até ${diaCurto(vespera)}, à noite, e ficar até o fim do encontro, ${noDia(e.fim)}.` : '',
       valida: () => (!f.chegada_data ? 'Toque no dia em que você chega.' : !f.saida_data ? 'Agora toque no dia em que você vai embora.' : ''),
-      corpo: <Calendario e={e} chegada={f.chegada_data} saida={f.saida_data} onChange={(c, s) => { setF((x) => ({ ...x, chegada_data: c, saida_data: s })); setErro(''); }} />,
+      corpo: (
+        <>
+          <Calendario e={e} chegada={f.chegada_data} saida={f.saida_data} onChange={(c, s) => { setF((x) => ({ ...x, chegada_data: c, saida_data: s })); setErro(''); }} />
+          {fora && <div className="fx-nota fx-nota--aviso">{f.chegada_data > vespera ? 'Você vai chegar depois da véspera do encontro' : 'Você vai embora antes do fim do encontro'}. Tudo bem: o seu acompanhador vai ser avisado, para combinar com você.</div>}
+        </>
+      ),
     },
     vem && f.chegada_data && O('Datas', 'hora_chegada', `Que horas, mais ou menos, você chega ${noDia(f.chegada_data)}?`, [...HORAS, 'Ainda não sei'],
       { grade: true, ajuda: 'É só uma previsão, para os freis se organizarem.' }),
@@ -172,12 +195,17 @@ export default function PreFicha() {
     T('Família', 'mae_profissao', 'Qual a formação e a profissão dela?'),
     T('Família', 'irmaos', 'Quantos irmãos você tem?', { inputMode: 'numeric', placeholder: '0 se for filho único' }),
     digitos(f.irmaos) && f.irmaos !== '0' && T('Família', 'posicao', 'Qual a sua posição entre os irmãos?', { placeholder: 'Ex.: 1º, o mais velho' }),
-    T('Família', 'pratica_familia', 'Sua família frequenta a Igreja ou alguma pastoral?'),
+    O('Família', 'familia_igreja', 'Sua família frequenta a Igreja?', ['Sim', 'Às vezes', 'Não']),
+    ['Sim', 'Às vezes'].includes(f.familia_igreja) && T('Família', 'familia_pastorais', 'Participam de alguma pastoral ou movimento? Quais?', { placeholder: 'Ex.: catequese, ECC, RCC…' }),
+    f.familia_igreja === 'Não' && O('Família', 'familia_fe', 'Sua família tem outra fé, ou nenhuma?', ['Outra religião', 'Nenhuma religião', 'Não sei dizer']),
+    f.familia_igreja === 'Não' && f.familia_fe === 'Outra religião' && T('Família', 'familia_fe_qual', 'Qual religião?'),
 
     T('Vida cristã', 'paroquia', 'Qual a sua paróquia?'),
     T('Vida cristã', 'diocese', 'E a diocese?'),
-    { sec: 'Vida cristã', k: 'sacramentos', pergunta: 'Quais sacramentos você já recebeu?', tipo: 'multi', ops: SACR, opcional: true },
-    T('Vida cristã', 'caminhada', 'Há quanto tempo você caminha na Igreja?'),
+    O('Vida cristã', 'sacr_batismo', 'Você é batizado?', ['Sim', 'Não']),
+    O('Vida cristã', 'sacr_comunhao', 'Já fez a Primeira Comunhão?', ['Sim', 'Não']),
+    O('Vida cristã', 'sacr_crisma', 'Já é crismado?', ['Sim', 'Não']),
+    T('Vida cristã', 'caminhada_anos', 'Há quantos anos você caminha na Igreja?', { inputMode: 'numeric', placeholder: 'Ex.: 5', mascara: (v) => digitos(v).slice(0, 2), ajuda: 'Só o número de anos, mais ou menos.' }),
     T('Vida cristã', 'pastoral', 'Participa de alguma pastoral ou movimento?'),
     O('Vida cristã', 'outra_religiao', 'Você já pertenceu a outra religião?', ['Não', 'Sim']),
     f.outra_religiao === 'Sim' && T('Vida cristã', 'outra_religiao_qual', 'Qual religião?'),
@@ -185,13 +213,16 @@ export default function PreFicha() {
     f.acomp_outra === 'Sim' && T('Vida cristã', 'acomp_outra_qual', 'Em qual congregação?'),
     O('Vida cristã', 'deseja_padre', 'Você deseja ser padre?', ['Sim', 'Não', 'Ainda não sei']),
 
-    T('Para o retiro', 'medicamento', 'Usa algum medicamento contínuo? Qual?'),
-    T('Para o retiro', 'alergias', 'Tem alguma alergia ou restrição alimentar?'),
-    T('Para o retiro', 'hobbies', 'Quais são seus esportes e hobbies?'),
+    O('Saúde', 'usa_medicamento', 'Você usa algum medicamento contínuo?', ['Não', 'Sim']),
+    f.usa_medicamento === 'Sim' && T('Saúde', 'medicamento_qual', 'Qual medicamento?', { opcional: false, valida: () => (!(f.medicamento_qual || '').trim() ? 'Escreva qual medicamento, por favor.' : '') }),
+    O('Saúde', 'tem_restricao', 'Tem alguma alergia ou restrição alimentar?', ['Não', 'Sim']),
+    f.tem_restricao === 'Sim' && T('Saúde', 'restricao_qual', 'Quais?', { opcional: false, placeholder: 'Ex.: lactose, amendoim…', valida: () => (!(f.restricao_qual || '').trim() ? 'Escreva quais, por favor.' : '') }),
+    T('Esporte e lazer', 'esporte', 'Pratica algum esporte? Qual?'),
+    T('Esporte e lazer', 'hobby', 'E algum hobby? O que gosta de fazer no tempo livre?'),
 
     T('Termo', 'cpf', 'Qual o seu CPF?', { opcional: false, inputMode: 'numeric', autoComplete: 'off', placeholder: '000.000.000-00', mascara: mascaraCpf,
-      valida: () => (digitos(f.cpf).length !== 11 ? 'Confira o CPF: são 11 números.' : '') }),
-    { sec: 'Termo', pergunta: `Falta só isto, ${info.nome}.`, tipo: 'livre', ultimo: true,
+      valida: () => (digitos(f.cpf).length !== 11 ? 'Confira o CPF: são 11 números.' : !cpfValido(f.cpf) ? 'Esse CPF não existe. Confira os números, por favor.' : '') }),
+    { sec: 'Termo', pergunta: nome ? `Falta só isto, ${nome}.` : 'Falta só isto.', tipo: 'livre', ultimo: true,
       valida: () => (!f.consentimento ? 'Para enviar, é preciso autorizar o uso dos dados no acompanhamento vocacional.' : ''),
       corpo: (
         <>
@@ -219,6 +250,14 @@ export default function PreFicha() {
         chegada: vem ? quando(f.chegada_data, f.hora_chegada) : null,
         saida: vem ? quando(f.saida_data, f.hora_saida) : null,
         comprovante_path,
+        fora_periodo: vem ? fora : false,
+        // resumos nos nomes de sempre (ficha do acompanhador e folha impressa)
+        pratica_familia: [f.familia_igreja, f.familia_pastorais, f.familia_igreja === 'Não' && f.familia_fe, f.familia_fe === 'Outra religião' && f.familia_fe_qual].filter(Boolean).join(' · ') || null,
+        sacramentos: [['Batismo', f.sacr_batismo], ['1ª Comunhão', f.sacr_comunhao], ['Crisma', f.sacr_crisma]].filter(([, r]) => r === 'Sim').map(([s]) => s),
+        caminhada: f.caminhada_anos ? `${f.caminhada_anos} ${f.caminhada_anos === '1' ? 'ano' : 'anos'}` : null,
+        medicamento: f.usa_medicamento === 'Sim' ? f.medicamento_qual : f.usa_medicamento || null,
+        alergias: f.tem_restricao === 'Sim' ? f.restricao_qual : f.tem_restricao || null,
+        hobbies: [f.esporte && `Esporte: ${f.esporte}`, f.hobby && `Hobby: ${f.hobby}`].filter(Boolean).join(' · ') || null,
       };
       const { data, error } = await supabase.rpc('enviar_pre_ficha', { p_token: token, p_dados: dados });
       if (error || !data) throw error || new Error('link');
@@ -239,8 +278,9 @@ export default function PreFicha() {
   if (ok) return (
     <Moldura>
       <img className="fx-logo-fim" src="./escudo.png" alt="Escudo dos Carmelitas Mensageiros do Espírito Santo" width="166" height="220" />
-      <h1 className="fx-titulo">Obrigado, {info.nome}.</h1>
-      <p className="fx-texto">{vem ? 'Sua presença está confirmada. Esperamos você com alegria!' : 'Recebemos sua resposta. A equipe vocacional vai falar com você.'}</p>
+      {vem && <p className="fx-selo">✓ Presença confirmada</p>}
+      <h1 className="fx-titulo">{vem ? 'Esperamos você' : 'Obrigado'}{nome ? `, ${nome}` : ''}.</h1>
+      <p className="fx-texto">{vem ? (e ? `Até ${diaCurto(e.inicio)}, no sítio dos freis, em São Paulo. Estamos rezando por você!` : 'Estamos rezando por você!') : 'Recebemos sua resposta. A equipe vocacional vai falar com você.'}</p>
       {vem && f.pagar_agora === 'nao' && <p className="fx-texto fx-texto--leve">Lembre de enviar o comprovante da contribuição pelo WhatsApp do vocacional.</p>}
       {vem && f.sabe_chegar === 'nao' && origem?.video && <a className="fx-seguir fx-link" href={origem.video} target="_blank" rel="noreferrer">Ver o vídeo do caminho</a>}
       {vem && <p className="fx-texto fx-texto--leve">Endereço: {PASTORAL.enderecoSitio}</p>}
@@ -258,8 +298,9 @@ export default function PreFicha() {
         {p.abertura ? (
           <>
             <p className="fx-bloco">Ficha 2 · antes do encontro</p>
-            <h1 className="fx-pergunta">Olá, {info.nome}.</h1>
+            <h1 className="fx-pergunta">A Paz de Jesus{nome ? `, ${nome}` : ''}!</h1>
             <p className="fx-texto">Sua inscrição foi aprovada. Agora, algumas perguntas rápidas, uma de cada vez, para cuidarmos da sua chegada e o frei conhecer você melhor.</p>
+            <div className="fx-nota">O encontro vocacional é em <b>São Paulo, capital</b>, no sítio dos freis (Zona Sul).</div>
             {info.ja_enviou && <div className="fx-nota">Você já enviou esta ficha. Se enviar de novo, as respostas serão atualizadas.</div>}
           </>
         ) : (
@@ -267,7 +308,7 @@ export default function PreFicha() {
             <p className="fx-bloco">{p.sec}{daSecao.length > 1 ? ` · ${posSecao} de ${daSecao.length}` : ''}</p>
             {p.antes}
             <h1 className="fx-pergunta">{p.pergunta}</h1>
-            {p.ajuda && <p className="fx-ajuda">{p.ajuda}</p>}
+            {p.ajuda && p.tipo !== 'texto' && <p className="fx-ajuda">{p.ajuda}</p>}
             {p.tipo === 'opcoes' && (
               <div className={p.grade ? 'fx-horas' : 'fx-opcoes'} role="group" aria-label={p.pergunta}>
                 {p.ops.map(([v, t]) => <button type="button" key={v} className={(p.grade ? 'fx-chip' : 'fx-opcao') + (f[p.k] === v ? ' on' : '')} aria-pressed={f[p.k] === v} onClick={() => escolher(p.k, v)}>{t}</button>)}
@@ -278,6 +319,7 @@ export default function PreFicha() {
                 onChange={(ev) => put(p.k, p.mascara ? p.mascara(ev.target.value) : ev.target.value)}
                 inputMode={p.inputMode} autoCapitalize={p.autoCapitalize} autoComplete={p.autoComplete || 'off'} placeholder={p.placeholder || ''} />
             )}
+            {p.ajuda && p.tipo === 'texto' && <p className="fx-ajuda">{p.ajuda}</p>}
             {p.tipo === 'multi' && (
               <div className="fx-chips" role="group" aria-label={p.pergunta}>
                 {p.ops.map((o) => { const on = (f[p.k] || []).includes(o); return <button type="button" key={o} className={'fx-chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => put(p.k, on ? f[p.k].filter((x) => x !== o) : [...(f[p.k] || []), o])}>{o}</button>; })}
@@ -332,11 +374,12 @@ function Calendario({ e, chegada, saida, onChange }) {
           if (!d) return <span key={k} />;
           const fora = d < de || d > ate;
           const enc = e && d >= e.inicio && d <= e.fim;
+          const vesp = e && d === somar(e.inicio, -1);
           const dow = deIso(d).getDay();
-          const cls = ['fx-cal__dia', enc && 'enc', dow === 0 && 'dom', dow === 6 && 'sab', d === chegada && 'ini', d === saida && 'fim', chegada && saida && d > chegada && d < saida && 'meio'].filter(Boolean).join(' ');
+          const cls = ['fx-cal__dia', enc && 'enc', vesp && 'vesp', dow === 0 && 'dom', dow === 6 && 'sab', d === chegada && 'ini', d === saida && 'fim', chegada && saida && d > chegada && d < saida && 'meio'].filter(Boolean).join(' ');
           return (
             <button type="button" key={k} className={cls} disabled={fora} onClick={() => tocar(d)}
-              aria-pressed={d === chegada || d === saida} aria-label={`${diaCurto(d)}${enc ? ' (dia do encontro)' : ''}`}>
+              aria-pressed={d === chegada || d === saida} aria-label={`${diaCurto(d)}${enc ? ' (dia do encontro)' : vesp ? ' (véspera: o ideal é chegar até a noite)' : ''}`}>
               {Number(d.slice(8))}
             </button>
           );
@@ -346,7 +389,7 @@ function Calendario({ e, chegada, saida, onChange }) {
         <div className={chegada ? 'on' : ''}><span>Chegada</span><b>{chegada ? diaCurto(chegada) : 'toque no dia'}</b></div>
         <div className={saida ? 'on' : ''}><span>Saída</span><b>{saida ? diaCurto(saida) : chegada ? 'toque no dia' : '—'}</b></div>
       </div>
-      {e && <p className="fx-cal__leg"><i aria-hidden="true" /> dias do encontro</p>}
+      {e && <p className="fx-cal__leg"><span><i aria-hidden="true" /> dias do encontro</span><span><i className="vesp" aria-hidden="true" /> chegada ideal, até a noite</span></p>}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { supabase, idade, urlArquivo } from '../../lib/supabase.js';
 import { encontroAtual } from '../../lib/encontros.js';
 import { BLOCOS, dt } from '../../lib/config.js';
+import Voltar from '../../components/Voltar.jsx';
 
 const css = `
 .folha{width:210mm;min-height:297mm;margin:0 auto 16px;background:#fff;padding:11mm 13mm;box-shadow:0 0 0 1px var(--line);font-size:10pt;color:#2b2118;display:flex;flex-direction:column}
@@ -49,6 +50,7 @@ export default function ImprimirFolha() {
     <div>
       <style>{css}</style>
       <div className="noprint stack" style={{ marginBottom: 16 }}>
+        <Voltar para={`/vocacionado/${id}`} />
         <h1>Folha de acompanhamento</h1>
         {!v.pre_ficha_em && <div className="note warn">O jovem ainda não enviou a pré-ficha: a frente sairá só com os dados da inscrição.</div>}
         <button className="btn primary" onClick={() => window.print()}>Imprimir (frente e verso)</button>

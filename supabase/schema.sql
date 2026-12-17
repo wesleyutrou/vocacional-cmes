@@ -58,6 +58,7 @@ create table if not exists public.encontros (
   data_inicio date not null,
   data_fim date not null,
   valor_contribuicao numeric(10,2),
+  aberto boolean not null default true, -- fechado: some da Ficha 2, das mensagens e da tela do acompanhador
   criado_em timestamptz not null default now()
 );
 
@@ -147,6 +148,8 @@ create table if not exists public.vocacionados (
 );
 
 alter table public.inscricoes add column if not exists ensino_medio_detalhe text; -- bancos criados antes da coluna
+alter table public.inscricoes add column if not exists mensagem_enviada_em timestamptz; -- selo "mensagem enviada"
+alter table public.encontros add column if not exists aberto boolean not null default true;
 alter table public.inscricoes drop constraint if exists inscricoes_vocacionado_fk;
 alter table public.inscricoes add constraint inscricoes_vocacionado_fk
   foreign key (vocacionado_id) references public.vocacionados(id) on delete set null;
@@ -227,9 +230,10 @@ create or replace function public.pre_ficha_info(p_token uuid) returns json
 language sql stable security definer set search_path = public as $$
   select json_build_object(
     'nome', split_part(v.nome, ' ', 1),
+    'nome_completo', v.nome,
     'ja_enviou', v.pre_ficha_em is not null,
     'encontro', (select json_build_object('titulo', e.titulo, 'inicio', e.data_inicio, 'fim', e.data_fim, 'valor', e.valor_contribuicao)
-                 from public.encontros e where e.data_fim >= current_date and e.tipo = 'encontro'
+                 from public.encontros e where e.data_fim >= current_date and e.tipo = 'encontro' and e.aberto
                  order by e.data_inicio limit 1)
   )
   from public.vocacionados v where v.token = p_token and v.status in ('ativo','espera')

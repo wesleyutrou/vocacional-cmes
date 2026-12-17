@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase, enviarArquivo } from '../../lib/supabase.js';
+import Voltar from '../../components/Voltar.jsx';
 
 // Cadastro manual (jovem que apareceu no encontro sem ficha, ou vocacionados de antes do sistema)
 export default function Cadastrar() {
@@ -28,6 +29,7 @@ export default function Cadastrar() {
 
   return (
     <form className="stack narrow" onSubmit={salvar}>
+      <Voltar para="/vocacionados" />
       <h1>Cadastrar vocacionado</h1>
       <p className="muted">Use para quem chegou sem a ficha de inscrição. O link da pré-ficha pode ser enviado depois, pela ficha do vocacionado.</p>
       <div className="card stack">

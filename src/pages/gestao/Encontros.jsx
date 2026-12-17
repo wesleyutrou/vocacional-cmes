@@ -23,6 +23,15 @@ export default function Encontros() {
     setF({ tipo: 'encontro', titulo: 'Encontro Vocacional' }); carregar();
   }
   const [confirmar, setConfirmar] = useState(null);
+  const [aviso, setAviso] = useState('');
+  // abrir/fechar: fechado, o encontro some da Ficha 2, das mensagens de aprovação e da tela do acompanhador
+  async function alternar(e) {
+    setAviso('');
+    const aberto = e.aberto === false;
+    const { error } = await supabase.from('encontros').update({ aberto }).eq('id', e.id);
+    if (error) return setAviso(/aberto/.test(error.message || '') ? 'Para abrir e fechar encontros, falta rodar o arquivo supabase/ajustes-triagem.sql no Supabase (uma vez).' : 'Não foi possível mudar agora. Tente de novo.');
+    carregar();
+  }
   async function apagar(id) {
     if (confirmar !== id) return setConfirmar(id);
     await supabase.from('encontros').delete().eq('id', id); setConfirmar(null); carregar();
@@ -30,8 +39,8 @@ export default function Encontros() {
 
   return (
     <div className="stack">
-      <h1>Calendário</h1>
-      <p className="muted">Cadastre as datas do ano. O app usa o próximo encontro para a tela do acompanhador e para as mensagens do WhatsApp.</p>
+      <h1>Encontros</h1>
+      <p className="muted">Cadastre as datas do ano. O app usa o próximo encontro <b>aberto</b> para a Ficha 2, as mensagens do WhatsApp e a tela do acompanhador. Feche um encontro para que ele deixe de aparecer.</p>
       <form className="card stack" onSubmit={salvar}>
         <div className="grid2">
           <label className="f">Tipo<select className="i" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value, titulo: e.target.value === 'opcao_vida' ? 'Retiro Opção de Vida' : e.target.value === 'encontro' ? 'Encontro Vocacional' : '' })}>
@@ -47,13 +56,25 @@ export default function Encontros() {
         <button className="btn primary">Adicionar data</button>
       </form>
       <div className="card list">
+        {aviso && <div className="note warn">{aviso}</div>}
         {lista.length === 0 && <span className="muted">Nenhuma data cadastrada.</span>}
-        {lista.map((e) => (
-          <div key={e.id} className="row" style={{ justifyContent: 'space-between' }}>
-            <span><b>{e.titulo}</b><br /><span className="small muted">{dt(e.data_inicio)}{e.data_fim !== e.data_inicio ? ` a ${dt(e.data_fim)}` : ''}{e.valor_contribuicao ? ` · R$ ${Number(e.valor_contribuicao).toFixed(2).replace('.', ',')}` : ''}</span></span>
-            <button className="btn sm danger" onClick={() => apagar(e.id)} aria-label={`Apagar ${e.titulo}`}>{confirmar === e.id ? 'Confirmar exclusão' : 'Apagar'}</button>
-          </div>
-        ))}
+        {lista.map((e) => {
+          const passou = e.data_fim < new Date().toISOString().slice(0, 10);
+          const aberto = e.aberto !== false;
+          return (
+            <div key={e.id} className={'enc-linha' + (aberto && !passou ? '' : ' enc-linha--off')}>
+              <span className="enc-linha__txt">
+                <b>{e.titulo}</b>{' '}
+                {passou ? <span className="pill gray">Já aconteceu</span> : aberto ? <span className="pill ok">Aberto</span> : <span className="pill gray">Fechado</span>}
+                <br /><span className="small muted">{dt(e.data_inicio)}{e.data_fim !== e.data_inicio ? ` a ${dt(e.data_fim)}` : ''} · {e.valor_contribuicao ? `R$ ${Number(e.valor_contribuicao).toFixed(2).replace('.', ',')}` : 'contribuição não definida'}</span>
+              </span>
+              <span className="enc-linha__acoes">
+                {!passou && <button className="btn sm" onClick={() => alternar(e)}>{aberto ? 'Fechar' : 'Abrir'}</button>}
+                <button className="btn sm danger" onClick={() => apagar(e.id)} aria-label={`Apagar ${e.titulo}`}>{confirmar === e.id ? 'Confirmar exclusão' : 'Apagar'}</button>
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

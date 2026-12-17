@@ -4,6 +4,7 @@ import { supabase, idade, urlArquivo } from '../../lib/supabase.js';
 import { useAuth } from '../../lib/auth.jsx';
 import { encontroAtual } from '../../lib/encontros.js';
 import { BLOCOS, CHEGADAS, MOTIVOS_SAIDA, TIPOS_ATENDIMENTO, dt, linkWhatsApp, mensagemAprovacao } from '../../lib/config.js';
+import Voltar from '../../components/Voltar.jsx';
 import Avatar from '../../components/Avatar.jsx';
 import TrilhaAba from '../../components/TrilhaAba.jsx';
 
@@ -15,7 +16,7 @@ const ROTULOS = {
   pastoral: 'Pastoral/movimento', outra_religiao: 'Outra religião', outra_religiao_qual: 'Qual religião', acomp_outra: 'Acompanhamento em outra congregação',
   acomp_outra_qual: 'Qual congregação', deseja_padre: 'Deseja ser padre', medicamento: 'Medicamento contínuo', alergias: 'Alergias/alimentação',
   hobbies: 'Esportes e hobbies', autoriza_imagem: 'Autoriza uso de imagem',
-  pagar_agora: 'Pagar pela ficha', sabe_chegar: 'Sabe chegar ao sítio',
+  pagar_agora: 'Pagar pela ficha', sabe_chegar: 'Sabe chegar ao sítio', fora_periodo: 'Chega ou sai fora do período',
 };
 
 export default function Vocacionado() {
@@ -82,6 +83,7 @@ export default function Vocacionado() {
   const pf = v.pre_ficha || {};
   return (
     <div className="stack">
+      <Voltar para="/vocacionados" rotulo="Voltar para a lista" />
       <div className="row" style={{ gap: 14 }}>
         <Avatar nome={v.nome} foto={v.foto_path} lg />
         <div className="stack" style={{ gap: 2, flex: 1 }}>
@@ -112,6 +114,7 @@ export default function Vocacionado() {
         </div>
       )}
 
+      {v.presenca_confirmada && pf.fora_periodo && <div className="note warn"><b>Atenção:</b> pela Ficha 2, ele chega ou vai embora fora do período do encontro ({v.chegada || 'chegada a confirmar'} · saída {v.saida_retiro || 'a confirmar'}). Vale combinar com ele.</div>}
       {dados.observacoes.filter((o) => !o.tratada).map((o) => (
         <div key={o.id} className="note warn"><b>Observação de {o.profiles?.nome || 'Frei Douglas'}</b> · {dt(o.criado_em.slice(0, 10))}<br />{o.texto}</div>
       ))}
@@ -205,6 +208,7 @@ export default function Vocacionado() {
           {!v.pre_ficha_em ? <span className="muted">O jovem ainda não enviou a pré-ficha.</span> : <>
             <span className="small muted">Enviada em {dt(v.pre_ficha_em.slice(0, 10))}</span>
             <div className="note info">Presença: {v.presenca_confirmada ? 'confirmada' : 'não virá'}{v.chegada ? ` · chegada: ${v.chegada}` : ''}{v.saida_retiro ? ` · saída: ${v.saida_retiro}` : ''}{chegada ? ` · ${chegada.nome}` : ''}</div>
+            {pf.fora_periodo && <div className="note warn"><b>Chega ou sai fora do período do encontro.</b> Combine com ele os horários (o ideal é chegar até a noite da véspera e ficar até o fim).</div>}
             <div className="scroll"><table className="tbl"><tbody>
               {Object.keys(ROTULOS).filter((k) => pf[k] !== undefined && pf[k] !== '' && !(Array.isArray(pf[k]) && !pf[k].length)).map((k) => (
                 <tr key={k}><th style={{ width: '40%' }}>{ROTULOS[k]}</th><td>{Array.isArray(pf[k]) ? pf[k].join(', ') : pf[k] === true ? 'Sim' : pf[k] === false ? 'Não' : String(pf[k])}</td></tr>

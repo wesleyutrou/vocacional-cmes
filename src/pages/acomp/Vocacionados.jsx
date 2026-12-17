@@ -75,6 +75,7 @@ export default function Vocacionados() {
               {alertas[v.id] > 0 && <span className="pill warn">{alertas[v.id]} assunto(s) a tratar</span>}
               {!v.pre_ficha_em && v.status === 'ativo' && <span className="pill gray">Pré-ficha pendente</span>}
               {gestor && v.presenca_confirmada && !v.pre_ficha?.pagamento_confirmado && <span className="pill info">Pagamento a confirmar</span>}
+              {v.presenca_confirmada && v.pre_ficha?.fora_periodo && <span className="pill warn">Chega ou sai fora do período</span>}
               {atender && presencas[v.id] === true && <span className="pill ok">Presente</span>}
               {atender && presencas[v.id] === false && <span className="pill warn">Faltou</span>}
             </span>

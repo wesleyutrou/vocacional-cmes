@@ -2,7 +2,7 @@
 // a mensagem de WhatsApp pronta (nunca enviada sozinha), o que ele assistiu e o que ficou para ele.
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { linkWhatsApp } from '../lib/config.js';
+import { linkWhatsApp, primeiroNome } from '../lib/config.js';
 import { linkTrilha, mensagemLiberacao, mensagemLembrete, diasDesde, data, capa } from '../lib/trilha.js';
 
 async function copiar(texto) {
@@ -64,7 +64,7 @@ export default function TrilhaAba({ v, equipe = [] }) {
 
   const assistidos = libs.filter((l) => l.assistido_em).length;
   const estado = (x) => { const l = libDe(x.id); return !l ? 'fechado' : l.assistido_em ? 'assistido' : 'liberado'; };
-  const nome1 = v.nome.split(' ')[0];
+  const nome1 = primeiroNome(v.nome) || v.nome.split(' ')[0];
 
   return (
     <div className="stack">

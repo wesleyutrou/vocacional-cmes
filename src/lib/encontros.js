@@ -2,11 +2,12 @@ import { supabase } from './supabase.js';
 
 const hoje = () => new Date().toISOString().slice(0, 10);
 
-// Encontro acontecendo hoje, ou o próximo; e o número dele no ano.
+// Encontro acontecendo hoje, ou o próximo ABERTO (um encontro fechado em Encontros é pulado); e o número dele no ano.
+// O filtro "aberto" é feito aqui, e não na consulta, para funcionar também em banco ainda sem a coluna.
 export async function encontroAtual() {
   const { data } = await supabase.from('encontros').select('*').eq('tipo', 'encontro')
-    .gte('data_fim', hoje()).order('data_inicio').limit(1);
-  const e = data?.[0] || null;
+    .gte('data_fim', hoje()).order('data_inicio').limit(10);
+  const e = (data || []).find((x) => x.aberto !== false) || null;
   if (!e) return null;
   const ano = e.data_inicio.slice(0, 4);
   const { count } = await supabase.from('encontros').select('id', { count: 'exact', head: true })
