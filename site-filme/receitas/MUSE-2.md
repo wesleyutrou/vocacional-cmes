@@ -45,7 +45,7 @@ c1: start k0, end k1. The camera pushes slowly toward the lit painting between t
 ### c2 — k1 → k2
 Anexar: `k1-dentro.png` + `k2-vocacionado.png`
 ```
-c2: start k1, end k2. The camera rises gently above the young man and tilts up the mountainside, following the dirt path as it winds up between grass and rocks; he takes his first steps on the path. Grass sways, the cloud drifts slowly.
+c2: start k1, end k2. The young man stands still for a moment looking up at the small chapel on the summit, then takes a breath and starts walking up the path with calm, decided steps. He walks only a few steps: the distance comes from the camera, which rises slowly behind him and pulls back like a crane, until he is small on the winding path, seen from behind, with the chapel far above at the top center. Grass sways in the breeze, the small cloud drifts. He never stops and starts again, never turns around.
 ```
 
 ### c3 — k2 → k3
