@@ -93,16 +93,6 @@ input.i:focus,select.i:focus,textarea.i:focus,.btn:focus-visible{outline:2px sol
 .center{min-height:70vh;display:flex;align-items:center;justify-content:center;text-align:center}
 @media print{.topbar,.nav,.noprint{display:none!important}body{background:#fff}.wrap{padding:0;max-width:none}}
 
-/* Inscrição em formato de conversa: uma pergunta por vez */
-.conversa__barra{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px}
-.conversa__barra i{display:block;height:100%;background:var(--gold);border-radius:4px;transition:width .5s cubic-bezier(.16,1,.3,1)}
-.conversa__passo{animation:conversa-entra .45s cubic-bezier(.16,1,.3,1)}
-.conversa__pergunta{margin:0;font:500 20px/1.35 Lora,Georgia,serif;color:var(--ink)}
-.conversa__opcoes{display:flex;flex-wrap:wrap;gap:8px}
-.conversa__opcoes .btn{min-height:44px}
-@keyframes conversa-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.conversa__passo{animation:none}.conversa__barra i{transition:none}}
-
 /* botão de envio da inscrição (ConfettiSubmitButton) nas cores CMES: marrom, cantos de 12 px como os outros botões */
 .csb.csb-cmes{
   --csb-h:46px;--csb-fs:15px;--csb-px:18px;--csb-icon:17px;--csb-dot:6px;--csb-radius:12px;
@@ -112,3 +102,67 @@ input.i:focus,select.i:focus,textarea.i:focus,.btn:focus-visible{outline:2px sol
   --csb-shadow:0 1px 1px rgba(70,44,12,.14),0 3px 8px -2px rgba(70,44,12,.22),0 12px 24px -12px rgba(70,44,12,.45);
   --csb-shadow-hover:0 1px 1px rgba(70,44,12,.14),0 5px 12px -3px rgba(70,44,12,.26),0 18px 32px -14px rgba(70,44,12,.5);
 }
+
+/* Ficha 1 no clima do filme: fundo de capela à luz de vela, uma pergunta por tela, letra grande e calma */
+.fx{--fx-bg:#120c07;--fx-ink:#f4ead9;--fx-dim:#c9b79a;--fx-ouro:#d9b77a;--fx-linha:rgba(217,183,122,.28);
+  min-height:100vh;min-height:100dvh;color:var(--fx-ink);display:flex;flex-direction:column;
+  background:radial-gradient(120% 70% at 50% 0%,#3a2612 0%,#1c130b 46%,var(--fx-bg) 100%) fixed,var(--fx-bg)}
+body:has(.fx){background:#120c07}
+.fx-topo{display:flex;align-items:center;gap:10px;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));font:600 15px/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
+.fx-topo img{width:22px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.fx-progresso{height:2px;margin:0 max(20px,env(safe-area-inset-left));background:rgba(244,234,217,.1);border-radius:2px;overflow:hidden}
+.fx-progresso i{display:block;height:100%;background:var(--fx-ouro);transform-origin:left;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.fx-palco{flex:1;width:100%;max-width:620px;margin:0 auto;padding:clamp(28px,8vh,72px) max(22px,env(safe-area-inset-left)) max(28px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-right));display:flex;flex-direction:column}
+.fx-passo{display:flex;flex-direction:column;gap:22px;flex:1;animation:fx-entra .7s cubic-bezier(.16,1,.3,1)}
+.fx-bloco{margin:0;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--fx-ouro)}
+.fx-pergunta{margin:0;font:400 clamp(27px,7vw,40px)/1.18 Lora,Georgia,serif;letter-spacing:-.012em;color:var(--fx-ink);text-wrap:balance}
+.fx-i{width:100%;min-height:56px;padding:12px 2px;border:0;border-bottom:1.5px solid var(--fx-linha);border-radius:0;background:transparent;color:var(--fx-ink);font:400 21px/1.3 Inter,system-ui,sans-serif;transition:border-color .3s;-webkit-appearance:none;appearance:none}
+.fx-i::placeholder{color:rgba(244,234,217,.32)}
+.fx-i:focus{outline:none;border-bottom-color:var(--fx-ouro)}
+.fx-i[type=date]{color-scheme:dark;min-height:56px}
+select.fx-i{color-scheme:dark;cursor:pointer}
+select.fx-i option{background:#1c130b;color:var(--fx-ink)}
+.fx-linha{display:grid;grid-template-columns:1fr 92px;gap:16px}
+.fx-ajuda{margin:-8px 0 0;color:var(--fx-dim);font-size:15px}
+.fx-ajuda b{color:var(--fx-ink);font-weight:600}
+.fx-campo{display:flex;flex-direction:column;gap:4px;color:var(--fx-dim);font-size:15px}
+.fx-opcoes{display:flex;flex-direction:column;gap:10px}
+.fx-opcao{min-height:56px;padding:0 20px;border-radius:14px;border:1px solid var(--fx-linha);background:rgba(244,234,217,.04);color:var(--fx-ink);font:500 18px/1.2 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .25s,border-color .25s}
+.fx-opcao:hover{border-color:rgba(217,183,122,.6)}
+.fx-opcao.on{background:rgba(217,183,122,.16);border-color:var(--fx-ouro)}
+.fx-opcao:focus-visible,.fx-seguir:focus-visible,.fx-pular:focus-visible,.fx-voltar:focus-visible{outline:2px solid var(--fx-ouro);outline-offset:3px}
+.fx-check{display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.5;color:var(--fx-ink);cursor:pointer}
+.fx-check input{width:24px;height:24px;margin:2px 0 0;flex-shrink:0;accent-color:var(--fx-ouro)}
+.fx-foto{display:grid;grid-template-columns:auto 1fr;gap:16px 20px;align-items:center}
+.fx-foto__alvo{position:relative;width:128px;height:128px;border-radius:50%;border:1.5px dashed rgba(217,183,122,.6);display:grid;place-items:center;overflow:hidden;cursor:pointer;background:rgba(244,234,217,.04);color:var(--fx-ouro);font:300 44px/1 Inter,sans-serif}
+.fx-foto__alvo img{width:100%;height:100%;object-fit:cover}
+.fx-foto__alvo:has(img){border-style:solid;border-color:var(--fx-ouro)}
+.fx-foto__alvo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fx-foto__alvo:focus-within{outline:2px solid var(--fx-ouro);outline-offset:3px}
+.fx-foto__txt p{margin:0;color:var(--fx-dim);font-size:15px;line-height:1.5}
+.fx-foto__acao{margin-top:6px!important;color:var(--fx-ouro)!important}
+.fx-foto .fx-check{grid-column:1/-1;font-size:15px}
+.fx-casa{margin:0;display:flex;flex-direction:column;gap:10px}
+.fx-casa img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid rgba(217,183,122,.3);box-shadow:0 30px 60px -30px rgba(0,0,0,.8);filter:sepia(.28) saturate(.88) brightness(.94) contrast(1.02)}
+.fx-casa figcaption{font:400 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fx-dim);letter-spacing:.02em}
+.fx-casa figcaption b{display:block;font:500 11px/1.4 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--fx-ouro)}
+.fx-passo--pausa .fx-pergunta{font-size:clamp(24px,6vw,32px);font-style:italic}
+.fx-aviso{min-height:22px;margin-top:-6px;color:#f0c49c;font-size:15px;line-height:1.45}
+.fx-aviso:empty{min-height:0;margin:0}
+.fx-acoes{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.fx-acoes__dir{display:flex;align-items:center;gap:6px}
+.fx-voltar,.fx-pular{min-height:48px;padding:0 10px;border:0;background:none;color:var(--fx-dim);font:500 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.fx-pular{text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(201,183,154,.4)}
+.fx-seguir{min-height:52px;padding:0 28px;border-radius:999px;border:0;background:#ecd8b0;color:#2a1b0c;font:600 17px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px -12px rgba(217,183,122,.6);transition:background .2s}
+.fx-seguir:hover{background:#f4e4c4}
+.csb.csb-fx{--csb-h:52px;--csb-fs:17px;--csb-px:26px;--csb-radius:999px;--csb-bg:#ecd8b0;--csb-bg-hover:#f4e4c4;--csb-fg:#2a1b0c;--csb-ring:#d9b77a;--csb-accent:#7e5a2a;--csb-success:#1e5c30}
+.fx--fim .fx-palco{justify-content:center;gap:18px;text-align:left}
+.fx-casa--fim img{aspect-ratio:16/10}
+.fx-titulo{margin:6px 0 0;font:400 clamp(34px,9vw,52px)/1.1 Lora,Georgia,serif;letter-spacing:-.015em;color:var(--fx-ink)}
+.fx-texto{margin:0;font-size:19px;line-height:1.55;color:var(--fx-ink)}
+.fx-texto b{white-space:nowrap}
+.fx-texto--leve{color:var(--fx-dim);font-family:Lora,Georgia,serif;font-style:italic}
+@keyframes fx-entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (min-width:700px){.fx-acoes{margin-top:18px}.fx-passo{flex:0 0 auto}}
+@media (min-width:900px){.fx-palco{padding-top:12vh}.fx-opcoes{flex-direction:row;flex-wrap:wrap}.fx-opcao{flex:1 1 auto}}
+@media (prefers-reduced-motion:reduce){.fx-passo{animation:none}.fx-progresso i{transition:none}}
