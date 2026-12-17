@@ -14,3 +14,4 @@
 @media (max-width: 760px) {
   .plans { grid-template-columns: 1fr; gap: 36px; }
 }
+.plan ul { align-content: start; }

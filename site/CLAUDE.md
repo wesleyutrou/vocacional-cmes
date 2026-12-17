@@ -5,7 +5,8 @@
 - Cor de interface: marrom CMES `#7e5a2a` (a variável continua se chamando `--blue` em `tokens.css`, como no kit). A trilha vai em creme com contorno marrom (`world.css`), porque marrom sumia sobre a terra.
 - Marca: escudo CMES (`public/escudo.png`) + "Vocacional CMES". Sem tela de carregamento (o bloco `[data-ld]` não existe; `carregamento.js` termina na hora).
 - Seções renomeadas: portfólios → "A comunidade" (`comunidade.css`, fotos reais da comunidade), vagas → "Encontros" (`encontros.css`), preço → "Como participar" (`preco.css`). Os `data-scene` continuam os do kit.
-- Nada inventado: o que a pastoral não informou está como `[preencher]` no `index.html`. Fatos usados vêm do sistema: idade 17–32, inscrição em ~3 min, encontro no sítio em Parelheiros, contribuição para hospedagem e alimentação, vídeo de como chegar, acompanhamento por um frei.
+- O site não fala de dinheiro (nem inscrição grátis, nem contribuição do encontro): não é venda de curso. A seção "Como participar" mostra os dois passos, sem valores.
+- Nada inventado: o que a pastoral não informou está como `[preencher]` no `index.html`. Fatos usados vêm do sistema e do documento da pastoral: inscrição em ~3 min, encontro no sítio em Parelheiros, vídeo de como chegar, acompanhamento por um frei.
 - Cenário novo inspirado na Subida do Monte Carmelo: roteiro e prompts em `receitas/LEIA.md`; os scripts do kit estão em `receitas/fonte/`.
 
 # Guia do kit — Trilha
