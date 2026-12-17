@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Vocacional CMES · Você já pensou sobre a sua vocação?</title>
-  <meta name="description" content="Você já pensou sobre a sua vocação? O caminho da formação dos Carmelitas Mensageiros do Espírito Santo: vocacionado, aspirantado, postulantado, noviciado e frei.">
+  <meta name="description" content="Você já pensou sobre a sua vocação? O processo formativo dos Carmelitas Mensageiros do Espírito Santo: vocacionado, aspirantado, postulantado e noviciado, até os votos.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0c0705">
   <link rel="icon" href="/escudo.png" type="image/png">
@@ -33,7 +33,7 @@
     </a>
 
     <div class="actions">
-      <a class="pill pill--line" href="#primeiro-passo">O primeiro passo</a>
+      <a class="pill pill--line" href="../#/inscricao">Iniciar o caminho</a>
       <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu">
         <span class="nav__menu-label">Menu</span>
         <span class="nav__menu-icon" aria-hidden="true"><i></i><i></i></span>
@@ -71,7 +71,11 @@
 
         <div class="texts">
         <section class="hero" id="top" aria-label="Vocacional CMES">
-          <p class="hero__text">Não é uma pergunta para quem já tem certeza. É para quem sente uma inquietação e ainda <em class="together">não sabe o nome dela</em>.</p>
+          <div class="hero__text hero__cta">
+            <p class="hero__aviso"><b>●</b> Encontros vocacionais em São Paulo, capital</p>
+            <a class="pill pill--full hero__botao" href="../#/inscricao">Iniciar o caminho</a>
+            <p class="hero__links"><a href="#etapas">Conheça as etapas</a><a href="#chamado">Descubra como ouvir o chamado</a></p>
+          </div>
           <h1 class="hero__title"><span class="line">Você já pensou sobre</span> <span class="line">a sua <em>vocação</em>?</span></h1>
         </section>
 
@@ -88,16 +92,16 @@
 
         <section class="scene scene--alto" id="aspirantado" data-cap="3" data-from="0.72" data-to="1.12" data-veil="top" aria-labelledby="aspirantado-titulo">
           <h2 class="scene__phrase" id="aspirantado-titulo">Aspirantado: <em>viver junto</em>.</h2>
-          <p class="scene__support">1 ano em Parelheiros, São Paulo: morar na casa, rezar com os irmãos, trabalhar e estudar.</p>
+          <p class="scene__support">1 ano em Parelheiros, São Paulo: o primeiro contato com a rotina da casa e a vida fraterna.</p>
         </section>
 
         <section class="scene scene--alto" id="postulantado" data-cap="4" data-from="0.72" data-to="1.1" data-veil="top" aria-labelledby="postulantado-titulo">
           <h2 class="scene__phrase" id="postulantado-titulo">Postulantado: <em>a missão</em>.</h2>
-          <p class="scene__support">1 ano em Barretos/SP: o carisma deixa de ser ideia e vira missão.</p>
+          <p class="scene__support">1 ano em Barretos/SP: a experiência da missão, aprendendo a ser mensageiro.</p>
         </section>
         <section class="scene scene--alto" id="noviciado" data-cap="5" data-from="0.66" data-to="1.1" data-veil="top" aria-labelledby="noviciado-titulo">
           <h2 class="scene__phrase" id="noviciado-titulo">Noviciado: <em>o silêncio</em>.</h2>
-          <p class="scene__support">1 ano canônico em Parelheiros, SP: o ano do silêncio e da decisão, para dizer com liberdade o primeiro sim.</p>
+          <p class="scene__support">1 ano canônico em Águas de São Pedro, SP: configurar-se inteiramente ao carisma, para o sim de se tornar frei.</p>
         </section>
         <section class="scene scene--alto" id="frei" data-cap="6" data-from="0.66" data-to="end" data-veil="top" aria-labelledby="frei-titulo">
           <h2 class="scene__phrase" id="frei-titulo">Frei: <em>o cume</em>.</h2>
@@ -110,61 +114,142 @@
     <!-- as etapas: o mesmo jovem em cada fase da formação -->
     <section class="etapas" id="etapas" aria-labelledby="etapas-titulo">
       <header class="etapas__topo">
-        <p class="etapas__rotulo"><b>●</b> O caminho da formação</p>
-        <h2 class="etapas__titulo" id="etapas-titulo">Um caminho, <em>cinco etapas</em>.</h2>
-        <p class="etapas__apoio">O que muda por dentro em cada etapa. Para jovens de 17 a 32 anos, com o ensino médio concluído.</p>
+        <p class="etapas__rotulo"><b>●</b> O processo formativo</p>
+        <h2 class="etapas__titulo" id="etapas-titulo">Um caminho, <em>quatro etapas</em>.</h2>
+        <p class="etapas__apoio">A formação começa em quatro etapas e chega aos votos. Toque em cada uma para ver a casa, o que é a fase e o que se pede de você.</p>
       </header>
       <ol class="etapas__lista">
-        <li class="fase">
-          <img class="fase__img" src="/img/etapas/vocacionado.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de camiseta, de costas, sobe a trilha em direção à capela no alto do monte. Pintura ilustrativa.">
-          <p class="fase__num">Etapa 1</p>
-          <h3 class="fase__nome">Vocacionado</h3>
-          <p class="fase__onde">o começo · sem compromisso</p>
-          <p class="fase__txt">Escutar sem pressa. Você conversa com um frei, conhece a comunidade e discerne com calma. Nenhum compromisso ainda, só verdade.</p>
+        <li class="fase" data-fase="vocacionado">
+          <button class="fase__abrir" type="button" aria-haspopup="dialog" aria-label="Vocacionado: o que é e o que se pede">
+            <span class="fase__quadro">
+              <img class="fase__img" src="/img/etapas/vocacionado.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de camiseta, de costas, sobe a trilha em direção à capela no alto do monte. Pintura ilustrativa.">
+            </span>
+            <span class="fase__num">Etapa 1 · o começo</span>
+            <span class="fase__nome">Vocacionado</span>
+            <span class="fase__onde">encontros em São Paulo · sem compromisso</span>
+            <span class="fase__txt">Escutar sem pressa: encontros vocacionais e conversa com um frei.</span>
+            <span class="fase__mais">Saber mais <i aria-hidden="true">→</i></span>
+          </button>
+          <div class="fase__painel" hidden>
+            <p class="painel__num">Etapa 1 · o começo</p>
+            <h3 class="painel__nome">Vocacionado</h3>
+            <p class="painel__onde">encontros em São Paulo · sem compromisso</p>
+            <h4>O que é</h4>
+            <p>O primeiro passo: conversar, sem compromisso. Você participa dos encontros vocacionais em São Paulo, é acompanhado por um frei e tem tempo para escutar Deus com calma.</p>
+            <h4>O que se pede de você</h4>
+            <p>Ter de 17 a 32 anos e o ensino médio concluído. Vir aos encontros, conversar com sinceridade com o frei que acompanha você e rezar a sua vocação.</p>
+          </div>
         </li>
-        <li class="fase">
-          <img class="fase__img" src="/img/etapas/aspirante.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de cabeça raspada e camisa polo bege leva um cesto na horta da casa. Pintura ilustrativa.">
-          <p class="fase__num">Etapa 2</p>
-          <h3 class="fase__nome">Aspirantado</h3>
-          <p class="fase__onde">1 ano · Parelheiros, São Paulo</p>
-          <p class="fase__txt">Viver junto. Morar na casa, rezar com os irmãos, trabalhar, estudar, e descobrir no concreto se esse ritmo de vida é o seu.</p>
-                  <figure class="casa">
-            <img class="casa__img" src="/img/etapas/casa-aspirantado.webp" width="640" height="480" loading="lazy" decoding="async" alt="Convento Santo Elias, casa do aspirantado, em Parelheiros, São Paulo">
-            <figcaption class="casa__leg"><b>A casa de verdade</b> Convento Santo Elias · Parelheiros, SP</figcaption>
-          </figure>
+        <li class="fase" data-fase="aspirantado">
+          <button class="fase__abrir" type="button" aria-haspopup="dialog" aria-label="Aspirantado: o que é e o que se pede">
+            <span class="fase__quadro">
+              <img class="fase__img" src="/img/etapas/aspirante.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de cabeça raspada e camisa polo bege leva um cesto na horta da casa. Pintura ilustrativa.">
+              <img class="fase__casa" src="/img/etapas/casa-aspirantado.webp" width="640" height="480" loading="lazy" decoding="async" alt="Convento Santo Elias, casa do aspirantado, em Parelheiros, São Paulo">
+              <span class="fase__casa-leg"><b>A casa de verdade</b> Convento Santo Elias · Parelheiros, SP</span>
+            </span>
+            <span class="fase__num">Etapa 2 · 1 ano</span>
+            <span class="fase__nome">Aspirantado</span>
+            <span class="fase__onde">Parelheiros, São Paulo</span>
+            <span class="fase__txt">O primeiro contato com a rotina da casa e a vida fraterna.</span>
+            <span class="fase__mais">Saber mais <i aria-hidden="true">→</i></span>
+          </button>
+          <div class="fase__painel" hidden>
+            <p class="painel__num">Etapa 2 · 1 ano</p>
+            <h3 class="painel__nome">Aspirantado</h3>
+            <p class="painel__onde">Convento Santo Elias · Parelheiros, SP</p>
+            <h4>O que é</h4>
+            <p>O primeiro contato com a rotina da casa e a realidade fraterna. Você deixa a sua casa e passa a morar com os irmãos.</p>
+            <h4>O que se pede de você</h4>
+            <p>Viver a rotina da comunidade (oração, estudo, trabalho e vida fraterna) e aprender a desapegar do mundo.</p>
+          </div>
         </li>
-        <li class="fase">
-          <img class="fase__img" src="/img/etapas/postulante.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de túnica marrom lê à luz de uma vela num quarto simples. Pintura ilustrativa.">
-          <p class="fase__num">Etapa 3</p>
-          <h3 class="fase__nome">Postulantado</h3>
-          <p class="fase__onde">1 ano · Barretos/SP</p>
-          <p class="fase__txt">Aprender a ser mensageiro. O carisma deixa de ser ideia e vira missão: sair, anunciar, servir.</p>
-                  <figure class="casa">
-            <img class="casa__img" src="/img/etapas/casa-postulantado.webp" width="640" height="480" loading="lazy" decoding="async" alt="Convento Santa Teresa, casa do postulantado, na Cidade de Maria, em Barretos">
-            <figcaption class="casa__leg"><b>A casa de verdade</b> Convento Santa Teresa · Barretos, SP</figcaption>
-          </figure>
+        <li class="fase" data-fase="postulantado">
+          <button class="fase__abrir" type="button" aria-haspopup="dialog" aria-label="Postulantado: o que é e o que se pede">
+            <span class="fase__quadro">
+              <img class="fase__img" src="/img/etapas/postulante.webp" width="640" height="960" loading="lazy" decoding="async" alt="O jovem de túnica marrom lê à luz de uma vela num quarto simples. Pintura ilustrativa.">
+              <img class="fase__casa" src="/img/etapas/casa-postulantado.webp" width="640" height="480" loading="lazy" decoding="async" alt="Convento Santa Teresa, casa do postulantado, na Cidade de Maria, em Barretos">
+              <span class="fase__casa-leg"><b>A casa de verdade</b> Convento Santa Teresa · Cidade de Maria, Barretos/SP</span>
+            </span>
+            <span class="fase__num">Etapa 3 · 1 ano</span>
+            <span class="fase__nome">Postulantado</span>
+            <span class="fase__onde">Cidade de Maria · Barretos/SP</span>
+            <span class="fase__txt">A experiência da missão: aprender a ser mensageiro.</span>
+            <span class="fase__mais">Saber mais <i aria-hidden="true">→</i></span>
+          </button>
+          <div class="fase__painel" hidden>
+            <p class="painel__num">Etapa 3 · 1 ano</p>
+            <h3 class="painel__nome">Postulantado</h3>
+            <p class="painel__onde">Convento Santa Teresa · Cidade de Maria, Barretos/SP</p>
+            <h4>O que é</h4>
+            <p>O ano de experiência da missão. O carisma deixa de ser ideia e vira vida: sair, anunciar, servir.</p>
+            <h4>O que se pede de você</h4>
+            <p>Compreender a dimensão do carisma e moldar-se a ele, aprendendo a ser missionário mensageiro.</p>
+          </div>
         </li>
-        <li class="fase">
-          <img class="fase__img" src="/img/etapas/novico.webp" width="640" height="960" loading="lazy" decoding="async" alt="O noviço de hábito bege e escapulário marrom caminha sozinho no claustro ao entardecer. Pintura ilustrativa.">
-          <p class="fase__num">Etapa 4</p>
-          <h3 class="fase__nome">Noviciado</h3>
-          <p class="fase__onde">1 ano · ano canônico</p>
-          <p class="fase__txt">O ano do silêncio e da decisão. Configurar-se ao carisma para dizer, com liberdade, o primeiro sim.</p>
-                  <figure class="casa">
-            <img class="casa__img" src="/img/etapas/casa-noviciado.webp" width="640" height="480" loading="lazy" decoding="async" alt="Casa do noviciado, com alpendre em arcos de pedra, em Parelheiros, São Paulo">
-            <figcaption class="casa__leg"><b>A casa de verdade</b> Casa do noviciado · Parelheiros, SP</figcaption>
-          </figure>
+        <li class="fase" data-fase="noviciado">
+          <button class="fase__abrir" type="button" aria-haspopup="dialog" aria-label="Noviciado: o que é e o que se pede">
+            <span class="fase__quadro">
+              <img class="fase__img" src="/img/etapas/novico.webp" width="640" height="960" loading="lazy" decoding="async" alt="O noviço de hábito bege e escapulário marrom caminha sozinho no claustro ao entardecer. Pintura ilustrativa.">
+              <img class="fase__casa" src="/img/etapas/casa-noviciado.webp" width="640" height="480" loading="lazy" decoding="async" alt="Casa do noviciado, com alpendre em arcos de pedra, em Águas de São Pedro, São Paulo">
+              <span class="fase__casa-leg"><b>A casa de verdade</b> Casa do noviciado · Águas de São Pedro/SP, Diocese de Piracicaba</span>
+            </span>
+            <span class="fase__num">Etapa 4 · 1 ano canônico</span>
+            <span class="fase__nome">Noviciado</span>
+            <span class="fase__onde">Águas de São Pedro/SP · Diocese de Piracicaba</span>
+            <span class="fase__txt">O ano pedido pela Igreja para se configurar ao carisma.</span>
+            <span class="fase__mais">Saber mais <i aria-hidden="true">→</i></span>
+          </button>
+          <div class="fase__painel" hidden>
+            <p class="painel__num">Etapa 4 · 1 ano canônico</p>
+            <h3 class="painel__nome">Noviciado</h3>
+            <p class="painel__onde">Casa do noviciado · Águas de São Pedro/SP, Diocese de Piracicaba</p>
+            <h4>O que é</h4>
+            <p>O ano canônico interno pedido pela Igreja: um tempo de recolhimento e decisão antes dos votos.</p>
+            <h4>O que se pede de você</h4>
+            <p>Configurar-se inteiramente ao carisma, com foco na fraternidade, para dizer com liberdade o sim de se tornar frei.</p>
+          </div>
         </li>
-        <li class="fase">
-          <img class="fase__img" src="/img/etapas/frei.webp" width="640" height="960" loading="lazy" decoding="async" alt="O frei de hábito marrom e capa creme olha o vale do alto do monte, ao lado da capela. Pintura ilustrativa.">
-          <p class="fase__num">Etapa 5</p>
-          <h3 class="fase__nome">Frei</h3>
-          <p class="fase__onde">o cume · Brasil, França, Itália</p>
-          <p class="fase__txt">Votos de castidade, pobreza e obediência. Não é o fim da subida: é o começo de uma vida entregue, renovada a cada ano até os votos definitivos.</p>
+        <li class="fase fase--destino" data-fase="frei">
+          <button class="fase__abrir" type="button" aria-haspopup="dialog" aria-label="Frei: o que é e o que se pede">
+            <span class="fase__quadro">
+              <img class="fase__img" src="/img/etapas/frei.webp" width="640" height="960" loading="lazy" decoding="async" alt="O frei de hábito marrom e capa creme olha o vale do alto do monte, ao lado da capela. Pintura ilustrativa.">
+            </span>
+            <span class="fase__num">Depois · o cume</span>
+            <span class="fase__nome">Frei</span>
+            <span class="fase__onde">Brasil, França e Itália</span>
+            <span class="fase__txt">Os votos: não é o fim da subida, é o começo de uma vida entregue.</span>
+            <span class="fase__mais">Saber mais <i aria-hidden="true">→</i></span>
+          </button>
+          <div class="fase__painel" hidden>
+            <p class="painel__num">Depois · o cume</p>
+            <h3 class="painel__nome">Frei</h3>
+            <p class="painel__onde">Brasil, França e Itália</p>
+            <h4>O que é</h4>
+            <p>Os votos de castidade, pobreza e obediência, renovados a cada ano até os votos definitivos.</p>
+            <h4>O que se vive</h4>
+            <p>O frei pode ser enviado a qualquer casa do Instituto, no Brasil, na França ou na Itália. O discernimento do sacerdócio acontece com a comunidade: filosofia, teologia e possível ordenação, sem deixar de ser frei.</p>
+          </div>
         </li>
       </ol>
       <p class="etapas__nota">Pinturas ilustrativas. As fotos das casas são reais.</p>
+      <p class="etapas__chamada"><a class="pill pill--full" href="../#/inscricao">Iniciar o caminho</a></p>
     </section>
+
+    <!-- janela lateral de cada etapa (preenchida por src/motion/etapas.js) -->
+    <div class="painel" id="painel" hidden data-lenis-prevent>
+      <div class="painel__fundo" data-fechar></div>
+      <aside class="painel__caixa" role="dialog" aria-modal="true" aria-labelledby="painel-titulo">
+        <button class="painel__fechar" type="button" data-fechar aria-label="Fechar">×</button>
+        <div class="carrossel" aria-roledescription="carrossel" aria-label="Fotos da etapa">
+          <div class="carrossel__trilho"></div>
+          <button class="carrossel__seta carrossel__seta--ant" type="button" aria-label="Foto anterior">‹</button>
+          <button class="carrossel__seta carrossel__seta--prox" type="button" aria-label="Próxima foto">›</button>
+          <div class="carrossel__pontos"></div>
+        </div>
+        <div class="painel__texto"></div>
+        <a class="pill pill--full painel__botao" href="../#/inscricao">Iniciar o caminho</a>
+      </aside>
+    </div>
 
     <!-- trilho 2: o mesmo filme ao contrário, do quadro de volta à capela, com o convite -->
     <div class="track" data-track="1">
@@ -177,14 +262,19 @@
 
         <div class="texts">
         <section class="scene scene--alto" id="sao-joao" data-cap="7" data-from="0.02" data-to="0.5" data-veil="top" aria-labelledby="sao-joao-titulo">
-          <h2 class="scene__phrase" id="sao-joao-titulo">Para chegar ao que não sabes, hás de ir por <em>onde não sabes</em>.</h2>
-          <p class="scene__support">São João da Cruz, santo do Carmelo. A vocação é assim: ninguém sobe vendo o caminho inteiro.</p>
+          <h2 class="scene__phrase" id="sao-joao-titulo">E se essa inquietação for <em>um chamado</em>?</h2>
+          <p class="scene__support">“Para chegar ao que não sabes, hás de ir por onde não sabes.” São João da Cruz. Ninguém sobe vendo o caminho inteiro: basta dar o próximo passo.</p>
         </section>
 
         <section class="scene scene--club" id="primeiro-passo" data-cap="7" data-from="0.9" data-to="end" data-landing="1" aria-labelledby="passo-titulo">
           <h2 class="club__title" id="passo-titulo"><span class="line">O primeiro passo não é</span> <span class="line">um sim <em>para sempre</em>.</span></h2>
-          <p class="club__text">É uma conversa. Você faz a inscrição, um frei lê com calma e responde pessoalmente pelo WhatsApp. Sem compromisso, sem pressa, sem robô.</p>
-          <a class="pill pill--full club__button" href="../#/inscricao">Começar a conversa</a>
+          <ol class="club__passos">
+            <li><b>1</b> Você faz a inscrição.</li>
+            <li><b>2</b> Um frei lê com calma e conversa com você pelo WhatsApp.</li>
+            <li><b>3</b> Você vem a um encontro vocacional em São Paulo.</li>
+          </ol>
+          <a class="pill pill--full club__button" href="../#/inscricao">Iniciar o caminho</a>
+          <p class="club__nota">Sem compromisso. Para jovens de 17 a 32 anos, com o ensino médio concluído.</p>
         </section>
         </div>
       </div>

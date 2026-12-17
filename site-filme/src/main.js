@@ -6,6 +6,7 @@ import { createGuide } from './motion/guide.js';
 import { scrollbar } from './motion/scrollbar.js';
 import { createFilm } from './motion/film.js';
 import { createMenu } from './motion/menu.js';
+import { createEtapas } from './motion/etapas.js';
 
 document.documentElement.classList.add('js');
 // reloading always goes back to the top: the hero is the loading screen, and the film's height only exists after the JS (with the
@@ -17,3 +18,4 @@ createGuide({ lenis });
 scrollbar({ lenis });
 createFilm({ lenis });
 createMenu({ lenis });
+createEtapas({ lenis });
