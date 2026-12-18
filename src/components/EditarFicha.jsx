@@ -16,7 +16,7 @@ function mascaraWhats(v) {
   return `(${ddd}) ${r.slice(0, corte)}-${r.slice(corte)}`;
 }
 // campos da Ficha 2 que não se editam aqui (marcadores internos, datas do calendário, confirmação de pagamento)
-const FORA = new Set(['consentimento', 'pagamento_confirmado', 'editado', 'chegada_data', 'saida_data', 'fora_periodo', 'comprovante_path']);
+const FORA = new Set(['consentimento', 'imagem', 'pagamento_confirmado', 'editado', 'chegada_data', 'saida_data', 'fora_periodo', 'comprovante_path']);
 
 export default function EditarFicha({ v, rotulos, perfil, aoSalvar, aoCancelar }) {
   const pf = v.pre_ficha || {};

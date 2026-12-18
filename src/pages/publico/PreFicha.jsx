@@ -1,5 +1,7 @@
 // Ficha 2 (pré-ficha), pelo link pessoal: UMA pergunta por tela, no clima da Ficha 1.
-// Respostas de escolha avançam sozinhas; as de escrever são opcionais (Pular), menos CPF e termo.
+// Respostas de escolha avançam sozinhas. Todas as perguntas são obrigatórias (decisão do Frei Douglas, 17/12/2026):
+// não há "Pular"; o Seguir avisa o que falta e o envio volta à primeira pergunta sem resposta.
+// Chegada e saída: só os dias da janela da origem (src/lib/janela.js; o banco também confere).
 // Chegada: contribuição (pagar agora ou depois), "sabe chegar?", de onde vem, calendário de chegada e saída
 // e o horário previsto de cada um. O rascunho fica só nesta aba (sessionStorage) e some ao enviar.
 import PixBox from '../../components/PixBox.jsx';
@@ -8,6 +10,9 @@ import { useParams } from 'react-router-dom';
 import { supabase, enviarArquivo } from '../../lib/supabase.js';
 import { CHEGADAS, PASTORAL, dt, primeiroNome } from '../../lib/config.js';
 import { reduzir, lerComoUrl, paraArquivo } from '../../lib/arquivo.js';
+import { janelaEncontro, dentroDaJanela } from '../../lib/janela.js';
+
+const FALTA = 'Falta responder esta pergunta.';
 
 const ESC = ['Completo', 'Cursando', 'Desistiu', 'Não fez'];
 const HORAS = ['7h', '8h', '9h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h'];
@@ -97,15 +102,18 @@ export default function PreFicha() {
   const nome = primeiroNome(info.nome_completo || info.nome);
   const e = info.encontro;
   const vespera = e ? somar(e.inicio, -1) : '';
+  const janela = janelaEncontro(e, info.uf);
   // fora do período: chega depois da véspera (o ideal é chegar até a noite anterior) ou vai embora antes do fim
-  const fora = !!(e && f.chegada_data && f.saida_data && (f.chegada_data > vespera || f.saida_data < e.fim));
+  // (se a janela da origem não permite chegar na véspera, chegar no 1º dia não é atraso)
+  const vesperaPode = !janela || janela.chegadas.includes(vespera);
+  const fora = !!(e && f.chegada_data && f.saida_data && ((vesperaPode && f.chegada_data > vespera) || f.saida_data < e.fim));
   const vem = f.presenca === 'sim';
   const valor = e?.valor || PASTORAL.contribuicao.valor;
   const origem = CHEGADAS.find((c) => c.id === f.como_chega);
   const pix = definido(PASTORAL.pix) ? PASTORAL.pix : '';
 
   // cada passo = uma pergunta. tipo: opcoes (avança sozinho) | texto | multi | livre
-  const T = (sec, k, pergunta, props = {}) => ({ sec, k, pergunta, tipo: 'texto', opcional: true, ...props });
+  const T = (sec, k, pergunta, props = {}) => ({ sec, k, pergunta, tipo: 'texto', ...props });
   const O = (sec, k, pergunta, ops, props = {}) => ({ sec, k, pergunta, tipo: 'opcoes', ops: ops.map((o) => (Array.isArray(o) ? o : [o, o])), ...props });
   const passos = [
     { abertura: true },
@@ -113,8 +121,7 @@ export default function PreFicha() {
       { ajuda: e ? `${e.titulo} · ${dt(e.inicio)} a ${dt(e.fim)}` : '' }),
     f.presenca === 'nao' && O('Seu encontro', 'motivo_ausencia', 'Que pena! O que impede você de vir desta vez?', ['Trabalho', 'Estudos', 'Saúde', 'Família', 'Custo da viagem', 'Outro']),
     f.presenca === 'nao' && f.motivo_ausencia && T('Seu encontro', 'motivo_ausencia_detalhe', f.motivo_ausencia === 'Outro' ? 'Conte o motivo, por favor.' : 'Quer contar um pouco mais?', {
-      opcional: f.motivo_ausencia !== 'Outro',
-      valida: () => (f.motivo_ausencia === 'Outro' && !(f.motivo_ausencia_detalhe || '').trim() ? 'Escreva o motivo, mesmo que em poucas palavras.' : ''),
+      valida: () => (!(f.motivo_ausencia_detalhe || '').trim() ? 'Escreva o motivo, mesmo que em poucas palavras.' : ''),
       ajuda: 'Assim a equipe entende e pode pensar com você no próximo encontro.' }),
 
     vem && O('Contribuição', 'pagar_agora', 'Você gostaria de fazer o pagamento agora?', [['sim', 'Sim, quero pagar agora'], ['nao', 'Vou pagar depois']], {
@@ -128,7 +135,8 @@ export default function PreFicha() {
       ),
     }),
     vem && f.pagar_agora === 'sim' && {
-      sec: 'Contribuição', pergunta: pix ? 'Faça o PIX e anexe o comprovante.' : 'Anexe o comprovante do PIX.', tipo: 'livre', opcional: !comp, rotuloPular: 'Envio depois',
+      sec: 'Contribuição', pergunta: pix ? 'Faça o PIX e anexe o comprovante.' : 'Anexe o comprovante do PIX.', tipo: 'livre',
+      valida: () => (!comp ? 'Anexe o comprovante. Se ainda não pagou, toque em Voltar e escolha “Vou pagar depois”.' : ''),
       corpo: (
         <>
           {pix ? <PixBox valor={valor} /> : <p className="fx-texto fx-texto--leve">Se ainda não tem a chave PIX, peça no mesmo WhatsApp que te enviou este link.</p>}
@@ -182,11 +190,14 @@ export default function PreFicha() {
 
     vem && {
       sec: 'Datas', pergunta: 'Em que dia você chega e em que dia vai embora?', tipo: 'livre',
-      ajuda: e ? `O ideal é chegar até ${diaCurto(vespera)}, à noite, e ficar até o fim do encontro, ${noDia(e.fim)}.` : '',
-      valida: () => (!f.chegada_data ? 'Toque no dia em que você chega.' : !f.saida_data ? 'Agora toque no dia em que você vai embora.' : ''),
+      ajuda: !janela ? '' : !janela.conhecida ? 'A chegada pode ser a partir da quinta-feira e a saída é até a segunda-feira.'
+        : janela.perto ? 'Como você mora perto, a chegada é na sexta-feira e a saída no domingo, nos dias do encontro.'
+          : 'Para quem vem de outro estado, a chegada pode ser na quinta-feira e a saída é até a segunda-feira.',
+      valida: () => (!f.chegada_data ? 'Toque no dia em que você chega.' : !f.saida_data ? 'Agora toque no dia em que você vai embora.'
+        : !dentroDaJanela(janela, f.chegada_data, f.saida_data) ? 'Escolha a chegada e a saída entre os dias liberados no calendário.' : ''),
       corpo: (
         <>
-          <Calendario e={e} chegada={f.chegada_data} saida={f.saida_data} onChange={(c, s) => { setF((x) => ({ ...x, chegada_data: c, saida_data: s })); setErro(''); }} />
+          <Calendario e={e} janela={janela} chegada={f.chegada_data} saida={f.saida_data} onChange={(c, s) => { setF((x) => ({ ...x, chegada_data: c, saida_data: s })); setErro(''); }} onAviso={setErro} />
           {fora && <div className="fx-nota fx-nota--aviso">{f.chegada_data > vespera ? 'Você vai chegar depois da véspera do encontro' : 'Você vai embora antes do fim do encontro'}. Tudo bem: o seu acompanhador vai ser avisado, para combinar com você.</div>}
         </>
       ),
@@ -199,7 +210,7 @@ export default function PreFicha() {
     O('Estudos e trabalho', 'ens_medio', 'Ensino médio', ESC),
     O('Estudos e trabalho', 'ens_superior', 'Ensino superior', ESC),
     ['Completo', 'Cursando', 'Desistiu'].includes(f.ens_superior) && T('Estudos e trabalho', 'graduacao', 'Qual curso de graduação?'),
-    T('Estudos e trabalho', 'cursos', 'Fez algum curso extracurricular?', { placeholder: 'Ex.: informática, música…' }),
+    T('Estudos e trabalho', 'cursos', 'Fez algum curso extracurricular?', { placeholder: 'Ex.: informática, música… ou “nenhum”' }),
     O('Estudos e trabalho', 'trabalha', 'Você trabalha ou já trabalhou com carteira assinada?', ['Sim', 'Não']),
     f.trabalha === 'Sim' && T('Estudos e trabalho', 'trabalho_profissao', 'Em qual profissão?', { placeholder: 'Ex.: auxiliar administrativo' }),
     f.trabalha === 'Sim' && T('Estudos e trabalho', 'trabalho_tempo', 'Por quanto tempo?', { placeholder: 'Ex.: 2 anos' }),
@@ -233,23 +244,27 @@ export default function PreFicha() {
     O('Vida cristã', 'deseja_padre', 'Você deseja ser padre?', ['Sim', 'Não', 'Ainda não sei']),
 
     O('Saúde', 'usa_medicamento', 'Você usa algum medicamento contínuo?', ['Não', 'Sim']),
-    f.usa_medicamento === 'Sim' && T('Saúde', 'medicamento_qual', 'Qual medicamento?', { opcional: false, valida: () => (!(f.medicamento_qual || '').trim() ? 'Escreva qual medicamento, por favor.' : '') }),
+    f.usa_medicamento === 'Sim' && T('Saúde', 'medicamento_qual', 'Qual medicamento?', { valida: () => (!(f.medicamento_qual || '').trim() ? 'Escreva qual medicamento, por favor.' : '') }),
     O('Saúde', 'tem_restricao', 'Tem alguma alergia ou restrição alimentar?', ['Não', 'Sim']),
-    f.tem_restricao === 'Sim' && T('Saúde', 'restricao_qual', 'Quais?', { opcional: false, placeholder: 'Ex.: lactose, amendoim…', valida: () => (!(f.restricao_qual || '').trim() ? 'Escreva quais, por favor.' : '') }),
+    f.tem_restricao === 'Sim' && T('Saúde', 'restricao_qual', 'Quais?', { placeholder: 'Ex.: lactose, amendoim…', valida: () => (!(f.restricao_qual || '').trim() ? 'Escreva quais, por favor.' : '') }),
     O('Esporte e lazer', 'pratica_esporte', 'Você pratica algum esporte?', ['Sim', 'Não']),
     f.pratica_esporte === 'Sim' && T('Esporte e lazer', 'esporte', 'Qual esporte?', { placeholder: 'Ex.: futebol, vôlei, corrida…' }),
-    { sec: 'Esporte e lazer', k: 'tempo_livre', pergunta: 'O que você gosta de fazer no seu tempo livre?', tipo: 'multi', opcional: true, ops: TEMPO_LIVRE,
+    { sec: 'Esporte e lazer', k: 'tempo_livre', pergunta: 'O que você gosta de fazer no seu tempo livre?', tipo: 'multi', ops: TEMPO_LIVRE,
       ajuda: 'Pode marcar quantas quiser.' },
     (f.tempo_livre || []).includes('Outro') && T('Esporte e lazer', 'tempo_livre_outro', 'O que mais você gosta de fazer?'),
 
-    T('Termo', 'cpf', 'Qual o seu CPF?', { opcional: false, inputMode: 'numeric', autoComplete: 'off', placeholder: '000.000.000-00', mascara: mascaraCpf,
+    T('Termo', 'cpf', 'Qual o seu CPF?', { inputMode: 'numeric', autoComplete: 'off', placeholder: '000.000.000-00', mascara: mascaraCpf,
       valida: () => (digitos(f.cpf).length !== 11 ? 'Confira o CPF: são 11 números.' : !cpfValido(f.cpf) ? 'Esse CPF não existe. Confira os números, por favor.' : '') }),
     { sec: 'Termo', pergunta: nome ? `Falta só isto, ${nome}.` : 'Falta só isto.', tipo: 'livre', ultimo: true,
-      valida: () => (!f.consentimento ? 'Para enviar, é preciso autorizar o uso dos dados no acompanhamento vocacional.' : ''),
+      valida: () => (!f.consentimento ? 'Para enviar, é preciso autorizar o uso dos dados no acompanhamento vocacional.'
+        : !['sim', 'nao'].includes(f.imagem) ? 'Responda se autoriza ou não o uso da sua imagem.' : ''),
       corpo: (
         <>
           <label className="fx-check"><input type="checkbox" checked={!!f.consentimento} onChange={(ev) => put('consentimento', ev.target.checked)} /><span>Fui orientado sobre o tratamento dos meus dados pessoais e autorizo seu uso para o acompanhamento vocacional, conforme a LGPD (Lei 13.709/18).</span></label>
-          <label className="fx-check"><input type="checkbox" checked={!!f.autoriza_imagem} onChange={(ev) => put('autoriza_imagem', ev.target.checked)} /><span>(Opcional) Autorizo o uso da minha imagem em materiais e redes sociais do Instituto.</span></label>
+          <p className="fx-texto fx-texto--leve" style={{ marginTop: 6 }}>Você autoriza o uso da sua imagem em materiais e redes sociais do Instituto?</p>
+          <div className="fx-opcoes" role="group" aria-label="Uso da imagem">
+            {[['sim', 'Sim, autorizo'], ['nao', 'Não autorizo']].map(([v, t]) => <button type="button" key={v} className={'fx-opcao' + (f.imagem === v ? ' on' : '')} aria-pressed={f.imagem === v} onClick={() => setF((x) => ({ ...x, imagem: v, autoriza_imagem: v === 'sim' }))}>{t}</button>)}
+          </div>
         </>
       ) },
   ].filter(Boolean);
@@ -258,7 +273,21 @@ export default function PreFicha() {
   const daSecao = passos.filter((x) => x.sec && x.sec === p.sec);
   const posSecao = daSecao.indexOf(p) + 1;
 
+  // o que falta responder num passo ('' = respondido). "Ainda não sei", "Não", "nenhum" contam como resposta.
+  function falta(q) {
+    if (!q || q.abertura) return '';
+    const m = q.valida?.();
+    if (m) return m;
+    if (q.tipo === 'texto' && !(f[q.k] || '').trim()) return FALTA;
+    if (q.tipo === 'multi' && !(f[q.k] || []).length) return 'Escolha pelo menos uma opção.';
+    if (q.tipo === 'opcoes' && !f[q.k]) return FALTA;
+    return '';
+  }
+
   async function enviar() {
+    // nunca envia ficha parcial: volta à primeira pergunta sem resposta
+    const k = passos.findIndex((q) => falta(q));
+    if (k >= 0 && k !== n) { setI(k); setTimeout(() => setErro(falta(passos[k])), 0); return; }
     setEnviando(true);
     try {
       const pagaAgora = vem && f.pagar_agora === 'sim';
@@ -290,17 +319,22 @@ export default function PreFicha() {
       if (error || !data) throw error || new Error('link');
       try { sessionStorage.removeItem(chave); } catch { /* nada a limpar */ }
       setOk(true); window.scrollTo(0, 0);
-    } catch { setErro('Não foi possível enviar agora. Suas respostas continuam aqui: confira a conexão e tente de novo.'); }
+    } catch (err) {
+      if (/período permitido/.test(err?.message || '')) {
+        const k = passos.findIndex((q) => q.sec === 'Datas');
+        if (k >= 0) setI(k);
+        setTimeout(() => setErro('As datas de chegada e saída estão fora dos dias permitidos. Escolha de novo no calendário.'), 0);
+      } else setErro('Não foi possível enviar agora. Suas respostas continuam aqui: confira a conexão e tente de novo.');
+    }
     finally { setEnviando(false); }
   }
   function seguir(ev) {
     ev?.preventDefault();
-    const msg = p.valida?.();
+    const msg = falta(p);
     if (msg) return setErro(msg);
     if (p.ultimo) return enviar();
     setI(n + 1);
   }
-  function pular() { if (p.k && p.tipo === 'texto') put(p.k, ''); setI(n + 1); }
 
   if (ok) return (
     <Moldura>
@@ -320,8 +354,6 @@ export default function PreFicha() {
     </Moldura>
   );
 
-  const vazio = p.tipo === 'texto' ? !(f[p.k] || '').trim() : p.tipo === 'multi' ? !(f[p.k] || []).length : !!p.opcional;
-  const temPular = p.opcional && vazio;
   // escolha única sem resposta ainda: sem botão "Seguir" (tocar na opção já avança)
   const semSeguir = p.tipo === 'opcoes' && !f[p.k];
 
@@ -343,18 +375,18 @@ export default function PreFicha() {
             <h1 className="fx-pergunta">{p.pergunta}</h1>
             {p.ajuda && p.tipo !== 'texto' && <p className="fx-ajuda">{p.ajuda}</p>}
             {p.tipo === 'opcoes' && (
-              <div className={p.grade ? 'fx-horas' : 'fx-opcoes'} role="group" aria-label={p.pergunta}>
+              <div className={(p.grade ? 'fx-horas' : 'fx-opcoes') + (erro ? ' fx-falta' : '')} role="group" aria-label={p.pergunta}>
                 {p.ops.map(([v, t]) => <button type="button" key={v} className={(p.grade ? 'fx-chip' : 'fx-opcao') + (f[p.k] === v ? ' on' : '')} aria-pressed={f[p.k] === v} onClick={() => escolher(p.k, v)}>{t}</button>)}
               </div>
             )}
             {p.tipo === 'texto' && (
-              <input className="fx-i" autoFocus value={f[p.k] || ''} aria-label={p.pergunta} enterKeyHint="next"
+              <input className="fx-i" autoFocus aria-invalid={!!erro} value={f[p.k] || ''} aria-label={p.pergunta} enterKeyHint="next"
                 onChange={(ev) => put(p.k, p.mascara ? p.mascara(ev.target.value) : ev.target.value)}
                 inputMode={p.inputMode} autoCapitalize={p.autoCapitalize} autoComplete={p.autoComplete || 'off'} placeholder={p.placeholder || ''} />
             )}
             {p.ajuda && p.tipo === 'texto' && <p className="fx-ajuda">{p.ajuda}</p>}
             {p.tipo === 'multi' && (
-              <div className="fx-chips" role="group" aria-label={p.pergunta}>
+              <div className={'fx-chips' + (erro ? ' fx-falta' : '')} role="group" aria-label={p.pergunta}>
                 {p.ops.map((o) => { const on = (f[p.k] || []).includes(o); return <button type="button" key={o} className={'fx-chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => put(p.k, on ? f[p.k].filter((x) => x !== o) : [...(f[p.k] || []), o])}>{o}</button>; })}
               </div>
             )}
@@ -365,10 +397,9 @@ export default function PreFicha() {
         <div className="fx-acoes">
           {n > 0 && !enviando ? <button type="button" className="fx-voltar" onClick={() => setI(n - 1)}>← Voltar</button> : <span />}
           <div className="fx-acoes__dir">
-            {temPular && <button type="button" className="fx-pular" onClick={pular}>{p.rotuloPular || 'Pular'}</button>}
             {p.ultimo
               ? <button className="fx-seguir" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar minha ficha'}</button>
-              : !semSeguir && !temPular && <button className="fx-seguir">{p.abertura ? 'Começar' : 'Seguir'}</button>}
+              : !semSeguir && <button className="fx-seguir">{p.abertura ? 'Começar' : 'Seguir'}</button>}
           </div>
         </div>
       </form>
@@ -377,11 +408,12 @@ export default function PreFicha() {
 }
 
 // Calendário de chegada e saída, como em app de hospedagem: toca o dia que chega, depois o dia que vai embora.
-// Mostra os dias do encontro marcados e libera de 2 dias antes até 1 dia depois.
-function Calendario({ e, chegada, saida, onChange }) {
+// Mostra os dias do encontro marcados e libera só os dias da janela da origem (chegada e saída).
+function Calendario({ e, janela, chegada, saida, onChange, onAviso }) {
   const hoje = iso(new Date());
-  const de = e ? somar(e.inicio, -2) : hoje;
-  const ate = e ? somar(e.fim, 1) : somar(hoje, 90);
+  const pode = janela ? [...janela.chegadas, ...janela.saidas] : null;
+  const de = pode ? pode.reduce((x, y) => (y < x ? y : x)) : hoje;
+  const ate = pode ? pode.reduce((x, y) => (y > x ? y : x)) : somar(hoje, 90);
   const [mes, setMes] = useState(() => (chegada || (e ? e.inicio : hoje)).slice(0, 7));
   const [a, m] = mes.split('-').map(Number);
   const primeiro = new Date(a, m - 1, 1);
@@ -390,9 +422,13 @@ function Calendario({ e, chegada, saida, onChange }) {
   const mover = (d) => { const x = new Date(a, m - 1 + d, 1); setMes(iso(x).slice(0, 7)); };
   const podeVoltar = iso(new Date(a, m - 1, 0)) >= de;
   const podeIr = iso(new Date(a, m, 1)) <= ate;
+  // 1º toque: o dia que chega (só os de chegada); 2º toque: o dia que vai embora (só os de saída, depois da chegada)
+  const ehChegada = (d) => !janela || janela.chegadas.includes(d);
+  const ehSaida = (d) => !janela || janela.saidas.includes(d);
   function tocar(d) {
-    if (!chegada || saida || d < chegada) onChange(d, '');
-    else onChange(chegada, d);
+    if (chegada && !saida && d > chegada && ehSaida(d)) return onChange(chegada, d);
+    if (ehChegada(d)) return onChange(d, '');
+    onAviso?.('Primeiro toque no dia em que você chega.');
   }
   return (
     <div className="fx-cal">
@@ -405,7 +441,7 @@ function Calendario({ e, chegada, saida, onChange }) {
         {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, k) => <span key={k} className="fx-cal__sem" aria-hidden="true">{d}</span>)}
         {cel.map((d, k) => {
           if (!d) return <span key={k} />;
-          const fora = d < de || d > ate;
+          const fora = pode ? !pode.includes(d) || d < hoje : d < de || d > ate;
           const enc = e && d >= e.inicio && d <= e.fim;
           const vesp = e && d === somar(e.inicio, -1);
           const dow = deIso(d).getDay();

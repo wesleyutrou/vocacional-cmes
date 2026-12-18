@@ -505,3 +505,6 @@ select.fx-i option{background:#1c130b;color:var(--fx-ink)}
 .reuniao__frei h3{margin:0 0 8px}
 .reuniao .tbl{width:100%;font-size:13.5px}
 @media print{.reuniao{font-size:11pt}.reuniao .tbl{font-size:10pt}.reuniao__frei{page-break-inside:avoid}@page{size:A4;margin:14mm}}
+/* Ficha 2: pergunta sem resposta fica destacada (todas são obrigatórias) */
+.fx-i[aria-invalid=true]{border-bottom-color:#e89a7a}
+.fx-falta{outline:1.5px solid rgba(232,154,122,.7);outline-offset:6px;border-radius:14px}
