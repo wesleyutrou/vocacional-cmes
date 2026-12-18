@@ -1,0 +1,258 @@
+/* CLARO (Frei Douglas, 17/12/2026): da sombra para a subida de luz.
+   A abertura e o rodapé ficam no marrom escuro; o resto da página é parede clara (bege → marfim), que clareia conforme
+   o jovem sobe. As pinturas viram obra emoldurada na parede, nunca fundo; o texto fica sempre sobre a parede lisa,
+   em marrom escuro (contraste AA). O dourado só nos títulos grandes. Último arquivo do site.css: vale sobre os outros. */
+:root {
+  --parede-a: #ddd0b8; /* a parede no começo da subida */
+  --parede-b: #f1eadd; /* no cume */
+  --marfim: #f6f1e7;
+  --marfim-2: #faf7f0;
+  --tinta: #2a1a10; /* texto: ~14:1 sobre o marfim */
+  --tinta-2: #4f3a2a; /* apoio: ~9:1 */
+  --tinta-3: #6e5845; /* notas: ~5,5:1 */
+  --ouro-escuro: #8c5f1a; /* o dourado dos títulos sobre o claro (só em títulos grandes) */
+  --moldura: #3a2416;
+  --filete: #c49a52;
+}
+
+/* ---- botões nas áreas claras: marrom com texto marfim (o dourado claro some sobre o bege) */
+.texts .pill--full, .etapas .pill--full, .final .pill--full, .painel .pill--full, html.is-claro .nav .pill--full {
+  background: var(--moldura); color: var(--marfim-2);
+}
+@media (hover: hover) {
+  html:not(.is-scrolling) .texts .pill--full:hover, html:not(.is-scrolling) .etapas .pill--full:hover,
+  html:not(.is-scrolling) .final .pill--full:hover, html:not(.is-scrolling) .painel .pill--full:hover { background: #5a3a24; }
+}
+
+/* ---- a barra fixa: clara sobre a abertura (escura), escura sobre a parede */
+html.is-claro .index__item { color: var(--tinta-2); border-bottom-color: rgb(42 26 16 / 0.1); }
+html.is-claro .index__item i { color: var(--tinta-3); }
+html.is-claro .index__item.is-current, html.is-claro .index__item.is-current i { color: var(--tinta); }
+@media (hover: hover) { html.is-claro:not(.is-scrolling) .index__item:hover { color: var(--tinta); } }
+html.is-claro .brand, html.is-claro .nav__menu { color: var(--tinta); }
+html.is-claro .pill--line { border-color: rgb(42 26 16 / 0.45); color: var(--tinta); }
+@media (hover: hover) { html.is-claro:not(.is-scrolling) .pill--line:hover { border-color: var(--tinta); background: rgb(42 26 16 / 0.06); } }
+/* com o menu do celular aberto (escuro), a barra volta a ser clara */
+html.is-claro .nav:has(.nav__menu[aria-expanded="true"]) .brand,
+html.is-claro .nav__menu[aria-expanded="true"] { color: var(--white); }
+.veil { background: var(--marfim); }
+
+/* ---- o filme: a parede clareia com a subida (--luz, 0 → 1, do film.js) e o quadro fica emoldurado à direita */
+.track { background: color-mix(in oklab, var(--parede-a), var(--parede-b) calc(var(--luz, 1) * 100%)); }
+.screen {
+  --margem: max(24px, 4.5vw);
+  --fw: min(58vw, calc((100svh - 190px) * 1.7769));
+  --fh: calc(var(--fw) / 1.7769);
+  background: color-mix(in oklab, var(--parede-a), var(--parede-b) calc(var(--luz, 1) * 100%));
+}
+.track[data-track="1"] .screen, .track[data-track="1"] { background: var(--parede-b); }
+.stage {
+  left: auto; right: var(--margem); top: calc(50% + 34px); translate: 0 -50%;
+  width: var(--fw); height: var(--fh); overflow: hidden; box-sizing: content-box;
+  border: 12px solid var(--moldura); border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--filete), 0 34px 60px -26px rgb(58 36 22 / 0.55), 0 8px 18px -10px rgb(58 36 22 / 0.4);
+  --pu: calc(var(--fw) / 1672);
+}
+/* o filete dourado por dentro da moldura */
+.stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(196 154 82 / 0.75), inset 0 0 18px rgb(20 10 4 / 0.35); }
+.caption, .caption--end { display: none; }
+.shadow { display: none; }
+
+/* os textos: a coluna lisa à esquerda do quadro */
+.texts { left: var(--margem); right: calc(var(--margem) + var(--fw) + 24px + max(28px, 3.5vw)); }
+.texts .scene {
+  left: 0; right: 0; top: calc(50% + 34px); bottom: auto; translate: 0 -50%; width: auto;
+  display: grid; justify-content: normal; justify-items: start; align-content: center; gap: 18px; text-align: left;
+}
+.texts .scene__phrase {
+  font: 400 clamp(38px, 3.9vw, 60px) / 1.02 var(--serif); letter-spacing: -0.02em; color: var(--tinta);
+  white-space: normal; text-wrap: balance; text-shadow: none;
+}
+.texts .scene__phrase em { color: var(--ouro-escuro); }
+.texts .scene__support {
+  max-width: 30em; display: block; font: 500 clamp(16px, 1.25vw, 19px) / 1.55 var(--sans); letter-spacing: -0.008em;
+  color: var(--tinta-2); text-shadow: none;
+}
+.scene__liga, .etapas__liga {
+  font: 400 italic clamp(19px, 1.5vw, 23px) / 1.3 var(--serif); color: var(--tinta-3);
+}
+.scene__liga::before, .etapas__liga::before { content: '↓ '; font-style: normal; font-family: var(--sans); font-size: 0.8em; }
+
+/* o topo do filme: o título e a chamada na coluna */
+.texts .hero { inset: 0; display: grid; align-content: center; justify-items: start; gap: 26px; padding-top: 68px; }
+.texts .hero__title {
+  position: static; order: -1; white-space: normal; text-wrap: balance;
+  font: 400 clamp(44px, 4.6vw, 72px) / 1 var(--serif); letter-spacing: -0.022em; color: var(--tinta);
+}
+.texts .hero__title .line { display: inline; }
+.texts .hero__title em { color: var(--ouro-escuro); }
+.texts .hero__text { position: static; width: auto; color: var(--tinta); }
+.texts .hero__aviso { font-size: 12.5px; color: var(--tinta-2); }
+.texts .hero__aviso b { color: var(--ouro-escuro); }
+.texts .pill.hero__botao { height: 52px; padding: 0 28px; font-size: 17px; }
+.texts .hero__links { font-size: 16px; gap: 4px 20px; }
+.texts .hero__links a { color: var(--tinta); text-decoration-color: rgb(140 95 26 / 0.55); }
+
+/* ---- o indicador da subida: cinco degraus, no pé da tela, discreto */
+.subida {
+  position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 30; pointer-events: none;
+  opacity: 0; transition: opacity 0.5s var(--curve);
+}
+.subida.is-on { opacity: 1; }
+.subida__lista { display: flex; gap: 6px; padding: 7px 12px; border-radius: 999px; background: rgb(250 247 240 / 0.82); box-shadow: 0 0 0 1px rgb(42 26 16 / 0.08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.subida__lista li {
+  display: flex; align-items: center; gap: 6px; font: 400 11px / 1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase;
+  color: rgb(42 26 16 / 0.42); transition: color 0.4s var(--curve);
+}
+.subida__lista li + li::before { content: ''; width: 18px; height: 1px; background: currentColor; opacity: 0.5; }
+.subida__lista li.is-feito { color: var(--tinta-3); }
+.subida__lista li.is-aqui { color: var(--tinta); font-weight: 600; }
+
+/* ---- as etapas: parede marfim, cada pintura emoldurada */
+.etapas { background: var(--marfim); color: var(--tinta); }
+.etapas__rotulo { color: var(--tinta-3); }
+.etapas__rotulo b { color: var(--ouro-escuro); }
+.etapas__titulo { color: var(--tinta); }
+.etapas__titulo em { color: var(--ouro-escuro); }
+.etapas__apoio { color: var(--tinta-2); font-size: clamp(16px, 1.3vw, 18px); max-width: 38em; }
+.fase__quadro {
+  border-radius: 2px; overflow: hidden; background: var(--moldura); padding: 7px;
+  box-shadow: 0 0 0 1px var(--filete), 0 22px 40px -22px rgb(58 36 22 / 0.6);
+}
+.fase__quadro::after { content: ''; position: absolute; inset: 7px; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(196 154 82 / 0.7); }
+.fase__casa { inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); filter: none; }
+.fase__casa-leg {
+  left: 7px; right: 7px; bottom: 7px; padding: 10px 12px; background: rgb(250 247 240 / 0.94); color: var(--tinta);
+}
+.fase__casa-leg b { color: var(--ouro-escuro); }
+.fase__num { color: var(--ouro-escuro); }
+.fase__nome { color: var(--tinta); }
+.fase__onde { color: var(--tinta-3); }
+.fase__txt { color: var(--tinta-2); font-size: 16px; }
+.fase__mais { color: var(--ouro-escuro); font-weight: 600; }
+/* no celular (sem hover), a etapa no centro do trilho mostra a casa (src/motion/etapas.js marca .is-vista) */
+.fase.is-vista .fase__casa, .fase.is-vista .fase__casa-leg { opacity: 1; translate: 0 0; }
+.etapas__nota { color: var(--tinta-3); }
+.etapas__liga { margin-top: 26px; text-align: center; }
+.etapas__liga::before { content: ''; }
+.etapas__chamada { margin-top: 16px; }
+
+/* a janela lateral, clara */
+.painel__fundo { background: rgb(58 36 22 / 0.38); }
+.painel__caixa { background: var(--marfim-2); border-left: 1px solid rgb(58 36 22 / 0.15); box-shadow: -30px 0 80px rgb(58 36 22 / 0.3); }
+.painel__fechar { border-color: rgb(42 26 16 / 0.2); color: var(--tinta); }
+.painel__num, .painel__texto h4 { color: var(--ouro-escuro); }
+.painel__nome { color: var(--tinta); }
+.painel__onde { color: var(--tinta-3); }
+.painel__texto p:not(.painel__num):not(.painel__onde) { color: var(--tinta-2); }
+.carrossel__trilho { border-radius: 2px; box-shadow: 0 0 0 7px var(--moldura), 0 0 0 8px var(--filete); margin: 8px; }
+.carrossel__foto figcaption { background: rgb(250 247 240 / 0.94); color: var(--tinta); padding: 10px 14px; }
+.carrossel__foto figcaption b { color: var(--ouro-escuro); }
+.carrossel__seta { background: rgb(250 247 240 / 0.88); color: var(--tinta); }
+.carrossel__pontos button::before { background: rgb(42 26 16 / 0.25); }
+.carrossel__pontos button[aria-current="true"]::before { background: var(--ouro-escuro); }
+
+/* ---- o final: o cume, a parede mais clara */
+.final {
+  position: relative; z-index: 1; background: var(--marfim-2); color: var(--tinta);
+  padding: clamp(88px, 11vw, 160px) var(--margem, 24px) clamp(88px, 10vw, 150px);
+}
+.final__in { max-width: 760px; margin: 0 auto; display: grid; justify-items: start; gap: 24px; }
+.final__rotulo { font: 400 13px / 1.3 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--tinta-3); }
+.final__rotulo b { font-weight: 400; color: var(--ouro-escuro); font-size: 0.8em; margin-right: 0.4em; }
+.final__titulo { font: 400 clamp(46px, 6.4vw, 96px) / 0.98 var(--serif); letter-spacing: -0.022em; color: var(--tinta); text-wrap: balance; }
+.final__titulo em { color: var(--ouro-escuro); letter-spacing: -0.01em; }
+.final__texto { font: 500 clamp(17.5px, 1.45vw, 21px) / 1.6 var(--sans); letter-spacing: -0.01em; color: var(--tinta-2); }
+.final__passos { display: grid; gap: 12px; margin: 6px 0 4px; }
+.final__passos li { display: flex; align-items: center; gap: 14px; font: 600 clamp(17px, 1.4vw, 20px) / 1.35 var(--sans); letter-spacing: -0.012em; color: var(--tinta); }
+.final__passos b {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  font: 400 15px / 1 var(--mono); color: var(--marfim-2); background: var(--moldura); box-shadow: 0 0 0 1px var(--filete);
+}
+.pill.final__botao { height: 56px; padding: 0 32px; font-size: 18px; font-weight: 600; }
+.final__nota { font: 500 14px / 1.4 var(--sans); color: var(--tinta-3); }
+
+/* ---- retrato (celular em pé, iPad em pé): o quadro em cima, os textos embaixo, na parede */
+@media (max-aspect-ratio: 4/5) {
+  .screen {
+    --margem: calc(16px + env(safe-area-inset-left));
+    --fw: calc(100vw - 2 * var(--margem) - 20px);
+    --fh: min(calc(46svh - 20px), calc(var(--fw) * 1.3));
+    --topo: calc(70px + env(safe-area-inset-top));
+  }
+  .stage { left: var(--margem); right: auto; top: var(--topo); translate: none; border-width: 10px; }
+  .texts {
+    left: var(--margem); right: var(--margem); top: calc(var(--topo) + var(--fh) + 20px + 22px);
+    height: auto; bottom: auto; inset-inline: var(--margem);
+  }
+  .texts .scene { top: 0; translate: none; gap: 12px; }
+  .texts .scene__phrase { font-size: clamp(34px, 9.6vw, 46px); }
+  .texts .scene__support { font-size: clamp(16.5px, 4.3vw, 19px); line-height: 1.5; }
+  .scene__liga { font-size: 19px; }
+  .texts .hero { inset: 0 0 auto; padding-top: 0; gap: 14px; align-content: start; }
+  .texts .hero__title { font-size: clamp(38px, 10.6vw, 54px); }
+  .texts .hero__title .line { display: inline; }
+  .texts .hero__text { left: auto; right: auto; top: auto; font-size: 16px; }
+  .texts .hero__cta { gap: 12px; }
+  .texts .pill.hero__botao { height: 50px; font-size: 16.5px; }
+  .texts .hero__links { font-size: 15.5px; }
+  .subida { left: var(--margem, 16px); right: var(--margem, 16px); top: calc(60px + env(safe-area-inset-top)); bottom: auto; translate: none; }
+  .subida__lista { padding: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; gap: 4px; }
+  .subida__lista li { flex: 1; height: 3px; border-radius: 2px; background: rgb(42 26 16 / 0.14); font-size: 0; color: transparent; }
+  .subida__lista li::before { display: none; }
+  .subida__lista li.is-feito, .subida__lista li.is-aqui { background: var(--ouro-escuro); }
+  .subida__lista li.is-aqui { background: linear-gradient(90deg, var(--ouro-escuro) 50%, rgb(140 95 26 / 0.35) 50%); }
+}
+
+/* iPad em pé e telas largas em retrato: mais margem e letra maior */
+@media (max-aspect-ratio: 4/5) and (min-width: 700px) {
+  /* o quadro em pé (os quadros do retrato são 9:16): centrado, mais alto que largo */
+  .screen { --margem: 48px; --fh: calc(54svh - 20px); --fw: calc(var(--fh) * 0.8); --topo: 92px; }
+  .stage { left: calc(50% - var(--fw) / 2 - 10px); }
+  .texts .scene__phrase { font-size: 56px; }
+  .texts .scene__support { font-size: 20px; max-width: 34em; }
+  .texts .hero__title { font-size: 60px; }
+  .subida { top: 76px; }
+}
+
+/* celular deitado: quadro à direita, coluna à esquerda, como no computador, mais compacto */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 520px) {
+  .screen { --fw: min(54vw, calc((100svh - 90px) * 1.7769)); --margem: calc(16px + env(safe-area-inset-left)); }
+  .stage { top: calc(50% + 22px); border-width: 8px; }
+  .texts .scene { top: calc(50% + 22px); gap: 10px; }
+  .texts .scene__phrase { font-size: 28px; }
+  .texts .scene__support { font-size: 14.5px; }
+  .scene__liga { font-size: 16px; }
+  .texts .hero { gap: 10px; padding-top: 50px; }
+  .texts .hero__title { font-size: 32px; }
+  .texts .hero__links { display: none; }
+  .subida { display: none; }
+}
+
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  .etapas { padding-top: 80px; }
+  .etapas__titulo { font-size: 48px; }
+  .etapas__apoio { font-size: 17px; }
+  .fase__txt { font-size: 16px; }
+  .fase__nome { font-size: 36px; }
+  .final__in { gap: 20px; }
+  .pill.final__botao { height: 54px; width: 100%; justify-content: center; }
+}
+
+/* iPad em pé: duas etapas e meia por vez no trilho, não uma gigante */
+@media (max-width: 1023px) and (min-width: 700px) {
+  .etapas__lista { grid-auto-columns: 40%; padding: 0 48px; scroll-padding: 0 48px; }
+}
+
+/* a barra sobre a parede clara ganha um fundo leve, para o texto que sobe por baixo não brigar com a marca */
+.nav::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: calc(128 * var(--u)); pointer-events: none; opacity: 0;
+  background: rgb(246 241 231 / 0.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent);
+  transition: opacity 0.4s var(--curve);
+}
+html.is-claro .nav::before { opacity: 1; }
+html.is-claro .nav:has(.nav__menu[aria-expanded="true"])::before { opacity: 0; }
+@media (max-width: 1023px), (max-aspect-ratio: 4/5) {
+  .nav::before { height: calc(66px + env(safe-area-inset-top)); }
+}

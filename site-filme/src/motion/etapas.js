@@ -86,6 +86,18 @@ export function createEtapas({ lenis }) {
     const b = li.querySelector('.fase__abrir');
     b.addEventListener('click', () => abrir(li, b));
   });
+  // sem mouse (celular, iPad): a etapa que para inteira na tela mostra, depois de um instante, a foto da casa de verdade
+  if (!matchMedia('(hover: hover)').matches && 'IntersectionObserver' in window) {
+    const tempo = new Map();
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        clearTimeout(tempo.get(e.target));
+        if (e.intersectionRatio >= 0.9) tempo.set(e.target, setTimeout(() => e.target.classList.add('is-vista'), 700));
+        else e.target.classList.remove('is-vista');
+      }
+    }, { root: document.querySelector('.etapas__lista'), threshold: [0, 0.9] });
+    document.querySelectorAll('.fase').forEach((li) => { if (li.querySelector('.fase__casa')) io.observe(li); });
+  }
   painel.querySelectorAll('[data-fechar]').forEach((el) => el.addEventListener('click', fechar));
   ant.addEventListener('click', () => ir(atual() - 1));
   prox.addEventListener('click', () => ir(atual() + 1));

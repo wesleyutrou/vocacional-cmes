@@ -33,7 +33,7 @@ const CHAPTERS = [
 // screens still on the last frame of each rail before what comes next (the final gallery, before the footer). The engine
 // takes more than one rail, with page sections between them; Uvra uses just one, so the film runs without interruption.
 // trilho 1: o quarto do postulantado parado no fim do c4; trilho 2: o convite final
-const STOP = [1.2, 1.2];
+const STOP = [1.2, 0.5]; // trilho 2: o final virou seção clara depois do filme (index.html, .final)
 const BLEND = 0.15; // screens of blending at a seam
 const JUMP = 1.5; // a link farther than this (in screens) cuts through the veil
 const HERO_EXIT = 0.03; // screens: the hero texts leave with the first gesture
@@ -165,6 +165,30 @@ export function createFilm({ lenis }) {
   // ---- milestones: hero, scene texts and index switch state on a timer, only when they cross the boundary
   let heroOn = true;
   let section = null;
+  // a subida (o indicador do caminho) e a luz: a parede clareia conforme o jovem sobe; a barra fica clara fora da abertura
+  // e do rodapé (escuros)
+  const subida = document.querySelector('.subida');
+  const degraus = subida ? [...subida.querySelectorAll('li')] : [];
+  const marcos = ['aspirantado', 'postulantado', 'noviciado', 'frei'].map((id) => scenes.find((s) => s.el.id === id)).filter(Boolean);
+  const abertura = document.querySelector('.abertura');
+  const rodape = document.querySelector('.footer');
+  let degrau = -2, claro = null;
+  function luz() {
+    const r0 = rails[0];
+    r0.screen.style.setProperty('--luz', clamp(r0.y / r0.total).toFixed(3));
+    const y = scroll();
+    const c = y > (abertura ? abertura.offsetHeight - 40 : 0) && y + 60 < (rodape ? rodape.offsetTop : Infinity);
+    if (c !== claro) { claro = c; document.documentElement.classList.toggle('is-claro', c); }
+    if (!subida) return;
+    const visivel = r0.y > HERO_EXIT && r0.y < r0.total + 0.4;
+    let k = visivel ? 0 : -1;
+    if (visivel) for (const [n, m] of marcos.entries()) if (r0.y >= m.from) k = n + 1;
+    if (k !== degrau) {
+      degrau = k;
+      subida.classList.toggle('is-on', k >= 0);
+      degraus.forEach((li, n) => { li.classList.toggle('is-feito', n < k); li.classList.toggle('is-aqui', n === k); });
+    }
+  }
 
   function hero(isOn, immediate) {
     if (immediate || REDUCED) { gsap.set(heroParts, { autoAlpha: isOn ? 1 : 0, y: 0 }); return; }
@@ -190,6 +214,7 @@ export function createFilm({ lenis }) {
   }
 
   function marks(immediate = false) {
+    luz();
     const h = rails[0].y < HERO_EXIT;
     if (h !== heroOn) { heroOn = h; hero(h, immediate); }
     // outside the hero the smooth veil always stays: in the dark gallery it can't be seen, and inside the painting it holds the nav and the texts
